@@ -42,48 +42,49 @@ class AppServiceProvider extends ServiceProvider
                     });
                 $notificaciones = $notificaciones->concat($notifInventario);
 
-                // 2. MANTENIMIENTO: Próximos a vencer (7 días) o vencidos
-                // (Nota: Ajusta los nombres de tablas/columnas si en tu BD varían)
-                if (DB::getSchemaBuilder()->hasTable('mantenimientos')) {
-                    $hoy = Carbon::now()->toDateString();
-                    $enSieteDias = Carbon::now()->addDays(7)->toDateString();
+                // 2. MANTENIMIENTO: Próximos a vencer (7 días) o vencidos en la BD real
+            if (DB::getSchemaBuilder()->hasTable('mantenimientos_preventivos')) {
+                $hoy = Carbon::now()->toDateString();
+                $enSieteDias = Carbon::now()->addDays(7)->toDateString();
 
-                    $notifMantenimiento = DB::table('mantenimientos')
-                        ->join('equipos', 'mantenimientos.id_equipo', '=', 'equipos.id_equipo')
-                        ->whereIn('mantenimientos.estado', ['Pendiente', 'Programado'])
-                        ->where('mantenimientos.fecha_mantenimiento', '<=', $enSieteDias)
-                        ->select('equipos.nombre_equipo', 'mantenimientos.fecha_mantenimiento')
-                        ->get()
-                        ->map(function ($item) use ($hoy) {
-                            $esVencido = $item->fecha_mantenimiento < $hoy;
-                            $formatoFecha = Carbon::parse($item->fecha_mantenimiento)->format('d/m/Y');
-                            
-                            return [
-                                'tipo'  => $esVencido ? 'critica' : 'advertencia',
-                                'texto' => $item->nombre_equipo . " - mantenimiento " . ($esVencido ? "VENCIDO ($formatoFecha)" : "vence el $formatoFecha"),
-                                'icono' => 'wrench'
-                            ];
-                        });
-                    $notificaciones = $notificaciones->concat($notifMantenimiento);
-                }
+                $notifMantenimiento = DB::table('mantenimientos_preventivos')
+                    ->join('herramientas_maquinaria', 'mantenimientos_preventivos.id_equipo', '=', 'herramientas_maquinaria.id_equipo')
+                    ->where('mantenimientos_preventivos.fecha_programada', '<=', $enSieteDias)
+                    ->select('herramientas_maquinaria.nombre', 'mantenimientos_preventivos.fecha_programada')
+                    ->get()
+                    ->map(function ($item) use ($hoy) {
+                        $esVencido = $item->fecha_programada < $hoy;
+                        $formatoFecha = Carbon::parse($item->fecha_programada)->format('d/m/Y');
+                        
+                        return [
+                            'tipo'  => $esVencido ? 'critica' : 'advertencia',
+                            'texto' => $item->nombre . " - mantenimiento " . ($esVencido ? "VENCIDO ($formatoFecha)" : "programado para el $formatoFecha"),
+                            'icono' => 'wrench'
+                        ];
+                    });
+                $notificaciones = $notificaciones->concat($notifMantenimiento);
+            }
 
-                // 3. HERRAMIENTAS: Marcadas como Dañadas o En reparación
-                // (Nota: Ajusta los nombres de tablas/columnas si en tu BD varían)
-                if (DB::getSchemaBuilder()->hasTable('herramientas')) {
-                    $notifHerramientas = DB::table('herramientas')
-                        ->whereIn('estado', ['Dañada', 'En reparación'])
-                        ->select('nombre_herramienta', 'estado')
-                        ->get()
-                        ->map(function ($item) {
-                            $esDañada = $item->estado === 'Dañada';
-                            return [
-                                'tipo'  => $esDañada ? 'critica' : 'advertencia',
-                                'texto' => $item->nombre_herramienta . " reportada como " . strtolower($item->estado),
-                                'icono' => 'alert-triangle'
-                            ];
-                        });
-                    $notificaciones = $notificaciones->concat($notifHerramientas);
-                }
+            // 3. EQUIPOS DAÑADOS: Reportados y sin orden de mantenimiento preventivo agendada
+            if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
+                $notifHerramientas = DB::table('herramientas_maquinaria')
+                    ->where('estado_operativo', 'Dañada')
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('mantenimientos_preventivos')
+                            ->whereColumn('mantenimientos_preventivos.id_equipo', 'herramientas_maquinaria.id_equipo');
+                    })
+                    ->select('nombre')
+                    ->get()
+                    ->map(function ($item) {
+                        return [
+                            'tipo'  => 'critica',
+                            'texto' => $item->nombre . " está dañada y requiere programar mantenimiento urgente",
+                            'icono' => 'alert-triangle'
+                        ];
+                    });
+                $notificaciones = $notificaciones->concat($notifHerramientas);
+            }
 
             } catch (\Exception $e) {
                 // Previene caídas del sistema si las tablas no están completamente listas

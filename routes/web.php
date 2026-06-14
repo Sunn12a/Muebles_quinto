@@ -5,8 +5,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProveedorController;
-use App\Http\Controllers\Admin\AlertaStockController; // <-- 1. IMPORTANTE: Añade la importación aquí
+use App\Http\Controllers\Admin\AlertaStockController;
 use App\Http\Controllers\Admin\EquipoController;
+use App\Http\Controllers\Admin\EntradaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,60 +27,39 @@ Route::middleware(['guest'])->group(function () {
 */
 Route::middleware(['auth'])->group(function () {
     
-    // Esta ruta genera: route('logout')
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     /* ==========================================
        GRUPO ADMINISTRADOR
-       Nota: ->name('admin.') hace que todo lo de adentro 
-       lleve "admin." al principio de su nombre.
        ========================================== */
     Route::prefix('admin')->name('admin.')->group(function () {
         
-        // Genera: route('admin.dashboard')
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         
-        // ==========================================
-        // MÓDULO: MATERIAS PRIMAS / INVENTARIO / ALERTAS
-        // ==========================================
-        
-        // Genera: route('admin.inventario.index')
+        // Módulo Inventario / Materias Primas
         Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
-        
-        // Genera: route('admin.inventario.create')
         Route::get('/inventario/crear', [InventarioController::class, 'create'])->name('inventario.create');
-        
-        // Genera: route('admin.inventario.store')
         Route::post('/inventario', [InventarioController::class, 'store'])->name('inventario.store');
-
-        // NUEVA RUTA -> Genera: route('admin.inventario.alertas')
-        // Coincide con la sección del Sidebar de Alertas de Stock
         Route::get('/inventario/alertas', [AlertaStockController::class, 'index'])->name('inventario.alertas');
-        
-        // Genera: route('admin.inventario.edit')
         Route::get('/inventario/{id}/editar', [InventarioController::class, 'edit'])->name('inventario.edit');
-        
-        // Genera: route('admin.inventario.update')
         Route::put('/inventario/{id}', [InventarioController::class, 'update'])->name('inventario.update');
-        
-        // Genera: route('admin.inventario.destroy')
         Route::delete('/inventario/{id}', [InventarioController::class, 'destroy'])->name('inventario.destroy');
 
-        // ==========================================
-        // MÓDULO: PROVEEDORES
-        // ==========================================
+        // Módulo Proveedores
         Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveedores');
         Route::post('/proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
         Route::put('/proveedores/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
         Route::delete('/proveedores/{id}', [ProveedorController::class, 'destroy'])->name('proveedores.destroy');
 
-        // ==========================================
-        // MÓDULO: EQUIPOS
-        // ==========================================
+        // Módulo Equipos (Maquinaria y Herramientas)
         Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
         Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
         Route::patch('/equipos/{id}/status', [EquipoController::class, 'updateStatus'])->name('equipos.updateStatus');
         Route::delete('/equipos/{id}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
             
+        // Módulo Entradas de Inventario
+        Route::get('/entradas', [EntradaController::class, 'index'])->name('entradas');
+        Route::post('/entradas', [EntradaController::class, 'store'])->name('entradas.store');
+        Route::put('/entradas/{id}', [EntradaController::class, 'update'])->name('entradas.update');
     });
 });

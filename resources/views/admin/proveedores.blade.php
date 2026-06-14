@@ -57,7 +57,7 @@
                 <i data-lucide="package"></i>
             </div>
             <div class="card-info-box">
-                <span class="card-label">Proveedores Materia Prima</span>
+                <span class="card-label">Proveedores Insumos / Materia Prima</span>
                 <span class="card-val" style="color: #2ecc71;">{{ $proveedoresMateriales ?? 0 }}</span>
             </div>
         </div>
@@ -67,7 +67,7 @@
                 <i data-lucide="wrench"></i>
             </div>
             <div class="card-info-box">
-                <span class="card-label">Proveedores Herramientas / Maquinaria</span>
+                <span class="card-label">Proveedores Maquinaria / Herramientas</span>
                 <span class="card-val" style="color: #f1c40f;">{{ $proveedoresMaquinaria ?? 0 }}</span>
             </div>
         </div>

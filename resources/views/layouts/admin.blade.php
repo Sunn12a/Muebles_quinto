@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="{{ asset('css/inventario.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @yield('styles')
 </head>
 <body>
@@ -59,8 +59,8 @@
                         <span class="menu-text">Proveedores</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.entradas*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.entradas') }}">
                         <i data-lucide="trending-up"></i>
                         <span class="menu-text">Entradas Inventario</span>
                     </a>
