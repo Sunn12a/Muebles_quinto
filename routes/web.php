@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\Admin\AlertaStockController; // <-- 1. IMPORTANTE: Añade la importación aquí
+use App\Http\Controllers\Admin\EquipoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -71,5 +72,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
         Route::put('/proveedores/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
         Route::delete('/proveedores/{id}', [ProveedorController::class, 'destroy'])->name('proveedores.destroy');
+
+        // ==========================================
+        // MÓDULO: EQUIPOS
+        // ==========================================
+        Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
+        Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
+        Route::patch('/equipos/{id}/status', [EquipoController::class, 'updateStatus'])->name('equipos.updateStatus');
+        Route::delete('/equipos/{id}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
+            
     });
 });

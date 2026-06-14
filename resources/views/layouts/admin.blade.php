@@ -71,11 +71,11 @@
                         <span class="menu-text">Alertas de Stock</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
-                        <i data-lucide="settings"></i>
-                        <span class="menu-text">Equipos</span>
-                    </a>
+                <li class="{{ request()->routeIs('admin.equipos.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.equipos.index') }}">
+                                <i data-lucide="wrench"></i>
+                                <span>Equipos</span>
+                            </a>
                 </li>
                 <li>
                     <a href="#">
