@@ -136,13 +136,30 @@
                 <div class="notif-container">
                     <div class="notif-wrapper" id="notifButton" title="Notificaciones">
                         <i data-lucide="bell"></i>
-                        <span class="notif-badge">{{ $bajoMinimo ?? 0 }}</span>
+                        @if(($totalNotificaciones ?? 0) > 0)
+                            <span class="notif-badge dynamic-badge">{{ $totalNotificaciones }}</span>
+                        @endif
                     </div>
 
                     <div class="notif-dropdown" id="notifDropdown">
-                        <div class="notif-dropdown-header">Notificaciones pendientes</div>
+                        <div class="notif-dropdown-header">
+                            Notificaciones pendientes ({{ $totalNotificaciones ?? 0 }})
+                        </div>
                         <div class="notif-dropdown-body">
-                            <p class="notif-empty-text">No tienes alertas o notificaciones nuevas.</p>
+                            @if(isset($listaNotificaciones) && $listaNotificaciones->count() > 0)
+                                @foreach($listaNotificaciones as $notif)
+                                    <div class="notif-item item-{{ $notif['tipo'] }}">
+                                        <div class="notif-item-icon-box">
+                                            <i data-lucide="{{ $notif['icono'] }}"></i>
+                                        </div>
+                                        <div class="notif-item-text">
+                                            {{ $notif['texto'] }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <p class="notif-empty-text">No tienes alertas o notificaciones nuevas.</p>
+                            @endif
                         </div>
                     </div>
                 </div>
