@@ -45,12 +45,14 @@
                         <span class="menu-text">Dashboard</span>
                     </a>
                 </li>
-                <li class="{{ request()->routeIs('admin.inventario.*') ? 'active' : '' }}">
+                
+                <li class="{{ (request()->routeIs('admin.inventario.index') || request()->routeIs('admin.inventario.create') || request()->routeIs('admin.inventario.edit') || request()->routeIs('admin.inventario.show')) ? 'active' : '' }}">
                     <a href="{{ route('admin.inventario.index') }}">
                         <i data-lucide="package"></i>
                         <span class="menu-text">Materias Primas</span>
                     </a>
                 </li>
+                
                 <li class="{{ request()->routeIs('admin.proveedores*') ? 'active' : '' }}">
                     <a href="{{ route('admin.proveedores') }}">
                         <i data-lucide="handshake"></i>
@@ -63,8 +65,8 @@
                         <span class="menu-text">Entradas Inventario</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.inventario.alertas') ? 'active' : '' }}">
+                    <a href="{{ route('admin.inventario.alertas') }}">
                         <i data-lucide="triangle-alert"></i>
                         <span class="menu-text">Alertas de Stock</span>
                     </a>

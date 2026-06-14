@@ -39,7 +39,7 @@ class LoginController extends Controller
             $usuario->update(['intentos_fallidos' => 0]);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.inventario.index'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         if ($usuario) {

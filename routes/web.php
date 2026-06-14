@@ -3,8 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\InventarioController;
-use App\Http\Controllers\Admin\DashboardController;// <-- 1. IMPORTANTE: Añade esta importación
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProveedorController;
+use App\Http\Controllers\Admin\AlertaStockController; // <-- 1. IMPORTANTE: Añade la importación aquí
 
 /*
 |--------------------------------------------------------------------------
@@ -34,9 +35,12 @@ Route::middleware(['auth'])->group(function () {
        ========================================== */
     Route::prefix('admin')->name('admin.')->group(function () {
         
-        // 2. MODIFICADO: Cambiamos la función anónima por el método index del DashboardController
         // Genera: route('admin.dashboard')
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        
+        // ==========================================
+        // MÓDULO: MATERIAS PRIMAS / INVENTARIO / ALERTAS
+        // ==========================================
         
         // Genera: route('admin.inventario.index')
         Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
@@ -46,6 +50,10 @@ Route::middleware(['auth'])->group(function () {
         
         // Genera: route('admin.inventario.store')
         Route::post('/inventario', [InventarioController::class, 'store'])->name('inventario.store');
+
+        // NUEVA RUTA -> Genera: route('admin.inventario.alertas')
+        // Coincide con la sección del Sidebar de Alertas de Stock
+        Route::get('/inventario/alertas', [AlertaStockController::class, 'index'])->name('inventario.alertas');
         
         // Genera: route('admin.inventario.edit')
         Route::get('/inventario/{id}/editar', [InventarioController::class, 'edit'])->name('inventario.edit');
@@ -56,7 +64,9 @@ Route::middleware(['auth'])->group(function () {
         // Genera: route('admin.inventario.destroy')
         Route::delete('/inventario/{id}', [InventarioController::class, 'destroy'])->name('inventario.destroy');
 
-        // Rutas del módulo Proveedores alineadas a tu estructura plana
+        // ==========================================
+        // MÓDULO: PROVEEDORES
+        // ==========================================
         Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveedores');
         Route::post('/proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
         Route::put('/proveedores/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
