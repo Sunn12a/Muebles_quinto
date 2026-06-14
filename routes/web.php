@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\InventarioController;
+use App\Http\Controllers\Admin\DashboardController;// <-- 1. IMPORTANTE: Añade esta importación
 
 /*
 |--------------------------------------------------------------------------
@@ -32,10 +33,9 @@ Route::middleware(['auth'])->group(function () {
        ========================================== */
     Route::prefix('admin')->name('admin.')->group(function () {
         
+        // 2. MODIFICADO: Cambiamos la función anónima por el método index del DashboardController
         // Genera: route('admin.dashboard')
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard'); // Asegúrate de tener esta vista creada o vacía
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         
         // Genera: route('admin.inventario.index')
         Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');

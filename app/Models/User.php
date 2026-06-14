@@ -40,4 +40,37 @@ class User extends Authenticatable
     {
         return $this->contrasena;
     }
+
+    /**
+     * ACCESSOR: Genera las iniciales del usuario automáticamente.
+     * Se invoca en cualquier lugar del proyecto usando: Auth::user()->iniciales
+     */
+    public function getInicialesAttribute(): string
+    {
+        // Si no hay nombre (caso extremo), usamos el valor por defecto del negocio
+        $nombre = $this->nombre_usuario ?? 'Admin Quinto';
+        $iniciales = '';
+        
+        // Divide el nombre por espacios, puntos, guiones o guiones bajos
+        $chunks = preg_split('/[\s\._\-]+/', $nombre);
+        
+        foreach ($chunks as $chunk) {
+            $iniciales .= strtoupper(substr($chunk, 0, 1));
+        }
+        
+        // Tomamos máximo 2 letras
+        $iniciales = substr($iniciales, 0, 2);
+        
+        // Si por alguna razón queda vacío (ej. caracteres especiales), ponemos AQ
+        return empty($iniciales) ? 'AQ' : $iniciales;
+    }
+
+    /**
+     * MÉTODO AUXILIAR: Verifica de forma rápida si el usuario tiene rol de Administrador.
+     * Te servirá para directivas Blade como: @if(Auth::user()->isAdmin())
+     */
+    public function isAdmin(): bool
+    {
+        return $this->rol === 'Administrador';
+    }
 }

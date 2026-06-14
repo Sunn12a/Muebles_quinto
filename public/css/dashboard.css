@@ -1,0 +1,473 @@
+/* ==========================================================================
+   CONTENEDOR INTERNO DEL DASHBOARD Y PASES RECTORES
+   ========================================================================== */
+.dashboard-wrapper {
+    padding: 8px 10px; /* Margen cómodo dentro del panel central */
+    width: 100%;
+}
+
+/* Ajustes específicos para que el header del Dashboard coincida con Materias Primas */
+.content-body > .dashboard-wrapper {
+    margin-top: -8px; /* reduce separación con el navbar solo en dashboard */
+}
+
+.dashboard-wrapper .view-title h1 {
+    font-size: 2rem; /* mismo tamaño que 'Gestión de Materias Primas' */
+    color: #412f26; /* mismo color que en inventario.css */
+    margin: 0;
+}
+
+.dashboard-header {
+    margin-bottom: 25px;
+}
+
+.dashboard-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #5c3f36;
+}
+
+.dashboard-header p {
+    color: #777;
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+/* Redimensionamiento de iconos de Lucide internos */
+.dashboard-wrapper [data-lucide] {
+    width: 20px;
+    height: 20px;
+}
+
+/* ==========================================================================
+   1. GRID DE TARJETAS KPI PRINCIPALES (4 COLUMNAS)
+   ========================================================================== */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.kpi-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05),
+                0 2px 8px rgba(0,0,0,.04);
+    border: 1px solid #eaeaea;
+}
+
+.kpi-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 6px 0;
+}
+
+.kpi-trend {
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kpi-trend svg {
+    width: 14px !important;
+    height: 14px !important;
+}
+
+.trend-up { color: #11b880; }
+.trend-down { color: #e74c3c; }
+
+/* Contenedores de Iconos del KPI */
+.kpi-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.icon-beige { background-color: #fcf7f2; color: #8B5E3C; }
+.icon-blue { background-color: #eef5fc; color: #3498db; }
+.icon-red { background-color: #fdf2f2; color: #e74c3c; }
+.icon-green { background-color: #edfbf7; color: #11b880; }
+
+/* ==========================================================================
+   2. SECCIÓN DE GRÁFICOS (GRID DE 2 COLUMNAS)
+   ========================================================================== */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.chart-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05),
+                0 2px 8px rgba(0,0,0,.04);
+    border: 1px solid #eaeaea;
+}
+
+.chart-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+}
+
+/* Gráfico de Barras Estilizado */
+.bar-chart-placeholder {
+    height: 220px;
+    display: flex;
+    gap: 20px;
+    position: relative;
+    border-bottom: 1px solid #eee;
+    padding-left: 45px;
+    margin-bottom: 15px;
+}
+
+.chart-axis-y {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #aaa;
+    text-align: right;
+    width: 35px;
+}
+
+.bars-container {
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    height: 100%;
+}
+
+.bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 50px;
+}
+
+.bar-group > span {
+    font-size: 11px;
+    color: #777;
+    font-weight: 500;
+}
+
+.bars-pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 180px;
+    width: 100%;
+    justify-content: center;
+}
+
+.bar {
+    width: 14px;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.3s ease;
+}
+
+.bar-creada { background-color: #d7ccc8; }
+.bar-creada { background-color: #8B5E3C; }
+.bar-terminada { background-color: #11ba82; }
+.empty-chart-msg {
+    position: absolute; 
+    left: 50%; 
+    top: 50%; 
+    transform: translate(-50%, -50%); 
+    color: #999; 
+    font-size: 14px;
+}
+
+/* Leyendas */
+.chart-legends {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 10px;
+}
+
+.legend {
+    font-size: 12px;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bullet {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.bullet-creadas { background-color: #d7ccc8; }
+.bullet-creadas { background-color: #8B5E3C; }
+.bullet-terminadas { background-color: #11ba82; }
+
+/* Gráfico de Pastel CSS */
+.pie-chart-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    height: 260px; /* más alto para alojar círculo más grande */
+}
+
+.pie-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    /* Eliminamos el anillo interior para mostrar un pie sólido */
+    box-shadow: none;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.06));
+    transition: background 0.4s ease, transform 0.25s ease;
+}
+
+.pie-labels {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    font-size: 12px;
+}
+
+.pie-labels p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.text-green { color: #11b880; }
+.text-orange { color: #e67e22; }
+.text-brown { color: #8B5E3C; }
+
+/* ==========================================================================
+   3. SECCIÓN SECUNDARIA (FLEX DE TARJETAS DETALLADAS)
+   ========================================================================== */
+.secondary-kpi-flex {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.kpi-card-detailed {
+    flex: 1;
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05),
+                0 2px 8px rgba(0,0,0,.04);
+}
+
+.kpi-det-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.kpi-det-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-det-title {
+    font-size: 13px;
+    color: #888;
+    font-weight: 500;
+}
+
+.kpi-det-value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* Modificadores del Bloque Detallado */
+.border-beige { border-left: 4px solid #d7ccc8; }
+.bg-beige { background-color: #fdfbf9; color: #8B5E3C; }
+
+.border-blue { border-left: 4px solid #3498db; }
+.bg-blue { background-color: #f4f9fd; color: #3498db; }
+.text-blue-dark { color: #2c3e50; }
+
+.border-orange { border-left: 4px solid #e67e22; }
+.bg-orange { background-color: #fdf6f0; color: #e67e22; }
+.text-orange-dark { color: #d35400; }
+
+/* ==========================================================================
+   4. PANELES DE DETALLES INFERIORES (2 COLUMNAS)
+   ========================================================================== */
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.detail-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05),
+                0 2px 8px rgba(0,0,0,.04);
+    border: 1px solid #eaeaea;
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2b2b2b;
+    margin-bottom: 20px;
+}
+
+.list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f4f6f9;
+}
+
+.list-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.item-main-info h4, .eq-main-info h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.client-name {
+    font-size: 12px;
+    color: #777;
+    margin-top: 2px;
+}
+
+.product-desc {
+    font-size: 12px;
+    color: #999;
+    margin-top: 1px;
+}
+
+.item-side-info, .eq-side-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.price-tag {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Badges de Estados */
+.status-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.badge-green { background-color: #e6f7ed; color: #11b880; }
+.badge-orange { background-color: #fff3e0; color: #e67e22; }
+.badge-blue { background-color: #eef5fc; color: #3498db; }
+
+/* Elementos de Maquinaria */
+.eq-item {
+    align-items: center;
+}
+
+.eq-main-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.ind-green { background-color: #11b880; box-shadow: 0 0 8px rgba(17,184,128,0.4); }
+.ind-yellow { background-color: #f1c40f; box-shadow: 0 0 8px rgba(241,196,15,0.4); }
+
+.eq-status {
+    font-size: 12px;
+    color: #777;
+    margin-top: 1px;
+}
+
+.maint-title {
+    font-size: 11px;
+    color: #aaa;
+}
+
+.maint-days {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+}
+
+.data-urgent {
+    color: #e74c3c;
+    font-weight: 700;
+}
+
+.empty-list-text {
+    color: #888; 
+    font-size: 14px; 
+    text-align: center; 
+    padding: 20px;
+}

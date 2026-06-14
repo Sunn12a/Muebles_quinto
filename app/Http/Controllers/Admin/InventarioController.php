@@ -28,7 +28,7 @@ class InventarioController extends Controller
     $bajoMinimo = DB::table('materias_primas')->whereRaw('stock_actual <= stock_minimo')->count();
     $stockNormal = DB::table('materias_primas')->whereRaw('stock_actual > stock_minimo')->count();
 
-    return view('admin.inventario.index', compact('materiales', 'totalMateriales', 'stockNormal', 'bajoMinimo', 'buscar'));
+    return view('admin.inventario', compact('materiales', 'totalMateriales', 'stockNormal', 'bajoMinimo', 'buscar'));
 }
 
     public function create() { return "Formulario de creación en desarrollo"; }
@@ -39,6 +39,6 @@ class InventarioController extends Controller
     public function destroy($id)
     {
         DB::table('materias_primas')->where('id_material', $id)->delete();
-        return redirect()->route('admin.inventario.index')->with('exito', 'Material eliminado correctamente.');
+        return redirect()->route('admin.inventario')->with('exito', 'Material eliminado correctamente.');
     }
 }
