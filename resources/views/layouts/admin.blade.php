@@ -41,88 +41,88 @@
                 <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <a href="{{ route('admin.dashboard') }}">
                         <i data-lucide="layout-dashboard"></i>
-                        Dashboard
+                        <span class="menu-text">Dashboard</span>
                     </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.inventario.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.inventario.index') }}">
                         <i data-lucide="package"></i>
-                        Materias Primas
+                        <span class="menu-text">Materias Primas</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="trending-up"></i>
-                        Entradas Inventario
+                        <span class="menu-text">Entradas Inventario</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="triangle-alert"></i>
-                        Alertas de Stock
+                        <span class="menu-text">Alertas de Stock</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="settings"></i>
-                        Equipos
+                        <span class="menu-text">Equipos</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="wrench"></i>
-                        Mantenimiento
+                        <span class="menu-text">Mantenimiento</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="users"></i>
-                        Clientes
+                        <span class="menu-text">Clientes</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="clipboard-list"></i>
-                        Órdenes Producción
+                        <span class="menu-text">Órdenes Producción</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="dollar-sign"></i>
-                        Pagos y Abonos
+                        <span class="menu-text">Pagos y Abonos</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="file-check"></i>
-                        Comprobantes
+                        <span class="menu-text">Comprobantes</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="history"></i>
-                        Auditoría
+                        <span class="menu-text">Auditoría</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="bar-chart-3"></i>
-                        Reportes
+                        <span class="menu-text">Reportes</span>
                     </a>
                 </li>
                 <li>
                     <a href="#">
                         <i data-lucide="user-cog"></i>
-                        Usuarios
+                        <span class="menu-text">Usuarios</span>
                     </a>
                 </li>
             </ul>
         </div>
 
         <div class="sidebar-footer">
-            <button class="btn-contraer">
+            <button class="btn-contraer" id="btnContraer">
                 <i data-lucide="chevrons-left"></i>
-                Contraer
+                <span class="btn-text">Contraer</span>
             </button>
         </div>
     </div>
@@ -183,6 +183,23 @@
             const notifDropdown = document.getElementById('notifDropdown');
             const profileButton = document.getElementById('profileButton');
             const profileDropdown = document.getElementById('profileDropdown');
+            const btnContraer = document.getElementById('btnContraer');
+            const sidebar = document.querySelector('.sidebar');
+            const mainPanel = document.querySelector('.main-panel');
+
+            btnContraer.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                mainPanel.classList.toggle('collapsed');
+                
+                const iconElement = btnContraer.querySelector('i');
+                if(sidebar.classList.contains('collapsed')) {
+                    iconElement.setAttribute('data-lucide', 'chevrons-right');
+                } else {
+                    iconElement.setAttribute('data-lucide', 'chevrons-left');
+                }
+                
+                lucide.createIcons();
+            });
 
             notifButton.addEventListener('click', function(event) {
                 event.stopPropagation();
