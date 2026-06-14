@@ -51,6 +51,12 @@
                         <span class="menu-text">Materias Primas</span>
                     </a>
                 </li>
+                <li class="{{ request()->routeIs('admin.proveedores*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.proveedores') }}">
+                        <i data-lucide="handshake"></i>
+                        <span class="menu-text">Proveedores</span>
+                    </a>
+                </li>
                 <li>
                     <a href="#">
                         <i data-lucide="trending-up"></i>

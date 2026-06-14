@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\Admin\DashboardController;// <-- 1. IMPORTANTE: Añade esta importación
+use App\Http\Controllers\Admin\ProveedorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,5 +55,11 @@ Route::middleware(['auth'])->group(function () {
         
         // Genera: route('admin.inventario.destroy')
         Route::delete('/inventario/{id}', [InventarioController::class, 'destroy'])->name('inventario.destroy');
+
+        // Rutas del módulo Proveedores alineadas a tu estructura plana
+        Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveedores');
+        Route::post('/proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
+        Route::put('/proveedores/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
+        Route::delete('/proveedores/{id}', [ProveedorController::class, 'destroy'])->name('proveedores.destroy');
     });
 });

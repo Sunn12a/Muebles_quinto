@@ -1,0 +1,294 @@
+@extends('layouts.admin')
+
+@section('title', 'Gestión de Proveedores - Muebles Quinto')
+
+@section('content')
+    
+    @if(session('exito'))
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon">
+                <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="alert-message">
+                {{ session('exito') }}
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        
+        <script>
+            setTimeout(() => {
+                const alertElement = document.getElementById('successAlert');
+                if(alertElement) {
+                    alertElement.style.transition = "opacity 0.6s ease";
+                    alertElement.style.opacity = "0";
+                    setTimeout(() => alertElement.remove(), 600);
+                }
+            }, 5000);
+        </script>
+    @endif
+
+    <div class="view-header-row">
+        <div class="view-title">
+            <h1>Directorio de Proveedores</h1>
+            <p>Administración de contactos, aserraderos y proveedores de insumos</p>
+        </div>
+        <button type="button" id="btnOpenModal" class="btn-new-material">
+            <i data-lucide="user-plus"></i>
+            Nuevo Proveedor
+        </button>
+    </div>
+
+    <div class="cards-container">
+        <div class="stat-card">
+            <div class="card-icon-box box-total">
+                <i data-lucide="truck"></i>
+            </div>
+            <div class="card-info-box">
+                <span class="card-label">Total Proveedores</span>
+                <span class="card-val">{{ $totalProveedores ?? 0 }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="card-icon-box box-normal">
+                <i data-lucide="boxes"></i>
+            </div>
+            <div class="card-info-box">
+                <span class="card-label">Proveedores Surtidores</span>
+                <span class="card-val green">{{ $materialesVinculados ?? 0 }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Listado de Proveedores Registrados</h2>
+            
+            <form action="{{ route('admin.proveedores') }}" method="GET" class="table-controls-group">
+                <div class="table-search-box">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        placeholder="Buscar por nombre o identificación..." 
+                        value="{{ $buscar ?? request('search') ?? '' }}"
+                    >
+                </div>
+            </form>
+        </div>
+
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Nombre del Proveedor</th>
+                    <th>NIT / RUT</th>
+                    <th>Teléfono</th>
+                    <th>Correo Electrónico</th>
+                    <th>Dirección</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($proveedores as $prov)
+                    <tr>
+                        <td style="font-weight: 600; color: var(--text-dark);">{{ $prov->nombre_proveedor }}</td>
+                        <td>{{ $prov->nit_rut ?? 'N/A' }}</td>
+                        <td>{{ $prov->telefono ?? 'N/A' }}</td>
+                        <td>{{ $prov->correo ?? 'N/A' }}</td>
+                        <td>{{ $prov->direccion ?? 'N/A' }}</td>
+                        <td>
+                            <div class="actions-container">
+                                <button type="button" 
+                                        class="action-square-btn" 
+                                        title="Editar"
+                                        data-id="{{ $prov->id_proveedor }}"
+                                        data-nombre="{{ $prov->nombre_proveedor }}"
+                                        data-nit="{{ $prov->nit_rut ?? '' }}" {{-- 💡 El ?? '' evita que PHP rompa si la columna no existe --}}
+                                        data-telefono="{{ $prov->telefono ?? '' }}"
+                                        data-correo="{{ $prov->correo ?? '' }}"
+                                        data-direccion="{{ $prov->direccion ?? '' }}"
+                                        onclick="abrirModalEditar(this)">
+                                    <i data-lucide="pencil"></i>
+                                </button>
+
+                                <form action="{{ route('admin.proveedores.destroy', $prov->id_proveedor) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este proveedor? El sistema impedirá la acción si posee materiales vinculados.');" style="margin:0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="action-square-btn btn-delete" title="Eliminar">
+                                        <i data-lucide="trash-2"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-gray);">
+                            No se encontraron registros de proveedores en el sistema.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div id="modalProveedor" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Registrar Nuevo Proveedor</h2>
+                <button type="button" class="modal-close-btn" id="btnCloseModal" title="Cerrar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form action="{{ route('admin.proveedores.store') }}" method="POST">
+                @csrf
+                <div class="modal-body-grid">
+                    <div class="form-group span-2">
+                        <label for="nombre_proveedor">Nombre Comercial / Razón Social</label>
+                        <input type="text" id="nombre_proveedor" name="nombre_proveedor" placeholder="Ej. Aserradero El Bosque" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nit_rut">Identificación (NIT / RUT)</label>
+                        <input type="text" id="nit_rut" name="nit_rut" placeholder="Ej. 900.123.456-1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefono">Teléfono de Contacto</label>
+                        <input type="text" id="telefono" name="telefono" placeholder="Ej. +57 312 4567890">
+                    </div>
+                    
+                    <div class="form-group span-2">
+                        <label for="correo">Correo Electrónico</label>
+                        <input type="email" id="correo" name="correo" placeholder="proveedor@empresa.com">
+                    </div>
+                    
+                    <div class="form-group span-2">
+                        <label for="direccion">Dirección Física</label>
+                        <input type="text" id="direccion" name="direccion" placeholder="Ej. Zona Industrial Calle 5 #10-20">
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" id="btnCancelModal">Cancelar</button>
+                    <button type="submit" class="btn-modal-submit">Guardar Proveedor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalEditarProveedor" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Editar Datos del Proveedor</h2>
+                <button type="button" class="modal-close-btn" id="btn_edit_close" title="Cerrar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="formEditarProveedor" method="POST">
+                @csrf
+                @method('PUT')
+                
+                <div class="modal-body-grid">
+                    <div class="form-group span-2">
+                        <label for="edit_nombre_proveedor">Nombre Comercial / Razón Social</label>
+                        <input type="text" id="edit_nombre_proveedor" name="nombre_proveedor" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_nit_rut">Identificación (NIT / RUT)</label>
+                        <input type="text" id="edit_nit_rut" name="nit_rut">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_telefono">Teléfono de Contacto</label>
+                        <input type="text" id="edit_telefono" name="telefono">
+                    </div>
+                    
+                    <div class="form-group span-2">
+                        <label for="edit_correo">Correo Electrónico</label>
+                        <input type="email" id="edit_correo" name="correo">
+                    </div>
+                    
+                    <div class="form-group span-2">
+                        <label for="edit_direccion">Dirección Física</label>
+                        <input type="text" id="edit_direccion" name="direccion">
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" id="btn_edit_cancel">Cancelar</button>
+                    <button type="submit" class="btn-modal-submit">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            // --- Control Modal Registrar ---
+            const btnOpenModal = document.getElementById('btnOpenModal');
+            const modalProveedor = document.getElementById('modalProveedor');
+            const btnCloseModal = document.getElementById('btnCloseModal');
+            const btnCancelModal = document.getElementById('btnCancelModal');
+
+            if (btnOpenModal && modalProveedor) {
+                btnOpenModal.addEventListener('click', () => modalProveedor.classList.add('show'));
+                if (btnCloseModal) btnCloseModal.addEventListener('click', () => modalProveedor.classList.remove('show'));
+                if (btnCancelModal) btnCancelModal.addEventListener('click', () => modalProveedor.classList.remove('show'));
+                modalProveedor.addEventListener('click', (e) => {
+                    if (e.target === modalProveedor) modalProveedor.classList.remove('show');
+                });
+            }
+
+            // --- Control Modal Editar (Cierre) ---
+            const modalEditar = document.getElementById('modalEditarProveedor');
+            const btnEditClose = document.getElementById('btn_edit_close');
+            const btnEditCancel = document.getElementById('btn_edit_cancel');
+
+            if (modalEditar) {
+                if (btnEditClose) btnEditClose.addEventListener('click', () => modalEditar.classList.remove('show'));
+                if (btnEditCancel) btnEditCancel.addEventListener('click', () => modalEditar.classList.remove('show'));
+                modalEditar.addEventListener('click', (e) => {
+                    if (e.target === modalEditar) modalEditar.classList.remove('show');
+                });
+            }
+        });
+
+        // --- Rellenar y Desplegar Modal Editar ---
+        function abrirModalEditar(btn) {
+            try {
+                const id = btn.getAttribute('data-id');
+                const nombre = btn.getAttribute('data-nombre');
+                const nit = btn.getAttribute('data-nit');
+                const telefono = btn.getAttribute('data-telefono');
+                const correo = btn.getAttribute('data-correo');
+                const direccion = btn.getAttribute('data-direccion');
+
+                const form = document.getElementById('formEditarProveedor');
+                if (form) {
+                    form.action = `/admin/proveedores/${id}`;
+                }
+
+                document.getElementById('edit_nombre_proveedor').value = nombre || '';
+                document.getElementById('edit_nit_rut').value = nit || '';
+                document.getElementById('edit_telefono').value = telefono || '';
+                document.getElementById('edit_correo').value = correo || '';
+                document.getElementById('edit_direccion').value = direccion || '';
+
+                const modal = document.getElementById('modalEditarProveedor');
+                if (modal) {
+                    modal.classList.add('show');
+                }
+            } catch (error) {
+                console.error("Error abriendo el modal de edición de proveedores:", error);
+            }
+        }
+    </script>
+@endsection

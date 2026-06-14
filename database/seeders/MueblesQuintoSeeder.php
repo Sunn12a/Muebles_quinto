@@ -44,14 +44,18 @@ class MueblesQuintoSeeder extends Seeder
         // 3. PROVEEDORES
         $proveedorMaderasId = DB::table('proveedores')->insertGetId([
             'nombre_proveedor' => 'Maderas del Oriente Colombiano',
+            'nit_rut' => '800123456-7',
             'telefono' => '3209876543',
             'correo' => 'ventas@maderasoriente.com',
+            'direccion' => 'Calle 10 #4-20 Barrio Centro'
         ]);
 
         $proveedorHerramientasId = DB::table('proveedores')->insertGetId([
             'nombre_proveedor' => 'Ferretería Industrial El Tornillo',
+            'nit_rut' => '900654321-0',
             'telefono' => '3114567890',
             'correo' => 'contacto@eltornilloind.com',
+            'direccion' => 'Avenida 5 #12-34 Zona Industrial'
         ]);
 
         // 4. MATERIAS PRIMAS
