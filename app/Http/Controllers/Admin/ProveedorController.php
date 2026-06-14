@@ -12,24 +12,37 @@ class ProveedorController extends Controller
      * Muestra el listado de proveedores (Vista directa admin/proveedores.blade.php)
      */
     public function index(Request $request)
-    {
-        $buscar = $request->input('search');
+{
+    $buscar = $request->input('search');
 
-        $query = DB::table('proveedores');
+    $query = DB::table('proveedores');
 
-        if (!empty($buscar)) {
-            $query->where('nombre_proveedor', 'LIKE', "%{$buscar}%")
-                  ->orWhere('nit_rut', 'LIKE', "%{$buscar}%");
-        }
-
-        $proveedores = $query->get();
-
-        $totalProveedores = DB::table('proveedores')->count();
-        $materialesVinculados = DB::table('materias_primas')->distinct('id_proveedor')->count();
-
-        // 🌟 CORRECCIÓN: Apunta directo al archivo proveedores.blade.php
-        return view('admin.proveedores', compact('proveedores', 'totalProveedores', 'materialesVinculados', 'buscar'));
+    if (!empty($buscar)) {
+        $query->where('nombre_proveedor', 'LIKE', "%{$buscar}%")
+              ->orWhere('nit_rut', 'LIKE', "%{$buscar}%");
     }
+
+    $proveedores = $query->get();
+
+    // 🌟 NUEVAS ESTADÍSTICAS EN BASE A TUS LLAVES FORÁNEAS
+    // 1. Total general de proveedores
+    $totalProveedores = DB::table('proveedores')->count();
+    
+    // 2. Cuenta cuántos proveedores distintos están en la tabla de materias primas
+    $proveedoresMateriales = DB::table('materias_primas')->distinct()->count('id_proveedor');
+    
+    // 3. Cuenta cuántos proveedores distintos están en la tabla de herramientas y maquinaria
+    $proveedoresMaquinaria = DB::table('herramientas_maquinaria')->distinct()->count('id_proveedor');
+
+    // Enviamos las 3 variables nuevas a la vista
+    return view('admin.proveedores', compact(
+        'proveedores', 
+        'totalProveedores', 
+        'proveedoresMateriales', 
+        'proveedoresMaquinaria', 
+        'buscar'
+    ));
+}
 
     /**
      * Registrar proveedor

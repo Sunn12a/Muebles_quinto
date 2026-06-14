@@ -40,25 +40,38 @@
         </button>
     </div>
 
-    <div class="cards-container">
+    <div class="cards-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        
         <div class="stat-card">
             <div class="card-icon-box box-total">
-                <i data-lucide="truck"></i>
+                <i data-lucide="handshake"></i>
             </div>
             <div class="card-info-box">
                 <span class="card-label">Total Proveedores</span>
                 <span class="card-val">{{ $totalProveedores ?? 0 }}</span>
             </div>
         </div>
+
         <div class="stat-card">
-            <div class="card-icon-box box-normal">
-                <i data-lucide="boxes"></i>
+            <div class="card-icon-box box-normal" style="background-color: rgba(46, 204, 113, 0.1); color: #2ecc71;">
+                <i data-lucide="package"></i>
             </div>
             <div class="card-info-box">
-                <span class="card-label">Proveedores Surtidores</span>
-                <span class="card-val green">{{ $materialesVinculados ?? 0 }}</span>
+                <span class="card-label">Proveedores Materia Prima</span>
+                <span class="card-val" style="color: #2ecc71;">{{ $proveedoresMateriales ?? 0 }}</span>
             </div>
         </div>
+
+        <div class="stat-card">
+            <div class="card-icon-box box-warning" style="background-color: rgba(241, 196, 15, 0.1); color: #f1c40f;">
+                <i data-lucide="wrench"></i>
+            </div>
+            <div class="card-info-box">
+                <span class="card-label">Proveedores Herramientas / Maquinaria</span>
+                <span class="card-val" style="color: #f1c40f;">{{ $proveedoresMaquinaria ?? 0 }}</span>
+            </div>
+        </div>
+
     </div>
 
     <div class="table-card-wrapper">
