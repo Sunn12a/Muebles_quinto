@@ -107,8 +107,8 @@
                         <span class="menu-text">Comprobantes</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.auditoria') ? 'active' : '' }}">
+                    <a href="{{ route('admin.auditoria') }}">
                         <i data-lucide="history"></i>
                         <span class="menu-text">Auditoría</span>
                     </a>
