@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AlertaStockController;
 use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\Admin\EntradaController;
 use App\Http\Controllers\Admin\MantenimientoController;
+use App\Http\Controllers\Admin\ClienteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,5 +69,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/mantenimientos', [MantenimientoController::class, 'store'])->name('mantenimientos.store');
         Route::put('/mantenimientos/{id}', [MantenimientoController::class, 'update'])->name('mantenimientos.update');
         Route::delete('/mantenimientos/{id}', [MantenimientoController::class, 'destroy'])->name('mantenimientos.destroy');
+
+        // Módulo Clientes
+        Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes');
+        Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
+        Route::put('/clientes/{id}', [ClienteController::class, 'update'])->name('clientes.update');
+        Route::delete('/clientes/{id}', [ClienteController::class, 'destroy'])->name('clientes.destroy');
     });
 });

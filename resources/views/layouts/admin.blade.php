@@ -83,8 +83,8 @@
                         <span>Mantenimientos</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.clientes*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.clientes') }}">
                         <i data-lucide="users"></i>
                         <span class="menu-text">Clientes</span>
                     </a>
