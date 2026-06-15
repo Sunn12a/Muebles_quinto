@@ -5,93 +5,166 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+
+// Importación de Eventos Nativos de Sesión
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use App\Listeners\RegistrarInicioSesion;
+use App\Listeners\RegistrarCierreSesion;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // Inyecta datos automáticamente a la plantilla maestra de administración
+        // 1. REGISTRO DE LISTENERS DE SESIÓN (LOGIN Y LOGOUT)
+        // Los listeners de Login/Logout se registran en EventServiceProvider
+        // para evitar doble suscripción. Evitar duplicados aquí.
+
+        // 2. AUDITORÍA GLOBAL A NIVEL DE CONSULTAS SQL (Captura DB::table y Modelos)
+        // 2. AUDITORÍA GLOBAL REFINADA (Ignora ruidos y duplicados al eliminar)
+        // 2. AUDITORÍA GLOBAL FILTRADA (Captura solo acciones principales del CRUD)
+        DB::listen(function ($query) {
+            $sql = strtolower($query->sql);
+
+            // 1. Filtrar solo operaciones de escritura reales
+            if (str_contains($sql, 'insert into') || str_contains($sql, 'update') || str_contains($sql, 'delete from')) {
+                
+                // IGNORES CRUCIALES: Evitar bucles e ignorar tablas de control interno
+                if (str_contains($sql, 'bitacora_auditoria') || str_contains($sql, 'sessions')) {
+                    return;
+                }
+
+                // --- FILTRO ANTI-RUIDO PARA INSERT Y DELETE ---
+                // Omitir actualizaciones automáticas de llaves, contadores o limpiezas previas comunes en los formularios
+                if (str_contains($sql, 'update') && (
+                    str_contains($sql, 'null') || 
+                    str_contains($sql, 'deleted_at') || 
+                    str_contains($sql, 'intentos_fallidos') ||
+                    str_contains($sql, 'increment')
+                )) {
+                    return;
+                }
+
+                // Detectar qué tabla fue afectada automáticamente
+                $tablaAfectada = 'desconocida';
+                $tablasDelSistema = ['clientes', 'herramientas_maquinaria', 'mantenimientos_preventivos', 'materias_primas', 'ordenes_produccion', 'proveedores', 'transacciones_abonos', 'usuarios'];
+
+                foreach ($tablasDelSistema as $tabla) {
+                    if (str_contains($sql, $tabla)) {
+                        $tablaAfectada = $tabla;
+                        break;
+                    }
+                }
+
+                // Si la consulta altera una tabla que no rastreamos, la ignoramos
+                if ($tablaAfectada === 'desconocida') {
+                    return;
+                }
+
+                // Determinar el tipo de acción y estructurar un mensaje limpio
+                if (str_contains($sql, 'insert into')) {
+                    $tipoAccion = 'INSERT';
+                    $accionTexto = "Se creó un nuevo registro en la tabla: " . strtoupper($tablaAfectada);
+                } elseif (str_contains($sql, 'delete from')) {
+                    $tipoAccion = 'DELETE';
+                    $accionTexto = "Se eliminó permanentemente un registro de la tabla: " . strtoupper($tablaAfectada);
+                } else {
+                    $tipoAccion = 'UPDATE';
+                    $accionTexto = "Se modificaron datos en la tabla: " . strtoupper($tablaAfectada);
+                }
+
+                try {
+                    $idUsuario = Auth::id() ?? 1;
+
+                    // Insertar la bitácora final unificada
+                    DB::connection()->table('bitacora_auditoria')->insert([
+                        'fecha' => now()->toDateString(),
+                        'hora' => now()->toTimeString(),
+                        'id_usuario' => $idUsuario,
+                        'tipo_accion' => $tipoAccion,
+                        'tabla_afectada' => $tablaAfectada,
+                        'accion_realizada' => $accionTexto
+                    ]);
+                } catch (\Exception $e) {
+                    logger("Error escribiendo bitácora: " . $e->getMessage());
+                }
+            }
+        });
+
+        // 3. LÓGICA EXISTENTE: CAMPANITA DE NOTIFICACIONES
         View::composer('layouts.admin', function ($view) {
             $notificaciones = collect();
-
             try {
-                // 1. INVENTARIO: Materias primas por debajo o igual al stock mínimo
-                $notifInventario = DB::table('materias_primas')
-                    ->whereRaw('stock_actual <= stock_minimo')
-                    ->select('nombre_material', 'stock_actual', 'unidad_medida')
-                    ->get()
-                    ->map(function ($item) {
-                        $esAgotado = $item->stock_actual <= 0;
-                        return [
-                            'tipo'  => $esAgotado ? 'critica' : 'advertencia',
-                            'texto' => $item->nombre_material . " (" . number_format($item->stock_actual, 0) . " " . $item->unidad_medida . " restantes)",
-                            'icono' => $esAgotado ? 'package-x' : 'package-search'
-                        ];
-                    });
-                $notificaciones = $notificaciones->concat($notifInventario);
+                if (DB::getSchemaBuilder()->hasTable('materias_primas')) {
+                    $notifInventario = DB::table('materias_primas')
+                        ->whereRaw('stock_actual <= stock_minimo')
+                        ->select('nombre_material', 'stock_actual', 'unidad_medida')
+                        ->get()
+                        ->map(function ($item) {
+                            $esAgotado = $item->stock_actual <= 0;
+                            return [
+                                'tipo'  => $esAgotado ? 'critica' : 'advertencia',
+                                'texto' => $item->nombre_material . " (" . number_format($item->stock_actual, 0) . " " . $item->unidad_medida . " restantes)",
+                                'icono' => $esAgotado ? 'package-x' : 'package-search'
+                            ];
+                        });
+                    $notificaciones = $notificaciones->concat($notifInventario);
+                }
 
-                // 2. MANTENIMIENTO: Próximos a vencer (7 días) o vencidos en la BD real
-            if (DB::getSchemaBuilder()->hasTable('mantenimientos_preventivos')) {
-                $hoy = Carbon::now()->toDateString();
-                $enSieteDias = Carbon::now()->addDays(7)->toDateString();
+                if (DB::getSchemaBuilder()->hasTable('ordenes_produccion')) {
+                    $notifOrdenes = DB::table('ordenes_produccion')
+                        ->where('estado_pedido', '!=', 'Entregado')
+                        ->select('id_orden', 'fecha_limite')
+                        ->get()
+                        ->filter(function ($item) {
+                            $fechaLimite = Carbon::parse($item->fecha_limite);
+                            return $fechaLimite->isPast() || now()->diffInDays($fechaLimite, false) <= 3;
+                        })
+                        ->map(function ($item) {
+                            $fechaLimite = Carbon::parse($item->fecha_limite);
+                            $esVencido = $fechaLimite->isPast();
+                            return [
+                                'tipo'  => $esVencido ? 'critica' : 'advertencia',
+                                'texto' => $esVencido 
+                                    ? "La Orden #" . $item->id_orden . " está vencida desde el " . $fechaLimite->format('d/m/Y')
+                                    : "La Orden #" . $item->id_orden . " vence pronto (" . $fechaLimite->format('d/m/Y') . ")",
+                                'icono' => $esVencido ? 'calendar-x' : 'calendar-clock'
+                            ];
+                        });
+                    $notificaciones = $notificaciones->concat($notifOrdenes);
+                }
 
-                $notifMantenimiento = DB::table('mantenimientos_preventivos')
-                    ->join('herramientas_maquinaria', 'mantenimientos_preventivos.id_equipo', '=', 'herramientas_maquinaria.id_equipo')
-                    ->where('mantenimientos_preventivos.fecha_programada', '<=', $enSieteDias)
-                    ->select('herramientas_maquinaria.nombre', 'mantenimientos_preventivos.fecha_programada')
-                    ->get()
-                    ->map(function ($item) use ($hoy) {
-                        $esVencido = $item->fecha_programada < $hoy;
-                        $formatoFecha = Carbon::parse($item->fecha_programada)->format('d/m/Y');
-                        
-                        return [
-                            'tipo'  => $esVencido ? 'critica' : 'advertencia',
-                            'texto' => $item->nombre . " - mantenimiento " . ($esVencido ? "VENCIDO ($formatoFecha)" : "programado para el $formatoFecha"),
-                            'icono' => 'wrench'
-                        ];
-                    });
-                $notificaciones = $notificaciones->concat($notifMantenimiento);
-            }
-
-            // 3. EQUIPOS DAÑADOS: Reportados y sin orden de mantenimiento preventivo agendada
-            if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
-                $notifHerramientas = DB::table('herramientas_maquinaria')
-                    ->where('estado_operativo', 'Dañada')
-                    ->whereNotExists(function ($query) {
-                        $query->select(DB::raw(1))
-                            ->from('mantenimientos_preventivos')
-                            ->whereColumn('mantenimientos_preventivos.id_equipo', 'herramientas_maquinaria.id_equipo');
-                    })
-                    ->select('nombre')
-                    ->get()
-                    ->map(function ($item) {
-                        return [
-                            'tipo'  => 'critica',
-                            'texto' => $item->nombre . " está dañada y requiere programar mantenimiento urgente",
-                            'icono' => 'alert-triangle'
-                        ];
-                    });
-                $notificaciones = $notificaciones->concat($notifHerramientas);
-            }
-
+                if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
+                    $notifHerramientas = DB::table('herramientas_maquinaria')
+                        ->where('estado_operativo', 'Dañada')
+                        ->whereNotExists(function ($query) {
+                            $query->select(DB::raw(1))
+                                ->from('mantenimientos_preventivos')
+                                ->whereColumn('mantenimientos_preventivos.id_equipo', 'herramientas_maquinaria.id_equipo');
+                        })
+                        ->select('nombre')
+                        ->get()
+                        ->map(function ($item) {
+                            return [
+                                'tipo'  => 'critica',
+                                'texto' => $item->nombre . " está dañada y requiere programar mantenimiento urgente",
+                                'icono' => 'alert-triangle'
+                            ];
+                        });
+                    $notificaciones = $notificaciones->concat($notifHerramientas);
+                }
             } catch (\Exception $e) {
-                // Previene caídas del sistema si las tablas no están completamente listas
                 logger("Error cargando notificaciones de la campanita: " . $e->getMessage());
             }
 
-            // Enviamos el total y la lista limpia a la vista
             $view->with([
                 'listaNotificaciones' => $notificaciones,
                 'totalNotificaciones' => $notificaciones->count()

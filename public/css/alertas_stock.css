@@ -31,7 +31,7 @@
 
 /* Encabezado */
 .page-header {
-    margin-bottom: 24px; /* Espaciado idéntico al bloque .view-header del otro CSS */
+    margin-bottom: 25px; /* Espaciado consistente con otras vistas */
 }
 
 .page-title {

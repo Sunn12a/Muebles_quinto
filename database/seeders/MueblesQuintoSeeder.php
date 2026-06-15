@@ -11,6 +11,28 @@ class MueblesQuintoSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. DESACTIVAR restricciones de llaves foráneas temporalmente por seguridad
+        DB::statement('SET FOREIGN_KEY_CHECKS = 0;');
+
+        // 2. LIMPIEZA PROFUNDA: Vaciar tablas en el orden correcto para reiniciar autoincrementos desde 1
+        DB::table('bitacora_auditoria')->truncate();
+        DB::table('comprobantes_salida')->truncate();
+        DB::table('transacciones_abonos')->truncate();
+        DB::table('consumo_insumos_produccion')->truncate();
+        DB::table('ordenes_produccion')->truncate();
+        DB::table('detalle_factura_entrada')->truncate();
+        DB::table('facturas_entrada')->truncate();
+        DB::table('mantenimientos_preventivos')->truncate();
+        DB::table('herramientas_maquinaria')->truncate();
+        DB::table('materias_primas')->truncate();
+        DB::table('proveedores')->truncate();
+        DB::table('clientes')->truncate();
+        DB::table('usuarios')->truncate();
+
+        // =====================================================================
+        // I. INSERCIÓN DE DATOS ORIGINALES
+        // =====================================================================
+
         // 1. USUARIOS (Administradores y Operarios)
         $adminId = DB::table('usuarios')->insertGetId([
             'nombre_usuario' => 'admin_central',
@@ -96,7 +118,7 @@ class MueblesQuintoSeeder extends Seeder
             'id_proveedor' => $proveedorHerramientasId,
         ]);
 
-        // 6. MANTENIMIENTOS PREVENTIVOS
+        // 6. MANTENIMIENTOS PREVENTIVOS (Corregido y Limpio sin duplicados)
         DB::table('mantenimientos_preventivos')->insert([
             'id_equipo' => $equipoSierraId,
             'fecha_programada' => Carbon::now()->addDays(15)->toDateString(),
@@ -137,21 +159,20 @@ class MueblesQuintoSeeder extends Seeder
         ]);
 
         // 10. CONSUMO DE INSUMOS DE PRODUCCIÓN
-        DB::table('consumo_insumos_produccion')->insert([
+        $consumoInsumos = DB::table('consumo_insumos_produccion')->insert([
             'id_orden' => $ordenId1,
             'id_material' => $materialMaderaId,
-            'cantidad_descontada' => 3.00, // Se usaron 3 tableros
+            'cantidad_descontada' => 3.00,
         ]);
 
         // 11. TRANSACCIONES / ABONOS
         DB::table('transacciones_abonos')->insert([
             'id_orden' => $ordenId1,
-            'monto_abonado' => 600000.00, // Abono del 50% aprox
+            'monto_abonado' => 600000.00,
             'fecha_pago' => Carbon::now()->subDays(2)->toDateString(),
         ]);
 
         // 12. COMPROBANTES DE SALIDA (Para órdenes terminadas)
-        // Simularemos una orden finalizada previa para poblar esta tabla de salida
         $ordenTerminadaId = DB::table('ordenes_produccion')->insertGetId([
             'id_cliente' => $clienteId1,
             'especificaciones_mueble' => 'Mesa de centro rústica restaurada.',
@@ -175,5 +196,8 @@ class MueblesQuintoSeeder extends Seeder
             'tabla_afectada' => 'ordenes_produccion',
             'accion_realizada' => 'El administrador registró una nueva orden de producción para el cliente corporativo.',
         ]);
+
+        // 3. REACTIVAR las restricciones de llaves foráneas para devolver el comportamiento normal de MySQL
+        DB::statement('SET FOREIGN_KEY_CHECKS = 1;');
     }
 }
