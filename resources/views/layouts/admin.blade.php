@@ -95,8 +95,8 @@
                         <span class="menu-text">Órdenes Producción</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.abonos*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.abonos') }}">
                         <i data-lucide="dollar-sign"></i>
                         <span class="menu-text">Pagos y Abonos</span>
                     </a>

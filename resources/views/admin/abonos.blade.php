@@ -1,0 +1,273 @@
+@extends('layouts.admin')
+
+@section('title', 'Registro de Pagos y Abonos - Muebles Quinto')
+
+@section('content')
+    
+    {{-- CONTENEDOR DE ALERTAS FLOTANTES (ESTILO TOASTER SOBRE LA VISTA) --}}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
+        @if($errors->any())
+            <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div style="color: #dc2626; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="alert-circle" style="width: 20px; height: 20px;"></i></div>
+                <div style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #dc2626;">Atención</p>
+                    <ul style="margin: 0; padding-left: 16px; color: #4b5563; font-size: 13px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('errorAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 6000);
+            </script>
+        @endif
+
+        @if(session('exito'))
+            <div class="custom-alert-success" id="successAlert" style="background: white; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div style="color: #16a34a; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i></div>
+                <div style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #16a34a;">¡Operación Exitosa!</p>
+                    <span style="color: #4b5563; font-size: 13px;">{{ session('exito') }}</span>
+                </div>
+                <button type="button" onclick="document.getElementById('successAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('successAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 4000);
+            </script>
+        @endif
+    </div>
+
+    {{-- ENCABEZADO --}}
+    <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <div class="view-title">
+            <h1 style="font-size: 28px; font-weight: 700; color: #4a332d; margin: 0;">Registro de Pagos y Abonos</h1>
+            <p style="color: #6b7280; margin: 5px 0 0 0; font-size: 14px;">Control de abonos por orden de producción</p>
+        </div>
+        <button type="button" id="btnOpenModal" class="btn-new-material" 
+                style="background-color: #8c624e; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; transition: background-color 0.2s;"
+                onmouseover="this.style.backgroundColor='#765241'"
+                onmouseout="this.style.backgroundColor='#8c624e'">
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            Registrar Abono
+        </button>
+    </div>
+
+    {{-- SECCIÓN DE TARJETAS KPI (3 Columnas según la imagen) --}}
+    <div class="cards-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px;">
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #16a34a; background-color: #f0fdf4; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="dollar-sign" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 13px; display: block; margin-bottom: 4px;">Total Recaudado</span>
+                <h3 style="font-size: 24px; font-weight: 700; color: #16a34a; margin: 0;">${{ number_format($kpis['recaudado'], 0, ',', '.') }}</h3>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #ca8a04; background-color: #fef9c3; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="wallet" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 13px; display: block; margin-bottom: 4px;">Saldo Pendiente</span>
+                <h3 style="font-size: 24px; font-weight: 700; color: #d97706; margin: 0;">${{ number_format($kpis['pendiente'], 0, ',', '.') }}</h3>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #2563eb; background-color: #eff6ff; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="receipt" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 13px; display: block; margin-bottom: 4px;">Total Abonos</span>
+                <h3 style="font-size: 24px; font-weight: 700; color: #2563eb; margin: 0;">{{ $kpis['conteo'] }}</h3>
+            </div>
+        </div>
+    </div>
+
+    {{-- TABLA 1: ESTADO DE PAGO POR ORDEN --}}
+    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); margin-bottom: 30px;">
+        <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0 0 20px 0;">Estado de Pago por Orden</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%;">Orden</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 25%;">Cliente</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Valor Total Cotizado</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 18%;">Total Abonado</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 17%;">Saldo Pendiente</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%;">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($ordenes as $orden)
+                    <tr style="border-bottom: 1px solid #f9fafb;">
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; font-weight: 500;">#{{ $orden->id_orden }}</td>
+                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">{{ $orden->nombre_cliente }}</td>
+                        <td style="padding: 14px 10px; color: #111827; font-size: 14px;">${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}</td>
+                        <td style="padding: 14px 10px; color: #16a34a; font-size: 14px; font-weight: 600;">${{ number_format($orden->total_abonado, 0, ',', '.') }}</td>
+                        <td style="padding: 14px 10px; font-size: 14px; font-weight: 600; color: {{ $orden->saldo_pendiente > 0 ? '#ef4444' : '#6b7280' }};">
+                            ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }}
+                        </td>
+                        <td style="padding: 14px 10px;">
+                            @if($orden->estado_pago === 'Pagado')
+                                <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pagado</span>
+                            @elseif($orden->estado_pago === 'Parcial')
+                                <span style="background-color: #fef9c3; color: #ca8a04; border: 1px solid #fef08a; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Parcial</span>
+                            @else
+                                <span style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pendiente</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: #9ca3af; font-size: 14px;">No hay órdenes registradas.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- TABLA 2: HISTORIAL DE ABONOS --}}
+    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Historial de Abonos</h2>
+            
+            <div style="position: relative; width: 300px;">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                <input type="text" id="tableSearch" placeholder="Buscar por cliente..." 
+                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+            </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">ID Transacción</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">Orden</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 30%;">Cliente</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Monto Abonado</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Fecha de Pago</th>
+                </tr>
+            </thead>
+            <tbody id="historialBody">
+                @forelse($historialAbonos as $abono)
+                    <tr class="abono-row" style="border-bottom: 1px solid #f9fafb;">
+                        <td style="padding: 14px 10px; color: #6b7280; font-size: 14px;">#{{ $abono->id_transaccion }}</td>
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; font-weight: 500;">#{{ $abono->id_orden }}</td>
+                        <td class="search-cliente" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">{{ $abono->nombre_cliente }}</td>
+                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">${{ number_format($abono->monto_abonado, 0, ',', '.') }}</td>
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">{{ $abono->fecha_pago }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            <i data-lucide="folder-open" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
+                            <p style="margin: 0; font-size: 14px;">No se registran transacciones ni abonos.</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- MODAL: REGISTRAR ABONO --}}
+    <div class="modal-overlay" id="modalNuevoAbono">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Registrar Abono</h2>
+                <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
+            </div>
+            <form action="{{ route('admin.abonos.store') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Seleccionar Orden Pendiente</label>
+                        <select name="id_orden" required class="form-modal-control" style="background-color: #fff;">
+                            <option value="">-- Selecciona una orden --</option>
+                            @foreach($ordenes as $orden)
+                                @if($orden->saldo_pendiente > 0)
+                                    <option value="{{ $orden->id_orden }}">
+                                        Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
+                                    </option>
+                                @endif
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Monto del Abono ($)</label>
+                        <input type="number" name="monto_abonado" required placeholder="Ej: 1500000" class="form-modal-control">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label class="form-modal-label">Fecha del Pago</label>
+                        <input type="date" name="fecha_pago" value="{{ date('Y-m-d') }}" required class="form-modal-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btnCancelModalGeneric">Cancelar</button>
+                    <button type="submit" class="btn-submit-modal" style="background-color: #8c624e;">Procesar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- INTERACTIVIDAD JAVASCRIPT --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('modalNuevoAbono');
+            
+            // Abrir modal
+            document.getElementById('btnOpenModal').addEventListener('click', () => modal.classList.add('show'));
+
+            // Cerrar modal
+            document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
+                button.addEventListener('click', () => modal.classList.remove('show'));
+            });
+
+            // Buscador en Tiempo Real para el Historial de Abonos
+            const searchInput = document.getElementById('tableSearch');
+            const rows = document.querySelectorAll('.abono-row');
+
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                rows.forEach(row => {
+                    const cliente = row.querySelector('.search-cliente').textContent.toLowerCase();
+                    if (cliente.includes(query)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+
+    {{-- ESTILOS CSS --}}
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
+        .modal-container { background: white; border-radius: 12px; width: 100%; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h2 { font-size: 20px; font-weight: 700; color: #2d2522; margin: 0; }
+        .btnCloseModalGeneric { background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; display: flex; align-items: center; }
+        .form-modal-label { display: block; font-size: 14px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        .form-modal-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; box-sizing: border-box; outline: none; }
+        .form-modal-control:focus { border-color: #8c624e; box-shadow: 0 0 0 3px rgba(140, 98, 78, 0.1); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
+        .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-submit-modal { border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    </style>
+@endsection
