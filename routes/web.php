@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\EntradaController;
 use App\Http\Controllers\Admin\MantenimientoController;
 use App\Http\Controllers\Admin\ClienteController;
 use App\Http\Controllers\Admin\AuditoriaController;
+use App\Http\Controllers\Admin\OrdenController;
+use App\Http\Controllers\Admin\AbonoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,5 +81,13 @@ Route::middleware(['auth'])->group(function () {
 
         // Módulo Auditoría
         Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria');
+        // Módulo Órdenes de Producción
+        Route::get('/ordenes', [OrdenController::class, 'index'])->name('ordenes');
+        Route::post('/ordenes', [OrdenController::class, 'store'])->name('ordenes.store');
+        Route::put('/ordenes/{id}', [OrdenController::class, 'update'])->name('ordenes.update');
+
+        // Módulo Pagos y Abonos
+        Route::get('pagos-abonos', [AbonoController::class, 'index'])->name('abonos');
+        Route::post('pagos-abonos', [AbonoController::class, 'store'])->name('abonos.store');
     });
 });

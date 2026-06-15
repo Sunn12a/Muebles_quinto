@@ -74,13 +74,13 @@
                 <li class="{{ request()->routeIs('admin.equipos.*') ? 'active' : '' }}">
                             <a href="{{ route('admin.equipos.index') }}">
                                 <i data-lucide="wrench"></i>
-                                <span>Equipos</span>
+                                <span class="menu-text">Equipos</span>
                             </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.mantenimientos.index') ? 'active' : '' }}">
                     <a href="{{ route('admin.mantenimientos.index') }}" class="sidebar-link">
                         <i data-lucide="wrench"></i>
-                        <span>Mantenimientos</span>
+                        <span class="menu-text">Mantenimientos</span>
                     </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.clientes*') ? 'active' : '' }}">
@@ -89,14 +89,14 @@
                         <span class="menu-text">Clientes</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.ordenes*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ordenes') }}">
                         <i data-lucide="clipboard-list"></i>
                         <span class="menu-text">Órdenes Producción</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.abonos*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.abonos') }}">
                         <i data-lucide="dollar-sign"></i>
                         <span class="menu-text">Pagos y Abonos</span>
                     </a>
