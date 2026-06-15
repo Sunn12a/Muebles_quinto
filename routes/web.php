@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\Admin\EntradaController;
 use App\Http\Controllers\Admin\MantenimientoController;
 use App\Http\Controllers\Admin\ClienteController;
+use App\Http\Controllers\Admin\OrdenController;
 
 /*
 |--------------------------------------------------------------------------
@@ -75,5 +76,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
         Route::put('/clientes/{id}', [ClienteController::class, 'update'])->name('clientes.update');
         Route::delete('/clientes/{id}', [ClienteController::class, 'destroy'])->name('clientes.destroy');
+
+        // Módulo Órdenes de Producción
+        Route::get('/ordenes', [OrdenController::class, 'index'])->name('ordenes');
+        Route::post('/ordenes', [OrdenController::class, 'store'])->name('ordenes.store');
+        Route::put('/ordenes/{id}', [OrdenController::class, 'update'])->name('ordenes.update');
     });
 });

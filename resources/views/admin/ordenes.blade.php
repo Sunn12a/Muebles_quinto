@@ -1,0 +1,347 @@
+@extends('layouts.admin')
+
+@section('title', 'Órdenes de Producción - Muebles Quinto')
+
+@section('content')
+    
+    {{-- CONTENEDOR DE ALERTAS FLOTANTES (ESTILO TOASTER SOBRE LA VISTA) --}}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
+        
+        {{-- ALERTA DE ERROR DE VALIDACIÓN O BD --}}
+        @if($errors->any())
+            <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div class="alert-icon" style="color: #dc2626; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="alert-circle" style="width: 20px; height: 20px;"></i></div>
+                <div class="alert-message" style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #dc2626;">Atención</p>
+                    <ul style="margin: 0; padding-left: 16px; color: #4b5563; font-size: 13px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('errorAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 6000);
+            </script>
+        @endif
+
+        {{-- ALERTA DE ÉXITO --}}
+        @if(session('exito'))
+            <div class="custom-alert-success" id="successAlert" style="background: white; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div class="alert-icon" style="color: #16a34a; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i></div>
+                <div class="alert-message" style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #16a34a;">¡Operación Exitosa!</p>
+                    <span style="color: #4b5563; font-size: 13px;">{{ session('exito') }}</span>
+                </div>
+                <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('successAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 4000);
+            </script>
+        @endif
+    </div>
+
+    {{-- ENCABEZADO --}}
+    <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <div class="view-title">
+            <h1 style="font-size: 28px; font-weight: 700; color: #4a332d; margin: 0;">Órdenes de Producción</h1>
+            <p style="color: #6b7280; margin: 5px 0 0 0; font-size: 14px;">Gestión y seguimiento de órdenes</p>
+        </div>
+        <button type="button" id="btnOpenModal" class="btn-new-material" 
+                style="background-color: #8c624e; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; transition: background-color 0.2s;"
+                onmouseover="this.style.backgroundColor='#765241'"
+                onmouseout="this.style.backgroundColor='#8c624e'">
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            Nueva Orden
+        </button>
+    </div>
+
+    {{-- SECCIÓN DE TARJETAS KPI --}}
+    <div class="cards-container" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px;">
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #8c624e; background-color: #fdfaf8; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clipboard-list" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">Total Órdenes</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #111827; margin: 0;">{{ count($ordenes ?? []) }}</h3>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #2563eb; background-color: #eff6ff; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="file-text" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">En Espera</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #2563eb; margin: 0;">{{ $kpi['espera'] ?? 0 }}</h3>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #ea580c; background-color: #fff7ed; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="anvil" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">En Fabricación</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #ea580c; margin: 0;">{{ $kpi['fabricacion'] ?? 0 }}</h3>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="color: #16a34a; background-color: #f0fdf4; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="check-circle" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">Terminados</span>
+                <h3 style="font-size: 22px; font-weight: 700; color: #16a34a; margin: 0;">{{ $kpi['terminados'] ?? 0 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    {{-- CONTENEDOR PRINCIPAL - LISTADO --}}
+    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Órdenes</h2>
+            
+            <div style="position: relative; width: 320px;">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                <input type="text" id="tableSearch" placeholder="Buscar por cliente o especificaciones..." 
+                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+            </div>
+        </div>
+        
+        <table class="custom-table" id="ordenesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%;">ID</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 22%;">Cliente</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 34%;">Especificaciones del Mueble</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Fecha Límite</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Valor Cotizado</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 14%;">Estado</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%; text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($ordenes ?? [] as $orden)
+                    <tr class="orden-row" style="border-bottom: 1px solid #f9fafb;">
+                        <td style="padding: 14px 10px; color: #6b7280; font-size: 14px;">
+                            #{{ $orden->id_orden }}
+                        </td>
+                        <td class="search-cliente" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">
+                            {{ $orden->nombre_cliente }}
+                        </td>
+                        <td class="search-especs" style="padding: 14px 10px; color: #4b5563; font-size: 13px; line-height: 1.4; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $orden->especificaciones_mueble }}">
+                            {{ $orden->especificaciones_mueble }}
+                        </td>
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
+                            {{ $orden->fecha_limite }}
+                        </td>
+                        <td style="padding: 14px 10px; color: #b45309; font-size: 14px; font-weight: 600;">
+                            ${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}
+                        </td>
+                        <td style="padding: 14px 10px;">
+                            @if($orden->estado_pedido === 'En Fabricación')
+                                <span style="background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">En Fabricación</span>
+                            @elseif($orden->estado_pedido === 'En Espera')
+                                <span style="background-color: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">En Espera</span>
+                            @else
+                                <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">Terminado</span>
+                            @endif
+                        </td>
+                        <td style="padding: 14px 10px; text-align: center;">
+                            <button type="button" class="btn-edit-orden" 
+                                    data-id="{{ $orden->id_orden }}"
+                                    data-cliente="{{ $orden->id_cliente }}"
+                                    data-especs="{{ $orden->especificaciones_mueble }}"
+                                    data-fecha="{{ $orden->fecha_limite }}"
+                                    data-valor="{{ $orden->valor_total_cotizado }}"
+                                    data-estado="{{ $orden->estado_pedido }}"
+                                    title="Modificar Estado / Orden"
+                                    style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
+                            </button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            <i data-lucide="folder-open" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
+                            <p style="margin: 0; font-size: 14px;">No hay órdenes de producción activas.</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- MODAL 1: NUEVA ÓRDEN DE PRODUCCIÓN --}}
+    <div class="modal-overlay" id="modalNuevaOrden">
+        <div class="modal-container" style="max-width: 560px;">
+            <div class="modal-header">
+                <h2>Crear Orden de Producción</h2>
+                <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
+            </div>
+            <form action="{{ route('admin.ordenes.store') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Seleccionar Cliente</label>
+                        <select name="id_cliente" required class="form-modal-control" style="background-color: #fff;">
+                            <option value="">-- Elige un cliente --</option>
+                            @foreach($clientes ?? [] as $c)
+                                <option value="{{ $c->id_cliente }}">{{ $c->nombre_completo }} ({{ $c->cedula_nit }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Especificaciones del Mueble (Medidas, Materiales, etc)</label>
+                        <textarea name="especificaciones_mueble" required placeholder="Ej: Juego de 50 sillas para comedor. Estructura en madera de roble..." class="form-modal-control" style="height: 100px; resize: none; font-family: inherit;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                        <div style="flex: 1;">
+                            <label class="form-modal-label">Fecha Límite de Entrega</label>
+                            <input type="date" name="fecha_limite" min="{{ date('Y-m-d') }}" required class="form-modal-control">
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="form-modal-label">Valor Cotizado ($)</label>
+                            <input type="number" name="valor_total_cotizado" required placeholder="Ej: 5200000" class="form-modal-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btnCancelModalGeneric">Cancelar</button>
+                    <button type="submit" class="btn-submit-modal">Iniciar Orden</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- MODAL 2: EDITAR / CAMBIAR ESTADO DE ORDEN --}}
+    <div class="modal-overlay" id="modalEditarOrden">
+        <div class="modal-container" style="max-width: 560px;">
+            <div class="modal-header">
+                <h2>Actualizar Estado de la Orden</h2>
+                <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
+            </div>
+            <form id="formEditarOrden" method="POST" data-base-url="{{ route('admin.ordenes.update', ['id' => 'REGISTRO_ID']) }}">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Estado de la Producción</label>
+                        <select name="estado_pedido" id="edit_estado" required class="form-modal-control" style="background-color: #fff; font-weight: 600;">
+                            <option value="En Espera">En Espera</option>
+                            <option value="En Fabricación">En Fabricación</option>
+                            <option value="Terminado">Terminado</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Especificaciones Actualizadas</label>
+                        <textarea name="especificaciones_mueble" id="edit_especs" required class="form-modal-control" style="height: 100px; resize: none; font-family: inherit;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                        <div style="flex: 1;">
+                            <label class="form-modal-label">Fecha Límite</label>
+                            <input type="date" name="fecha_limite" id="edit_fecha" min="{{ date('Y-m-d') }}" required class="form-modal-control">
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="form-modal-label">Valor Cotizado ($)</label>
+                            <input type="text" name="valor_total_cotizado" id="edit_valor" required class="form-modal-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btnCancelModalGeneric">Cancelar</button>
+                    <button type="submit" class="btn-submit-modal" style="background: #8c624e;">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- INTERACTIVIDAD SCRIPT --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modalNueva = document.getElementById('modalNuevaOrden');
+            const modalEditar = document.getElementById('modalEditarOrden');
+            const formEditar = document.getElementById('formEditarOrden');
+            const urlBaseSegura = formEditar.getAttribute('data-base-url');
+            
+            // Abrir inserción
+            document.getElementById('btnOpenModal').addEventListener('click', () => modalNueva.classList.add('show'));
+
+            // Cargar datos en edición de forma segura
+            document.querySelectorAll('.btn-edit-orden').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    
+                    // Capturamos el valor original y le removemos los decimales (.00) si existen
+                    let valorOriginal = this.getAttribute('data-valor') || '0';
+                    let valorSinDecimales = valorOriginal.split('.')[0]; // Toma solo lo que está antes del punto
+                    
+                    document.getElementById('edit_estado').value = this.getAttribute('data-estado');
+                    document.getElementById('edit_especs').value = this.getAttribute('data-especs');
+                    document.getElementById('edit_fecha').value = this.getAttribute('data-fecha');
+                    
+                    // Pasamos el valor limpio de decimales al input de edición
+                    document.getElementById('edit_valor').value = valorSinDecimales;
+                    
+                    formEditar.action = urlBaseSegura.replace('REGISTRO_ID', id);
+                    modalEditar.classList.add('show');
+                });
+            });
+
+            // Cerrar modales
+            document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
+                button.addEventListener('click', () => {
+                    modalNueva.classList.remove('show');
+                    modalEditar.classList.remove('show');
+                });
+            });
+
+            // Buscador dinámico en tiempo real
+            const searchInput = document.getElementById('tableSearch');
+            const rows = document.querySelectorAll('.orden-row');
+
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                rows.forEach(row => {
+                    const cliente = row.querySelector('.search-cliente').textContent.toLowerCase();
+                    const especs = row.querySelector('.search-especs').textContent.toLowerCase();
+                    if (cliente.includes(query) || especs.includes(query)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+
+    {{-- ESTILOS CSS --}}
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
+        .modal-container { background: white; border-radius: 12px; width: 100%; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h2 { font-size: 20px; font-weight: 700; color: #2d2522; margin: 0; }
+        .btnCloseModalGeneric { background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; display: flex; align-items: center; }
+        .form-modal-label { display: block; font-size: 14px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        .form-modal-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; box-sizing: border-box; outline: none; }
+        .form-modal-control:focus { border-color: #8c624e; box-shadow: 0 0 0 3px rgba(140, 98, 78, 0.1); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
+        .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-submit-modal { background: #8c624e; border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    </style>
+@endsection
