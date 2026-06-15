@@ -412,3 +412,11 @@
 .btn-eliminar-confirm:hover {
     background: #B91C1C;
 }
+/* Estilos para inputs de Solo Lectura en Modales */
+.input-readonly {
+    background-color: #f3f4f6 !important; /* Gris claro de fondo */
+    color: #6b7280 !important;            /* Texto gris mitigado */
+    border: 1px solid #e5e7eb !important; /* Borde más suave */
+    cursor: not-allowed !important;       /* Cursor de bloqueo al pasar el mouse */
+    font-weight: 500;
+}

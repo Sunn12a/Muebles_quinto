@@ -101,6 +101,8 @@ class MueblesQuintoSeeder extends Seeder
             'id_equipo' => $equipoSierraId,
             'fecha_programada' => Carbon::now()->addDays(15)->toDateString(),
             'notas_tecnicas' => 'Calibración de disco de corte y limpieza general de guías mecánicas.',
+            'Fecha_finalizacion' => null,
+            'costo' => 120000.00,
         ]);
 
         // 7. FACTURAS DE ENTRADA (Abastecimiento de inventario)

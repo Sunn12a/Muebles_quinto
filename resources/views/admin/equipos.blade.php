@@ -50,6 +50,18 @@
         </div>
     </div>
 
+    @if(session('success'))
+        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #badbcc;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div style="background-color: #f8d7da; color: #842029; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c2c7;">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="table-section">
         <div class="table-header">
             <h3>Listado de Equipos</h3>
@@ -76,36 +88,22 @@
                 <tbody>
                     @foreach($equipos as $equipo)
                     <tr id="row-{{ $equipo->id_equipo }}">
-                        <td>{{ $equipo->codigo_interno }}</td>
+                        <td><strong>{{ $equipo->codigo_interno }}</strong></td>
                         <td>{{ $equipo->nombre }}</td>
                         <td>{{ $equipo->marca ?? 'N/A' }}</td>
                         <td><span class="badge badge-categoria">{{ $equipo->categoria }}</span></td>
                         <td>{{ $equipo->fecha_adquisicion ?? 'N/A' }}</td>
-                        
                         <td>
-                            <div class="view-state">
-                                <span class="badge status-{{ Str::slug($equipo->estado_operativo, '-') }}">
-                                    {{ $equipo->estado_operativo }}
-                                </span>
-                            </div>
-                            <div class="edit-state" style="display: none;">
-                                <form action="{{ route('admin.equipos.updateStatus', $equipo->id_equipo) }}" method="POST" class="form-inline-update">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="estado_operativo" class="select-inline" onchange="this.form.submit()">
-                                        <option value="Disponible" {{ $equipo->estado_operativo == 'Disponible' ? 'selected' : '' }}>Disponible</option>
-                                        <option value="En Reparación" {{ $equipo->estado_operativo == 'En Reparación' ? 'selected' : '' }}>En Reparación</option>
-                                        <option value="Dañada" {{ $equipo->estado_operativo == 'Dañada' ? 'selected' : '' }}>Dañada</option>
-                                    </select>
-                                </form>
-                            </div>
+                            <span class="badge status-{{ Str::slug($equipo->estado_operativo, '-') }}">
+                                {{ $equipo->estado_operativo }}
+                            </span>
                         </td>
-                        
                         <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
-                        
                         <td>
                             <div class="actions-cell">
-                                <button class="btn-action btn-edit" onclick="toggleEditRow({{ $equipo->id_equipo }})" title="Editar Estado">
+                                <button class="btn-action btn-edit" 
+                                        onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')" 
+                                        title="Editar Equipo">
                                     <i data-lucide="edit-2"></i>
                                 </button>
                                 <button type="button" class="btn-action btn-delete" onclick="openDeleteModal({{ $equipo->id_equipo }}, '{{ $equipo->nombre }}')" title="Eliminar">
@@ -209,8 +207,75 @@
     </div>
 </div>
 
+<div id="modalEditar" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Editar Equipo</h3>
+            <button class="btn-close-modal" onclick="closeModal('modalEditar')">&times;</button>
+        </div>
+        <form action="#" method="POST" id="formEditarEquipo">
+            @csrf
+            @method('PUT')
+            <div class="modal-body">
+                
+                <div class="form-grid" style="margin-bottom: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="edit_codigo_interno">Código Interno</label>
+                        <input type="text" id="edit_codigo_interno" class="input-readonly" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_nombre">Nombre del Equipo</label>
+                        <input type="text" id="edit_nombre" class="input-readonly" readonly>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit_marca">Marca</label>
+                        <input type="text" name="marca" id="edit_marca" placeholder="Bosch, Makita...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_categoria">Categoría</label>
+                        <select name="categoria" id="edit_categoria" required>
+                            <option value="Herramienta">Herramienta</option>
+                            <option value="Maquinaria">Maquinaria</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_fecha_adquisicion">Fecha de Adquisición</label>
+                        <input type="date" name="fecha_adquisicion" id="edit_fecha_adquisicion">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_estado_operativo">Estado Operativo</label>
+                        <select name="estado_operativo" id="edit_estado_operativo" required>
+                            <option value="Disponible">Disponible</option>
+                            <option value="En Reparación">En Reparación</option>
+                            <option value="Dañada">Dañada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="edit_id_proveedor">Proveedor</label>
+                    <select name="id_proveedor" id="edit_id_proveedor" required>
+                        @foreach($proveedores as $proveedor)
+                            <option value="{{ $proveedor->id_proveedor }}">{{ $proveedor->nombre_proveedor }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="closeModal('modalEditar')">Cancelar</button>
+                <button type="submit" class="btn-guardar">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
-    // Lógica general para abrir/cerrar Modales
     function openModal(id) {
         document.getElementById(id).classList.add('show');
     }
@@ -218,35 +283,35 @@
         document.getElementById(id).classList.remove('show');
     }
 
-    // Configura y despliega el modal de eliminación personalizado
     function openDeleteModal(id, nombre) {
-        // Asignamos el nombre dinámicamente al texto del aviso
         document.getElementById('deleteTargetName').innerText = nombre;
-        
-        // Estructuramos dinámicamente la URL de destino del formulario basándonos en el ID
         const form = document.getElementById('formConfirmDelete');
         form.action = `/admin/equipos/${id}`;
-        
-        // Abrimos el modal
         openModal('modalEliminar');
     }
 
-    // Intercambiar fila entre vista y edición de estado
-    function toggleEditRow(id) {
-        const row = document.getElementById(`row-${id}`);
-        const viewState = row.querySelector('.view-state');
-        const editState = row.querySelector('.edit-state');
+    // Lógica dinámica para inyectar datos al Modal de Edición
+    function openEditModal(id, idProveedor, estado, fechaAdq, categoria, marca, codigoInterno, nombre) {
+        // 1. Cargar campos Informativos Bloqueados (Gris)
+        document.getElementById('edit_codigo_interno').value = codigoInterno;
+        document.getElementById('edit_nombre').value = nombre;
+
+        // 2. Cargar campos Editables reales
+        document.getElementById('edit_marca').value = marca;
+        document.getElementById('edit_categoria').value = categoria;
+        document.getElementById('edit_fecha_adquisicion').value = fechaAdq ? fechaAdq : '';
+        document.getElementById('edit_estado_operativo').value = estado;
+        document.getElementById('edit_id_proveedor').value = idProveedor;
         
-        if (viewState.style.display === 'none') {
-            viewState.style.display = 'block';
-            editState.style.display = 'none';
-        } else {
-            viewState.style.display = 'none';
-            editState.style.display = 'block';
-        }
+        // 3. Cambiar la acción del Formulario dinámicamente con la ID del Equipo
+        const form = document.getElementById('formEditarEquipo');
+        form.action = `/admin/equipos/${id}`;
+        
+        // 4. Desplegar el modal corregido
+        openModal('modalEditar');
     }
 
-    // Buscador en tiempo real básico
+    // Buscador interactivo en tiempo real
     document.getElementById('searchTable').addEventListener('keyup', function() {
         let value = this.value.toLowerCase();
         let rows = document.querySelectorAll('.table-equipos tbody tr');

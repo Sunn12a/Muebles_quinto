@@ -77,10 +77,10 @@
                                 <span>Equipos</span>
                             </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.mantenimientos.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.mantenimientos.index') }}" class="sidebar-link">
                         <i data-lucide="wrench"></i>
-                        <span class="menu-text">Mantenimiento</span>
+                        <span>Mantenimientos</span>
                     </a>
                 </li>
                 <li>

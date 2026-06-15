@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\Admin\AlertaStockController;
 use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\Admin\EntradaController;
+use App\Http\Controllers\Admin\MantenimientoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,12 +55,18 @@ Route::middleware(['auth'])->group(function () {
         // Módulo Equipos (Maquinaria y Herramientas)
         Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
         Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
-        Route::patch('/equipos/{id}/status', [EquipoController::class, 'updateStatus'])->name('equipos.updateStatus');
+        Route::put('/equipos/{id}', [EquipoController::class, 'update'])->name('equipos.update'); // <-- Asegúrate de que esta línea esté idéntica
         Route::delete('/equipos/{id}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
             
         // Módulo Entradas de Inventario
         Route::get('/entradas', [EntradaController::class, 'index'])->name('entradas');
         Route::post('/entradas', [EntradaController::class, 'store'])->name('entradas.store');
         Route::put('/entradas/{id}', [EntradaController::class, 'update'])->name('entradas.update');
+
+        // Módulo Mantenimientos Preventivos (Idéntico a la estructura de Inventario y Equipos)
+        Route::get('/mantenimientos', [MantenimientoController::class, 'index'])->name('mantenimientos.index');
+        Route::post('/mantenimientos', [MantenimientoController::class, 'store'])->name('mantenimientos.store');
+        Route::put('/mantenimientos/{id}', [MantenimientoController::class, 'update'])->name('mantenimientos.update');
+        Route::delete('/mantenimientos/{id}', [MantenimientoController::class, 'destroy'])->name('mantenimientos.destroy');
     });
 });

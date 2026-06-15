@@ -1,0 +1,315 @@
+@extends('layouts.admin')
+
+@section('title', 'Mantenimientos Preventivos - Muebles Quinto')
+
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/mantenimientos.css') }}">
+@endsection
+
+@section('content')
+<div class="mantenimientos-container">
+    
+    <div class="page-header">
+        <div>
+            <h2>Mantenimientos Preventivos</h2>
+            <p class="subtext">Programación de mantenimientos de equipos</p>
+        </div>
+        <button class="btn-primary" id="btnAbrirProgramar">
+            <i data-lucide="plus"></i> Programar Mantenimiento
+        </button>
+    </div>
+
+    <div class="summary-cards">
+        <div class="card">
+            <div class="card-icon-box box-orange">
+                <i data-lucide="calendar"></i>
+            </div>
+            <div class="card-data">
+                <span class="card-title">Total Programados</span>
+                <span class="card-number">{{ count($mantenimientos ?? []) }}</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-icon-box box-yellow">
+                <i data-lucide="wrench"></i>
+            </div>
+            <div class="card-data">
+                <span class="card-title">Próximos 7 Días</span>
+                <span class="card-number">{{ $proximos7Dias ?? 0 }}</span>
+            </div>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #badbcc;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div style="background-color: #f8d7da; color: #842029; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c2c7;">
+            <ul style="margin: 0; padding-left: 20px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="table-section">
+        <h3>Programación de Mantenimientos</h3>
+        
+        <div class="table-responsive">
+            <table class="table-mantenimientos">
+                <thead>
+                    <tr>
+                        <th>Código Interno</th>
+                        <th>Equipo</th>
+                        <th>Fecha Programada</th>
+                        <th>Fecha Finalización</th>
+                        <th>Costo</th>
+                        <th>Notas Técnicas</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(isset($mantenimientos) && count($mantenimientos) > 0)
+                        @foreach($mantenimientos as $mant)
+                            <tr>
+                                <td><strong>{{ $mant->codigo_interno }}</strong></td>
+                                <td>{{ $mant->equipo_nombre }}</td>
+                                <td>{{ $mant->fecha_programada }}</td>
+                                <td>{{ $mant->Fecha_finalizacion ?? 'Pendiente' }}</td>
+                                <td>${{ number_format($mant->costo, 2) }}</td>
+                                <td>
+                                    <button class="btn-table-icon btn-note" 
+                                            title="Ver Notas Técnicas"
+                                            onclick="abrirModalNotas('{{ addslashes($mant->notas_tecnicas) }}')">
+                                        <i data-lucide="file-text"></i>
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                    <div class="actions-wrapper">
+                                        <button class="btn-table-icon btn-edit-row" 
+                                                title="Editar Mantenimiento"
+                                                onclick="abrirModalEditar('{{ $mant->id_mantenimiento }}', '{{ $mant->id_equipo }}', '{{ $mant->codigo_interno }} - {{ $mant->equipo_nombre }}', '{{ $mant->fecha_programada }}', '{{ $mant->Fecha_finalizacion }}', '{{ $mant->costo }}', '{{ addslashes($mant->notas_tecnicas) }}')">
+                                            <i data-lucide="edit-2"></i>
+                                        </button>
+                                        <button class="btn-table-icon btn-delete" 
+                                                title="Eliminar Mantenimiento"
+                                                onclick="abrirModalEliminar('{{ $mant->id_mantenimiento }}')">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @else
+                        <tr>
+                            <td colspan="7" class="text-center" style="padding: 24px; color: #6c757d;">
+                                No hay mantenimientos preventivos programados actualmente.
+                            </td>
+                        </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalProgramar">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Programar Mantenimiento Preventivo</h3>
+            <button class="btn-close-modal" onclick="cerrarModal('modalProgramar')">&times;</button>
+        </div>
+        <form action="{{ route('admin.mantenimientos.store') }}" method="POST" id="formProgramar">
+            @csrf
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="id_equipo">Equipo</label>
+                    <select name="id_equipo" id="id_equipo" required>
+                        <option value="" disabled selected>Seleccionar equipo</option>
+                        @if(isset($equipos))
+                            @foreach($equipos as $equipo)
+                                <option value="{{ $equipo->id_equipo }}">{{ $equipo->codigo_interno }} - {{ $equipo->nombre }}</option>
+                            @endforeach
+                        @endif
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha_programada">Fecha Programada</label>
+                    <input type="date" name="fecha_programada" id="fecha_programada" min="{{ date('Y-m-d') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="costo">Costo Estimado</label>
+                    <input type="number" name="costo" id="costo" placeholder="Ej: 120000" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="notas_tecnicas">Notas Técnicas</label>
+                    <textarea name="notas_tecnicas" id="notas_tecnicas" rows="3" placeholder="Descripción de las tareas de mantenimiento a realizar..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalProgramar')">Cancelar</button>
+                <button type="submit" class="btn-guardar">Programar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalEliminar">
+    <div class="modal-box modal-danger-box">
+        <div class="modal-header">
+            <h3>¿Confirmar Eliminación?</h3>
+            <button class="btn-close-modal" onclick="cerrarModal('modalEliminar')">&times;</button>
+        </div>
+        <form action="#" method="POST" id="formEliminar">
+            @csrf
+            @method('DELETE')
+            <div class="modal-body text-center">
+                <div class="alert-icon-circle">
+                    <i data-lucide="triangle-alert"></i>
+                </div>
+                <p>¿Estás seguro de que deseas eliminar este mantenimiento programado? Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer justify-center">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEliminar')">Cancelar</button>
+                <button type="submit" class="btn-danger">Confirmar Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalNotas">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Notas Técnicas del Registro</h3>
+            <button class="btn-close-modal" onclick="cerrarModal('modalNotas')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label style="font-weight: 600; margin-bottom: 10px;">Detalles y especificaciones de las tareas:</label>
+                <div id="textNotasTecnicas" style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 14px; font-size: 14px; color: #495057; line-height: 1.5; white-space: pre-wrap; min-height: 100px;">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancelar" onclick="cerrarModal('modalNotas')">Cerrar Ventana</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalEditar">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Editar Mantenimiento Programado</h3>
+            <button class="btn-close-modal" onclick="cerrarModal('modalEditar')">&times;</button>
+        </div>
+        <form action="#" method="POST" id="formEditar">
+            @csrf
+            @method('PUT')
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="edit_equipo_nombre">Equipo</label>
+                    <input type="text" id="edit_equipo_nombre" class="input-readonly" readonly>
+                    <input type="hidden" name="id_equipo" id="edit_id_equipo_hidden">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_fecha_programada">Fecha Programada</label>
+                    <input type="date" name="fecha_programada" id="edit_fecha_programada" min="{{ date('Y-m-d') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_fecha_finalizacion">Fecha de Finalización</label>
+                    <input type="date" name="fecha_finalizacion" id="edit_fecha_finalizacion">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_costo">Costo</label>
+                    <input type="number" name="costo" id="edit_costo" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_notas_tecnicas">Notas Técnicas</label>
+                    <textarea name="notas_tecnicas" id="edit_notas_tecnicas" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEditar')">Cancelar</button>
+                <button type="submit" class="btn-guardar">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        const btnAbrirProgramar = document.getElementById('btnAbrirProgramar');
+        const modalProgramar = document.getElementById('modalProgramar');
+
+        if(btnAbrirProgramar) {
+            btnAbrirProgramar.addEventListener('click', function() {
+                modalProgramar.classList.add('show');
+            });
+        }
+
+        const overlays = document.querySelectorAll('.modal-overlay');
+        overlays.forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if(e.target === this) {
+                    cerrarModal(this.id);
+                }
+            });
+        });
+    });
+
+    function cerrarModal(idModal) {
+        document.getElementById(idModal).classList.remove('show');
+    }
+
+    function abrirModalEliminar(id) {
+        const formEliminar = document.getElementById('formEliminar');
+        formEliminar.action = `/admin/mantenimientos/${id}`;
+        document.getElementById('modalEliminar').classList.add('show');
+    }
+
+    function abrirModalNotas(textoNotas) {
+        const contenedorNotas = document.getElementById('textNotasTecnicas');
+        
+        if (textoNotas && textoNotas.trim() !== '') {
+            contenedorNotas.textContent = textoNotas;
+            contenedorNotas.style.fontStyle = 'normal';
+            contenedorNotas.style.color = '#495057';
+        } else {
+            contenedorNotas.textContent = 'Sin notas técnicas registradas para este mantenimiento.';
+            contenedorNotas.style.fontStyle = 'italic';
+            contenedorNotas.style.color = '#9ca3af';
+        }
+        
+        document.getElementById('modalNotas').classList.add('show');
+    }
+
+    function abrirModalEditar(id, idEquipo, nombreEquipo, fechaProg, fechaFin, costo, notas) {
+        document.getElementById('edit_equipo_nombre').value = nombreEquipo;
+        document.getElementById('edit_id_equipo_hidden').value = idEquipo;
+        document.getElementById('edit_fecha_programada').value = fechaProg;
+        document.getElementById('edit_fecha_finalizacion').value = fechaFin ? fechaFin : '';
+        document.getElementById('edit_costo').value = costo;
+        document.getElementById('edit_notas_tecnicas').value = notas;
+        
+        const formEditar = document.getElementById('formEditar');
+        formEditar.action = `/admin/mantenimientos/${id}`;
+        
+        document.getElementById('modalEditar').classList.add('show');
+    }
+</script>
+@endsection
