@@ -13,7 +13,7 @@ use App\Http\Controllers\Admin\ClienteController;
 use App\Http\Controllers\Admin\AuditoriaController;
 use App\Http\Controllers\Admin\OrdenController;
 use App\Http\Controllers\Admin\AbonoController;
-
+use App\Http\Controllers\Admin\UsuarioController;
 /*
 |--------------------------------------------------------------------------
 | Rutas Públicas (Invitados)
@@ -89,5 +89,13 @@ Route::middleware(['auth'])->group(function () {
         // Módulo Pagos y Abonos
         Route::get('pagos-abonos', [AbonoController::class, 'index'])->name('abonos');
         Route::post('pagos-abonos', [AbonoController::class, 'store'])->name('abonos.store');
-    });
+
+        // Módulo Usuarios 
+
+        Route::get('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'index'])->name('usuarios.index');
+        // Eliminar Usuario
+Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
+        Route::post('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        });
 });
