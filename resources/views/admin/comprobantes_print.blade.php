@@ -4,177 +4,363 @@
     <meta charset="UTF-8">
     <title>Comprobante_{{ $comprobante->numero_comprobante_digital }}</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #333;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #2D3748;
+            background-color: #F8FAFC;
             margin: 0;
-            padding: 40px;
+            padding: 40px 20px;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.5;
         }
-        .invoice-box {
-            max-width: 800px;
-            margin: auto;
-            border: 1px solid #eee;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-            padding: 30px;
-            border-radius: 8px;
-            background: #fff;
+
+        .invoice-card {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            position: relative;
         }
-        .header-table {
+
+        /* Detalle estético superior que simula el estilo del sistema */
+        .top-brand-bar {
+            height: 6px;
+            background: linear-gradient(90deg, #4A332D 0%, #8C5E47 100%);
+        }
+
+        .invoice-body {
+            padding: 40px;
+        }
+
+        .header-grid {
+            display: table;
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 40px;
+            margin-bottom: 32px;
         }
-        .brand {
+
+        .header-left {
+            display: table-cell;
+            vertical-align: middle;
+        }
+
+        .header-right {
+            display: table-cell;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .brand-title {
             font-size: 26px;
-            font-weight: bold;
+            font-weight: 800;
             color: #4A332D;
             margin: 0;
+            letter-spacing: -0.5px;
         }
-        .subtitle {
-            font-size: 12px;
-            color: #777;
-            margin: 2px 0 0 0;
+
+        .brand-subtitle {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px 0 0 0;
         }
-        .invoice-details {
-            text-align: right;
-        }
-        .invoice-details h2 {
-            margin: 0 0 5px 0;
-            color: #8C5E47;
-            font-size: 20px;
-        }
-        .info-section {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-        .info-box {
-            width: 50%;
-            vertical-align: top;
-        }
-        .info-title {
-            font-weight: bold;
-            color: #4A332D;
-            border-bottom: 2px solid #8C5E47;
-            padding-bottom: 5px;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            font-size: 12px;
-            width: 90%;
-        }
-        .details-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 40px;
-        }
-        .details-table th {
+
+        .badge-comprobante {
             background-color: #Fdf6f0;
-            color: #4A332D;
-            font-weight: 600;
-            text-align: left;
-            padding: 12px;
-            border-bottom: 2px solid #E2E8F0;
+            border: 1px solid #E2E8F0;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #8C5E47;
+            font-weight: 700;
+            font-size: 15px;
+            display: inline-block;
+            margin-top: 6px;
         }
-        .details-table td {
-            padding: 12px;
-            border-bottom: 1px solid #EEF2F6;
+
+        /* Bloques de información organizados como los Kpis superiores */
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 32px;
+            border-collapse: separate;
+            border-spacing: 16px 0;
+            margin-left: -16px;
+            margin-right: -16px;
+        }
+
+        .info-column {
+            display: table-cell;
+            width: 50%;
+            background: #Fdf6f0; /* Fondo beige suave usado en tus bloques */
+            border: 1px solid #F0E6DF;
+            padding: 20px;
+            border-radius: 12px;
             vertical-align: top;
         }
-        .total-row {
-            text-align: right;
-            font-size: 16px;
-            font-weight: bold;
-            color: #4A332D;
-            padding-top: 20px;
-        }
-        .total-amount {
+
+        .column-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
             color: #8C5E47;
-            font-size: 20px;
-            border-bottom: 2px double #8C5E47;
-            padding-bottom: 4px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #EADCD3;
+            padding-bottom: 6px;
         }
-        .footer {
-            margin-top: 60px;
+
+        .info-text {
+            font-size: 13.5px;
+            color: #4A5568;
+            margin: 4px 0;
+        }
+
+        .info-text strong {
+            color: #4A332D;
+        }
+
+        /* Diseño de Tabla Idéntico a tu Panel Principal */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-bottom: 32px;
+        }
+
+        .custom-table th {
+            background-color: #4A332D;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-table th:first-child {
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        .custom-table th:last-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .custom-table td {
+            padding: 18px 16px;
+            border-bottom: 1px solid #EDF2F7;
+            color: #2D3748;
+            font-size: 14px;
+        }
+
+        .order-badge {
+            font-weight: 700;
+            color: #4A332D;
+        }
+
+        .status-pill {
+            background-color: #Eef5Ff;
+            color: #3B82F6;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Sección de Cierre y Totales */
+        .footer-grid {
+            display: table;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .footer-left {
+            display: table-cell;
+            width: 60%;
+            vertical-align: bottom;
+            padding-right: 40px;
+        }
+
+        .footer-right {
+            display: table-cell;
+            width: 40%;
+            text-align: right;
+            vertical-align: top;
+        }
+
+        .total-box {
+            background-color: #4A332D;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: right;
+        }
+
+        .total-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #D3C7C4;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .total-val {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .legal-notice {
+            font-size: 12px;
+            color: #718096;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .signatures-container {
+            margin-top: 50px;
+            width: 100%;
+            display: table;
+        }
+
+        .signature-line {
+            display: table-cell;
+            width: 50%;
             text-align: center;
             font-size: 12px;
-            color: #999;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
+            color: #718096;
+            padding-top: 40px;
         }
-        /* Configuración de salida de impresión limpia */
+        
+        .signature-line span {
+            border-top: 1px solid #A0AEC0;
+            padding-top: 8px;
+            width: 200px;
+            display: inline-block;
+        }
+
+        /* Ajustes específicos para cuando se mande a la Impresora o PDF */
         @media print {
-            body { padding: 0; background: none; }
-            .invoice-box { border: none; box-shadow: none; padding: 0; }
-            .no-print { display: none; }
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .invoice-card {
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .custom-table th {
+                background-color: #4A332D !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .info-column {
+                background-color: #Fdf6f0 !important;
+                border: 1px solid #F0E6DF !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .total-box {
+                background-color: #4A332D !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="invoice-box">
-        <table class="header-table">
-            <tr>
-                <td>
-                    <div class="brand">MUEBLES QUINTO</div>
-                    <div class="subtitle">Carpintería Fina & Diseño de Interiores</div>
-                    <div class="subtitle">Comprobante Oficial de Entrega de Producto</div>
-                </td>
-                <td class="invoice-details">
-                    <h2>COMPROBANTE</h2>
-                    <strong>Código:</strong> {{ $comprobante->numero_comprobante_digital }}<br>
-                    <strong>Fecha:</strong> {{ date('d/m/Y g:i A', strtotime($comprobante->fecha_emision)) }}<br>
-                </td>
-            </tr>
-        </table>
+    <div class="invoice-card">
+        <div class="top-brand-bar"></div>
 
-        <table class="info-section">
-            <tr>
-                <td class="info-box">
-                    <div class="info-title">Cliente Receptor</div>
-                    <strong>Nombre completo:</strong> {{ $comprobante->nombre_cliente }}<br>
-                    <strong>Estado de Cuenta:</strong> Completamente Pagado ✓
-                </td>
-                <td class="info-box">
-                    <div class="info-title">Referencia de Producción</div>
-                    <strong>Orden de Producción:</strong> #{{ $comprobante->id_orden }}<br>
-                    <strong>Estado del Pedido:</strong> Terminado & Verificado
-                </td>
-            </tr>
-        </table>
+        <div class="invoice-body">
+            
+            <div class="header-grid">
+                <div class="header-left">
+                    <h1 class="brand-title">MUEBLES QUINTO</h1>
+                    <p class="brand-subtitle">Diseño Exclusivo y Carpintería de Alta Calidad</p>
+                </div>
+                <div class="header-right">
+                    <div style="font-size: 12px; color: #718096; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Comprobante de Salida Oficial</div>
+                    <div class="badge-comprobante">{{ $comprobante->numero_comprobante_digital }}</div>
+                    <div style="font-size: 12px; color: #718096; margin-top: 6px;">
+                        Emisión: <strong>{{ date('d/m/Y H:i', strtotime($comprobante->fecha_emision)) }}</strong>
+                    </div>
+                </div>
+            </div>
 
-        <table class="details-table">
-            <thead>
-                <tr>
-                    <th style="width: 20%;">Código Item</th>
-                    <th style="width: 60%;">Descripción e Especificaciones del Mueble Fabricado</th>
-                    <th style="width: 20%; text-align: right;">Estado de Pago</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>OP-{{ str_pad($comprobante->id_orden, 4, '0', STR_PAD_LEFT) }}</td>
-                    <td>{{ $comprobante->especificaciones_mueble }}</td>
-                    <td style="text-align: right; font-weight: 600; color: #16A34A;">Liquidado (100%)</td>
-                </tr>
-            </tbody>
-        </table>
+            <div class="info-grid">
+                <div class="info-column">
+                    <div class="column-title">Datos del Cliente</div>
+                    <div class="info-text">Receptor: <strong>{{ $comprobante->nombre_cliente }}</strong></div>
+                    <div class="info-text">Estado financiero: <strong style="color: #16A34A;">Completamente Pagado ✓</strong></div>
+                </div>
+                <div class="info-column">
+                    <div class="column-title">Detalles del Sistema</div>
+                    <div class="info-text">Orden de Producción: <strong class="order-badge">#{{ $comprobante->id_orden }}</strong></div>
+                    <div class="info-text">Estado interno: <span class="status-pill">Terminado</span></div>
+                </div>
+            </div>
 
-        <div class="total-row">
-            <span>VALOR TOTAL CUBIERTO: </span>
-            <span class="total-amount">${{ number_format($comprobante->valor_total_cotizado, 2) }}</span>
-        </div>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Código</th>
+                        <th style="width: 60%;">Descripción de Bienes Fabricados</th>
+                        <th style="width: 20%; text-align: right;">Estado de Cuenta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: 600; color: #718096;">OP-{{ str_pad($comprobante->id_orden, 4, '0', STR_PAD_LEFT) }}</td>
+                        <td style="font-weight: 500; color: #2D3748;">{{ $comprobante->especificaciones_mueble }}</td>
+                        <td style="text-align: right; font-weight: 700; color: #16A34A;">Liquidado (100%)</td>
+                    </tr>
+                </tbody>
+            </table>
 
-        <div class="footer">
-            <p>Este documento certifica que el producto descrito ha salido de los talleres de <strong>Muebles Quinto</strong> en perfectas condiciones y con sus obligaciones financieras saldadas en su totalidad.</p>
-            <p>© {{ date('Y') }} Muebles Quinto. Todos los derechos reservados.</p>
+            <div class="footer-grid">
+                <div class="footer-left">
+                    <p class="legal-notice">
+                        Este documento oficial certifica que el mobiliario descrito anteriormente fue construido y verificado bajo los estándares de calidad de <strong>Muebles Quinto</strong>, y ha sido despachado sin presentar ningún tipo de saldo o gravamen pendiente de pago.
+                    </p>
+                </div>
+                <div class="footer-right">
+                    <div class="total-box">
+                        <span class="total-label">Total Financiado</span>
+                        <span class="total-val">${{ number_format($comprobante->valor_total_cotizado, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="signatures-container">
+                <div class="signature-line">
+                    <span>Entregado por (Muebles Quinto)</span>
+                </div>
+                <div class="signature-line">
+                    <span>Recibido Conforme (Cliente)</span>
+                </div>
+            </div>
+
         </div>
     </div>
 
     <script>
         window.onload = function() {
-            // Disparar diálogo nativo inmediatamente al cargar
             window.print();
         };
     </script>
