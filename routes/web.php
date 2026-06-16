@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\AuditoriaController;
 use App\Http\Controllers\Admin\OrdenController;
 use App\Http\Controllers\Admin\AbonoController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Admin\ComprobanteController;
+
 /*
 |--------------------------------------------------------------------------
 | Rutas Públicas (Invitados)
@@ -81,6 +83,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Módulo Auditoría
         Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria');
+
         // Módulo Órdenes de Producción
         Route::get('/ordenes', [OrdenController::class, 'index'])->name('ordenes');
         Route::post('/ordenes', [OrdenController::class, 'store'])->name('ordenes.store');
@@ -98,4 +101,9 @@ Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('us
         Route::post('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'store'])->name('usuarios.store');
         Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->name('usuarios.update');
         });
+        // Módulo Comprobantes de Salida
+    Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes');
+    Route::post('comprobantes', [ComprobanteController::class, 'store'])->name('comprobantes.store');
+    Route::get('comprobantes/{id}/imprimir', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
+    });
 });

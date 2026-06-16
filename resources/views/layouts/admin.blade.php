@@ -101,8 +101,8 @@
                         <span class="menu-text">Pagos y Abonos</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.comprobantes*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.comprobantes') }}">
                         <i data-lucide="file-check"></i>
                         <span class="menu-text">Comprobantes</span>
                     </a>
