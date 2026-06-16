@@ -119,10 +119,12 @@
                         <span class="menu-text">Reportes</span>
                     </a>
                 </li>
-                <li>
-                    <a href="#">
+                <li class="{{ request()->routeIs('admin.usuarios*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.usuarios.index') }}">
                         <i data-lucide="user-cog"></i>
                         <span class="menu-text">Usuarios</span>
+                    </a>
+                </li>
                     </a>
                 </li>
             </ul>
@@ -197,6 +199,7 @@
 
         <div class="content-body">
             @yield('content')
+            
         </div>
     </div>
 
