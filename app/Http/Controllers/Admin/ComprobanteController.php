@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ComprobanteController extends Controller
+{
+    /**
+     * Muestra el panel de Comprobantes de Salida
+     */
+    public function index()
+    {
+        // 1. Obtener el listado de comprobantes
+        $comprobantes = DB::table('comprobantes_salida')
+            ->join('ordenes_produccion', 'comprobantes_salida.id_orden', '=', 'ordenes_produccion.id_orden')
+            ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
+            ->select(
+                'comprobantes_salida.id_comprobante',
+                'ordenes_produccion.id_orden',
+                'clientes.nombre_completo as nombre_cliente',
+                'ordenes_produccion.especificaciones_mueble', 
+                'comprobantes_salida.numero_comprobante_digital', 
+                'comprobantes_salida.fecha_emision'
+            )
+            ->orderBy('comprobantes_salida.id_comprobante', 'desc')
+            ->get();
+
+        $totalComprobantes = $comprobantes->count();
+        $ordenesConComprobante = $comprobantes->unique('id_orden')->count();
+
+        // 2. Órdenes elegibles (Terminadas y Pagadas) que no tengan comprobante
+        $ordenesDisponibles = DB::table('ordenes_produccion')
+            ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
+            ->leftJoin('comprobantes_salida', 'ordenes_produccion.id_orden', '=', 'comprobantes_salida.id_orden')
+            ->where('ordenes_produccion.estado_pedido', '=', 'Terminado')
+            ->whereNull('comprobantes_salida.id_comprobante')
+            ->where(function($query) {
+                $query->whereRaw('(SELECT IFNULL(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) >= ordenes_produccion.valor_total_cotizado');
+            })
+            ->select('ordenes_produccion.id_orden', 'clientes.nombre_completo')
+            ->get();
+
+        /**
+         * 3. GENERACIÓN AUTOMÁTICA DEL NUMERO DE COMPROBANTE
+         * Busca el formato CS-ANIO-NUMERO (Ej: CS-2026-001)
+         */
+        $anioActual = date('Y');
+        $ultimoComprobante = DB::table('comprobantes_salida')
+            ->where('numero_comprobante_digital', 'LIKE', "CS-{$anioActual}-%")
+            ->orderBy('id_comprobante', 'desc')
+            ->first();
+
+        if ($ultimoComprobante) {
+            // Si existe, separamos por guiones y tomamos el último segmento numérico
+            $partes = explode('-', $ultimoComprobante->numero_comprobante_digital);
+            $consecutivo = (int) end($partes);
+            $nuevoConsecutivo = $consecutivo + 1;
+        } else {
+            // Si es el primero del año
+            $nuevoConsecutivo = 1;
+        }
+
+        // Formatea el número rellenando con ceros a la izquierda (ej: 001, 002... 015)
+        $siguienteComprobante = 'CS-' . $anioActual . '-' . str_pad($nuevoConsecutivo, 3, '0', STR_PAD_LEFT);
+
+        return view('admin.comprobantes', compact(
+            'comprobantes', 
+            'totalComprobantes', 
+            'ordenesConComprobante', 
+            'ordenesDisponibles',
+            'siguienteComprobante' // Enviado a la vista
+        ));
+    }
+
+    /**
+     * Registra un nuevo comprobante de salida
+     */
+    public function store(Request $request)
+    {
+        // Ya no validamos 'numero_comprobante_digital' desde el request porque lo creará el servidor
+        $request->validate([
+            'id_orden'      => 'required|integer',
+            'fecha_emision' => 'required',
+        ]);
+
+        try {
+            $orden = DB::table('ordenes_produccion')->where('id_orden', $request->id_orden)->first();
+            if (!$orden) {
+                return redirect()->back()->withErrors(['error' => 'La orden seleccionada no es válida.']);
+            }
+
+            if ($orden->estado_pedido !== 'Terminado') {
+                return redirect()->back()->withErrors(['error' => 'La orden debe estar terminada.']);
+            }
+
+            $totalAbonado = DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado');
+            if ($totalAbonado < $orden->valor_total_cotizado) {
+                return redirect()->back()->withErrors(['error' => 'La orden presenta saldos pendientes.']);
+            }
+
+            /**
+             * Volvemos a generar el código aquí antes de insertar para evitar duplicados en sistemas multiusuario
+             */
+            $anioActual = date('Y');
+            $ultimoComprobante = DB::table('comprobantes_salida')
+                ->where('numero_comprobante_digital', 'LIKE', "CS-{$anioActual}-%")
+                ->orderBy('id_comprobante', 'desc')
+                ->first();
+
+            $nuevoConsecutivo = $ultimoComprobante ? ((int) end(explode('-', $ultimoComprobante->numero_comprobante_digital))) + 1 : 1;
+            $codigoComprobante = 'CS-' . $anioActual . '-' . str_pad($nuevoConsecutivo, 3, '0', STR_PAD_LEFT);
+
+            // Insertar de forma segura
+            DB::table('comprobantes_salida')->insert([
+                'id_orden'                   => $request->id_orden,
+                'numero_comprobante_digital' => $codigoComprobante,
+                'fecha_emision'              => date('Y-m-d H:i:s', strtotime($request->fecha_emision)),
+            ]);
+
+            return redirect()->route('admin.comprobantes')->with('exito', '¡Comprobante ' . $codigoComprobante . ' emitido con éxito!');
+
+        } catch (\Exception $e) {
+            return redirect()->route('admin.comprobantes')->withErrors(['db_error' => 'Error al guardar: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Genera la vista optimizada para imprimir o descargar el comprobante en PDF
+     */
+    public function imprimir($id)
+    {
+        // Obtener el comprobante con los detalles completos de la orden y el cliente
+        $comprobante = DB::table('comprobantes_salida')
+            ->join('ordenes_produccion', 'comprobantes_salida.id_orden', '=', 'ordenes_produccion.id_orden')
+            ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
+            ->select(
+                'comprobantes_salida.id_comprobante',
+                'comprobantes_salida.numero_comprobante_digital',
+                'comprobantes_salida.fecha_emision',
+                'ordenes_produccion.id_orden',
+                'ordenes_produccion.especificaciones_mueble',
+                'ordenes_produccion.valor_total_cotizado',
+                'clientes.nombre_completo as nombre_cliente'
+            )
+            ->where('comprobantes_salida.id_comprobante', $id)
+            ->first();
+
+        // Si no se encuentra, regresar con un error
+        if (!$comprobante) {
+            return redirect()->back()->withErrors(['error' => 'El comprobante solicitado no existe.']);
+        }
+
+        // Retornar la plantilla limpia especial para impresión
+        return view('admin.comprobantes_print', compact('comprobante'));
+    }
+}

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ClienteController;
 use App\Http\Controllers\Admin\AuditoriaController;
 use App\Http\Controllers\Admin\OrdenController;
 use App\Http\Controllers\Admin\AbonoController;
+use App\Http\Controllers\Admin\ComprobanteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,6 +82,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Módulo Auditoría
         Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria');
+
         // Módulo Órdenes de Producción
         Route::get('/ordenes', [OrdenController::class, 'index'])->name('ordenes');
         Route::post('/ordenes', [OrdenController::class, 'store'])->name('ordenes.store');
@@ -89,5 +91,10 @@ Route::middleware(['auth'])->group(function () {
         // Módulo Pagos y Abonos
         Route::get('pagos-abonos', [AbonoController::class, 'index'])->name('abonos');
         Route::post('pagos-abonos', [AbonoController::class, 'store'])->name('abonos.store');
+
+        // Módulo Comprobantes de Salida
+    Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes');
+    Route::post('comprobantes', [ComprobanteController::class, 'store'])->name('comprobantes.store');
+    Route::get('comprobantes/{id}/imprimir', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
     });
 });
