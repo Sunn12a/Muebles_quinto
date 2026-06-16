@@ -114,7 +114,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="#">
+                    <a>
                         <i data-lucide="bar-chart-3"></i>
                         <span class="menu-text">Reportes</span>
                     </a>

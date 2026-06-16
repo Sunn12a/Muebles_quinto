@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\OrdenController;
 use App\Http\Controllers\Admin\AbonoController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\ComprobanteController;
+use App\Http\Controllers\Admin\ReporteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -94,16 +95,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('pagos-abonos', [AbonoController::class, 'store'])->name('abonos.store');
 
         // Módulo Usuarios 
-
         Route::get('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'index'])->name('usuarios.index');
-        // Eliminar Usuario
-Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
+        Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
         Route::post('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'store'])->name('usuarios.store');
         Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->name('usuarios.update');
-        });
+    
         // Módulo Comprobantes de Salida
-    Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes');
-    Route::post('comprobantes', [ComprobanteController::class, 'store'])->name('comprobantes.store');
-    Route::get('comprobantes/{id}/imprimir', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
-    });
+        Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes');
+        Route::post('comprobantes', [ComprobanteController::class, 'store'])->name('comprobantes.store');
+        Route::get('comprobantes/{id}/imprimir', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
+        });
 });
