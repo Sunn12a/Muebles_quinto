@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Registro de Entradas de Inventario - Muebles Quinto')
+@section('title', 'Entradas de Inventario - Muebles Quinto')
 
 @section('content')
     
@@ -22,7 +22,7 @@
     {{-- ENCABEZADO --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
         <div class="view-title">
-            <h1 style="font-size: 28px; font-weight: 700; color: #4a332d; margin: 0;">Registro de Entradas de Inventario</h1>
+            <h1>Entradas de Inventario</h1>
             <p style="color: #6b7280; margin: 5px 0 0 0; font-size: 14px;">Control de recepciones de materiales</p>
         </div>
         {{-- 🌟 CORRECCIÓN: Se agrega hover dinámico al botón de Nueva Entrada --}}
@@ -60,36 +60,36 @@
 
     {{-- CONTENEDOR PRINCIPAL HISTORIAL --}}
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin-top: 0; margin-bottom: 20px;">Historial de Entradas</h2>
+        <h2 style="font-size: 1.15rem; font-weight: 600; color: #5c4033; margin-top: 0; margin-bottom: 20px;">Historial de Entradas</h2>
         
-        <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+        <table class="custom-table">
             <thead>
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 18%;">N° Documento</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 22%;">Fecha de Ingreso</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 35%;">Material</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">Cantidad</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%; text-align: center;">Acciones</th>
+                <tr>
+                    <th>N° Documento</th>
+                    <th>Fecha de Ingreso</th>
+                    <th>Material</th>
+                    <th>Cantidad</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($entradas ?? [] as $entrada)
-                    <tr style="border-bottom: 1px solid #f9fafb;">
-                        <td style="padding: 14px 10px;">
+                    <tr>
+                        <td>
                             <span style="background: white; border: 1px solid #d1d5db; color: #374151; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; font-weight: 500;">
                                 {{ $entrada->numero_documento }}
                             </span>
                         </td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
+                        <td>
                             {{ \Carbon\Carbon::parse($entrada->fecha_ingreso)->format('Y-m-d') }}
                         </td>
-                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 500;">
+                        <td>
                             {{ $entrada->nombre_material }}
                         </td>
-                        <td style="padding: 14px 10px; color: #111827; font-weight: 700; font-size: 14px;">
+                        <td>
                             {{ number_format($entrada->cantidad_ingresada, 0) }}
                         </td>
-                        <td style="padding: 14px 10px; text-align: center;">
+                        <td>
                             {{-- 🌟 CORRECCIÓN: Botón cuadradito tradicional blanco, con icono 'pencil' y sin cambio de color de fondo al pasar el mouse --}}
                             <button type="button" class="btn-edit-entrada" 
                                     data-id="{{ $entrada->id_factura }}"
@@ -105,7 +105,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-gray);">
                             <i data-lucide="package-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
                             <p style="margin: 0; font-size: 14px;">No hay registros de entradas disponibles.</p>
                         </td>

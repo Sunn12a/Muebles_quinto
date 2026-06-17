@@ -104,7 +104,7 @@
             <tbody>
                 @forelse($proveedores as $prov)
                     <tr>
-                        <td style="font-weight: 600; color: var(--text-dark);">{{ $prov->nombre_proveedor }}</td>
+                        <td>{{ $prov->nombre_proveedor }}</td>
                         <td>{{ $prov->nit_rut ?? 'N/A' }}</td>
                         <td>{{ $prov->telefono ?? 'N/A' }}</td>
                         <td>{{ $prov->correo ?? 'N/A' }}</td>

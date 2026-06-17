@@ -1,6 +1,6 @@
 /* --- CONFIGURACIONES GENERALES Y TIPOGRAFÍA --- */
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: #f8f9fa;
 }
 

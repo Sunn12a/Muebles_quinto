@@ -43,7 +43,7 @@
         </div>
         
         <div class="table-responsive">
-            <table class="alerts-table">
+            <table class="custom-table">
                 <thead>
                     <tr>
                         <th>Material</th>

@@ -495,10 +495,6 @@ body {
 .custom-table tr:hover td {
     background-color: #f8fafc;
 }
-.font-bold-stock {
-    font-weight: 700;
-    color: #0f172a;
-}
 
 /* ESTADOS BADGES */
 .status-badge {
