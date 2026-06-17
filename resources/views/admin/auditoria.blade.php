@@ -36,7 +36,7 @@
 
         <div class="auditoria-card">
             <div class="card-icon-box icon-purple">
-                <i data-lucide="file-text"></i>
+                <i data-lucide="save-plus"></i>
             </div>
             <div class="card-info">
                 <span class="card-title">UPDATE</span>
@@ -46,7 +46,7 @@
 
         <div class="auditoria-card">
             <div class="card-icon-box icon-red">
-                <i data-lucide="settings"></i>
+                <i data-lucide="trash-2"></i>
             </div>
             <div class="card-info">
                 <span class="card-title">DELETE</span>

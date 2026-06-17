@@ -65,6 +65,12 @@
                         <span class="menu-text">Entradas Inventario</span>
                     </a>
                 </li>
+                <li class="{{ request()->routeIs('admin.salidas.index*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.salidas.index') }}">
+                        <i data-lucide="trending-down"></i>
+                        <span class="menu-text">Salidas Inventario</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('admin.inventario.alertas') ? 'active' : '' }}">
                     <a href="{{ route('admin.inventario.alertas') }}">
                         <i data-lucide="triangle-alert"></i>
@@ -72,14 +78,14 @@
                     </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.equipos.*') ? 'active' : '' }}">
-                            <a href="{{ route('admin.equipos.index') }}">
-                                <i data-lucide="wrench"></i>
-                                <span class="menu-text">Equipos</span>
-                            </a>
+                    <a href="{{ route('admin.equipos.index') }}">
+                        <i data-lucide="wrench"></i>
+                        <span class="menu-text">Equipos</span>
+                    </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.mantenimientos.index') ? 'active' : '' }}">
                     <a href="{{ route('admin.mantenimientos.index') }}" class="sidebar-link">
-                        <i data-lucide="wrench"></i>
+                        <i data-lucide="settings"></i>
                         <span class="menu-text">Mantenimientos</span>
                     </a>
                 </li>
@@ -111,12 +117,6 @@
                     <a href="{{ route('admin.auditoria') }}">
                         <i data-lucide="history"></i>
                         <span class="menu-text">Auditoría</span>
-                    </a>
-                </li>
-                <li>
-                    <a>
-                        <i data-lucide="bar-chart-3"></i>
-                        <span class="menu-text">Reportes</span>
                     </a>
                 </li>
                 <li class="{{ request()->routeIs('admin.usuarios*') ? 'active' : '' }}">

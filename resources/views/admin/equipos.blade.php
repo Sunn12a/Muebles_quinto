@@ -21,7 +21,7 @@
 
     <div class="cards-grid">
         <div class="card card-total">
-            <div class="card-icon"><i data-lucide="settings"></i></div>
+            <div class="card-icon"><i data-lucide="wrench"></i></div>
             <div class="card-info">
                 <span class="card-value">{{ $equipos->count() }}</span>
                 <span class="card-label">Total Equipos</span>
@@ -35,7 +35,7 @@
             </div>
         </div>
         <div class="card card-reparacion">
-            <div class="card-icon"><i data-lucide="wrench"></i></div>
+            <div class="card-icon"><i data-lucide="settings"></i></div>
             <div class="card-info">
                 <span class="card-value">{{ $equipos->where('estado_operativo', 'En Reparación')->count() }}</span>
                 <span class="card-label">En Reparación</span>

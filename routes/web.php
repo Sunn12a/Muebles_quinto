@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\AbonoController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\ComprobanteController;
 use App\Http\Controllers\Admin\ReporteController;
+use App\Http\Controllers\Admin\SalidaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,5 +105,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes');
         Route::post('comprobantes', [ComprobanteController::class, 'store'])->name('comprobantes.store');
         Route::get('comprobantes/{id}/imprimir', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
+
+        // Módulo Salidas de Inventario
+        Route::get('/salidas', [SalidaController::class, 'index'])->name('salidas.index');
+        Route::post('/salidas/store', [SalidaController::class, 'store'])->name('salidas.store');
+        Route::get('/salidas/exportar', [SalidaController::class, 'exportarExcel'])->name('salidas.exportar');
         });
 });

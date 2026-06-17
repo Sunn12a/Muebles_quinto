@@ -76,7 +76,7 @@
         </div>
         <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
             <div style="color: #2563eb; background-color: #eff6ff; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                <i data-lucide="file-text" style="width: 22px; height: 22px;"></i>
+                <i data-lucide="clock" style="width: 22px; height: 22px;"></i>
             </div>
             <div>
                 <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">En Espera</span>
@@ -85,7 +85,7 @@
         </div>
         <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
             <div style="color: #ea580c; background-color: #fff7ed; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                <i data-lucide="anvil" style="width: 22px; height: 22px;"></i>
+                <i data-lucide="hammer" style="width: 22px; height: 22px;"></i>
             </div>
             <div>
                 <span style="color: #6b7280; font-size: 12px; display: block; margin-bottom: 2px;">En Fabricación</span>

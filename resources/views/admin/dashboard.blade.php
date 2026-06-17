@@ -26,7 +26,7 @@
                 </span>
             </div>
             <div class="kpi-icon-box icon-beige">
-                <i data-lucide="box"></i>
+                <i data-lucide="package"></i>
             </div>
         </div>
 
@@ -39,7 +39,7 @@
                 </span>
             </div>
             <div class="kpi-icon-box icon-blue">
-                <i data-lucide="shopping-cart"></i>
+                <i data-lucide="clipboard-list"></i>
             </div>
         </div>
 
@@ -135,19 +135,9 @@
     </section>
 
     <section class="secondary-kpi-flex">
-        <div class="kpi-card-detailed border-beige">
-            <div class="kpi-det-icon bg-beige">
-                <i data-lucide="check-circle"></i>
-            </div>
-            <div class="kpi-det-text">
-                <span class="kpi-det-title">Órdenes Terminadas</span>
-                <span class="kpi-det-value text-brown">{{ $ordenesTerminadas ?? 0 }}</span>
-            </div>
-        </div>
-
         <div class="kpi-card-detailed border-blue">
             <div class="kpi-det-icon bg-blue">
-                <i data-lucide="shopping-cart"></i>
+                <i data-lucide="clock"></i>
             </div>
             <div class="kpi-det-text">
                 <span class="kpi-det-title text-blue-dark">En Espera</span>
@@ -157,11 +147,21 @@
 
         <div class="kpi-card-detailed border-orange">
             <div class="kpi-det-icon bg-orange">
-                <i data-lucide="package"></i>
+                <i data-lucide="hammer"></i>
             </div>
             <div class="kpi-det-text">
                 <span class="kpi-det-title text-orange-dark">En Fabricación</span>
                 <span class="kpi-det-value text-orange-dark">{{ $ordenesEnFabricacion ?? 0 }}</span>
+            </div>
+        </div>
+
+        <div class="kpi-card-detailed border-beige">
+            <div class="kpi-det-icon bg-beige">
+                <i data-lucide="check-circle"></i>
+            </div>
+            <div class="kpi-det-text">
+                <span class="kpi-det-title">Órdenes Terminadas</span>
+                <span class="kpi-det-value text-brown">{{ $ordenesTerminadas ?? 0 }}</span>
             </div>
         </div>
     </section>

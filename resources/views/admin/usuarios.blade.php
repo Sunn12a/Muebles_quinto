@@ -22,7 +22,7 @@
     <div class="cards-resumen-grid">
         <div class="card-kpi card-admin-role">
             <div class="kpi-icon-box box-red">
-                <i data-lucide="shield"></i>
+                <i data-lucide="user-star"></i>
             </div>
             <div class="kpi-data">
                 <span class="kpi-role-title">Rol: Administrador</span>

@@ -31,7 +31,7 @@
         </div>
         <div class="card">
             <div class="card-icon-box box-yellow">
-                <i data-lucide="wrench"></i>
+                <i data-lucide="clock"></i>
             </div>
             <div class="card-data">
                 <span class="card-title">Próximos 7 Días</span>
