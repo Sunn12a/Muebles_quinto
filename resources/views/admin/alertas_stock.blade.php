@@ -15,23 +15,23 @@
     </div>
 
     <div class="kpi-cards-grid">
-        <div class="kpi-card card-alerts">
-            <div class="kpi-icon-box">
+        <div class="stat-card">
+            <div class="card-icon-box box-danger">
                 <i data-lucide="triangle-alert"></i>
             </div>
-            <div class="kpi-data">
-                <span class="kpi-label">Total Alertas</span>
-                <span class="kpi-value">{{ $totalAlertas ?? 0 }}</span>
+            <div class="card-info-box">
+                <span class="card-label">Total Alertas</span>
+                <span class="card-val">{{ $totalAlertas ?? 0 }}</span>
             </div>
         </div>
 
-        <div class="kpi-card card-zero">
-            <div class="kpi-icon-box">
+        <div class="stat-card">
+            <div class="card-icon-box box-danger">
                 <i data-lucide="package"></i>
             </div>
-            <div class="kpi-data">
-                <span class="kpi-label">En Stock Cero</span>
-                <span class="kpi-value">{{ $enStockCero ?? 0 }}</span>
+            <div class="card-info-box">
+                <span class="card-label">En Stock Cero</span>
+                <span class="card-val red">{{ $enStockCero ?? 0 }}</span>
             </div>
         </div>
     </div>

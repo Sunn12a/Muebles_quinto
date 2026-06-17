@@ -105,12 +105,12 @@
                             @endif
                         </td>
                         <td class="text-center acciones-td">
-                            <button class="btn-accion btn-editar" title="Editar"
+                            <button class="action-square-btn" title="Editar"
                                     onclick="abrirModalEditar('{{ $u->id_usuario }}', '{{ $u->nombre_usuario }}', '{{ $u->intentos_fallidos >= 3 ? 'Bloqueado' : 'Normal' }}')">
                                 <i data-lucide="edit-3"></i>
                             </button>
                             
-                            <button class="btn-accion btn-eliminar" 
+                            <button class="action-square-btn btn-delete" 
                                     title="Eliminar permanentemente" 
                                     onclick="confirmarEliminar('{{ $u->id_usuario }}', '{{ $u->nombre_usuario }}')">
                                 <i data-lucide="trash-2"></i>

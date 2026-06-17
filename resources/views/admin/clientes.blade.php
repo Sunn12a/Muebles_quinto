@@ -20,10 +20,10 @@
     @endif
 
     {{-- ENCABEZADO --}}
-    <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+    <div class="view-header-row">
         <div class="view-title">
-            <h1 style="font-size: 28px; font-weight: 700; color: #4a332d; margin: 0;">Gestión de Clientes</h1>
-            <p style="color: #6b7280; margin: 5px 0 0 0; font-size: 14px;">Registro de clientes del taller</p>
+            <h1>Gestión de Clientes</h1>
+            <p>Registro de clientes del taller</p>
         </div>
         <button type="button" id="btnOpenModal" class="btn-new-material" 
                 style="background-color: #8c624e; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; transition: background-color 0.2s;"

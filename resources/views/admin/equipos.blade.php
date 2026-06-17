@@ -63,16 +63,16 @@
     @endif
 
     <div class="table-section">
-        <div class="table-header">
-            <h3>Listado de Equipos</h3>
+        <div class="table-card-header">
+            <h2>Listado de Equipos</h2>
             <div class="search-box">
                 <i data-lucide="search" class="search-icon"></i>
                 <input type="text" id="searchTable" placeholder="Buscar equipo...">
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table-equipos">
+        
+            <table class="custom-table">
                 <thead>
                     <tr>
                         <th>Código Interno</th>
@@ -88,7 +88,7 @@
                 <tbody>
                     @foreach($equipos as $equipo)
                     <tr id="row-{{ $equipo->id_equipo }}">
-                        <td><strong>{{ $equipo->codigo_interno }}</strong></td>
+                        <td>{{ $equipo->codigo_interno }}</td>
                         <td>{{ $equipo->nombre }}</td>
                         <td>{{ $equipo->marca ?? 'N/A' }}</td>
                         <td><span class="badge badge-categoria">{{ $equipo->categoria }}</span></td>
@@ -101,12 +101,12 @@
                         <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
                         <td>
                             <div class="actions-cell">
-                                <button class="btn-action btn-edit" 
+                                <button class="action-square-btn" 
                                         onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')" 
                                         title="Editar Equipo">
                                     <i data-lucide="edit-2"></i>
                                 </button>
-                                <button type="button" class="btn-action btn-delete" onclick="openDeleteModal({{ $equipo->id_equipo }}, '{{ $equipo->nombre }}')" title="Eliminar">
+                                <button type="button" class="action-square-btn btn-delete" onclick="openDeleteModal({{ $equipo->id_equipo }}, '{{ $equipo->nombre }}')" title="Eliminar">
                                     <i data-lucide="trash-2"></i>
                                 </button>
                             </div>
@@ -115,7 +115,7 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>
+        
     </div>
 </div>
 
