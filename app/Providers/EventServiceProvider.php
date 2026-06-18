@@ -12,7 +12,7 @@ use App\Models\HerramientaMaquinaria;
 use App\Models\MateriaPrima;
 use App\Models\OrdenProduccion;
 use App\Models\TransaccionAbono;
-use App\Models\User; // Tu modelo se llama User.php en vez de Usuario
+use App\Models\Usuario; // Tu modelo se llama User.php en vez de Usuario
 use App\Models\Proveedor;
 use App\Models\MantenimientoPreventivo;
 

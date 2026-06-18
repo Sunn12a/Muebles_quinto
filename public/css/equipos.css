@@ -133,9 +133,9 @@
 /* Icono de la Lupa Personalizado */
 .search-box .search-icon {
     position: absolute;
-    left: 12px;           /* Distancia desde el borde izquierdo */
-    width: 16px;          /* Ajustamos el tamaño para que sea más pequeña */
-    height: 16px;         /* Proporcional */
+    left: 14px;           /* Distancia desde el borde izquierdo */
+    width: 18px;          /* Ajustamos el tamaño para que sea más pequeña */
+    height: 18px;         /* Proporcional */
     color: #99a1b0;       /* Color exacto solicitado */
     pointer-events: none; /* Evita que interfiera al hacer clic */
     transition: color 0.2s ease;
@@ -144,7 +144,7 @@
 /* Caja de Texto (Input) */
 .search-box input[type="text"] {
     width: 100%;
-    padding: 8px 12px 8px 32px; /* Reducimos el espacio izquierdo a 36px para acercar el texto */
+    padding: 10px 14px 10px 42px; /* Reducimos el espacio izquierdo a 36px para acercar el texto */
     font-size: 14px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
@@ -155,6 +155,13 @@
 
 /* Cambio de enfoque opcional para mejorar la UI */
 .search-box input[type="text"]:focus {
+    width: 100%;
+    padding: 10px 14px 10px 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
     border-color: #a16207; /* Tono marrón acorde a Muebles Quinto */
     box-shadow: 0 0 0 3px rgba(161, 98, 7, 0.1);
 }

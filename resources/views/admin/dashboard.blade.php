@@ -14,7 +14,6 @@
             <p>Resumen general del sistema de gestión</p>
         </div>
     </div>
-    
 
     <section class="kpi-grid">
         <div class="kpi-card">
@@ -175,7 +174,7 @@
                         <div class="item-main-info">
                             <h4>Orden #{{ $pedido->id_orden }}</h4>
                             <p class="client-name">{{ $pedido->cliente->nombre_completo ?? 'Cliente no registrado' }}</p>
-                            <p class="product-desc">{{ Str::limit($pedido->descripcion_pedido, 55) }}</p>
+                            <p class="product-desc">{{ Str::limit($pedido->especificaciones_mueble, 55) }}</p>
                         </div>
                         <div class="item-side-info">
                             <span class="price-tag">${{ number_format($pedido->valor_total_cotizado, 0, ',', '.') }}</span>
@@ -184,6 +183,8 @@
                                 <span class="status-badge badge-green">Terminado</span>
                             @elseif($pedido->estado_pedido == 'En Fabricación')
                                 <span class="status-badge badge-orange">En Fabricación</span>
+                            @elseif($pedido->estado_pedido == 'Cancelado')
+                                <span class="status-badge badge-red">Cancelado</span>
                             @else
                                 <span class="status-badge badge-blue">En Espera</span>
                             @endif
@@ -201,7 +202,9 @@
                 @forelse($estadoEquipos ?? [] as $equipo)
                     <div class="list-item eq-item">
                         <div class="eq-main-info">
-                            <span class="indicator {{ $equipo->estado_operativo == 'Disponible' ? 'ind-green' : 'ind-yellow' }}"></span>
+                            <span class="indicator 
+                                {{ $equipo->estado_operativo == 'Disponible' ? 'ind-green' : ($equipo->estado_operativo == 'En Reparación' ? 'ind-yellow' : 'ind-red') }}">
+                            </span>
                             <div>
                                 <h4>{{ $equipo->nombre }}</h4>
                                 <p class="eq-status">{{ $equipo->estado_operativo }}</p>

@@ -108,17 +108,18 @@
     position: relative;
     display: flex;
     align-items: center;
-    max-width: 320px;
+    max-width: 300px;
     width: 100%;
 }
 
 .search-icon {
     position: absolute;
     left: 14px;
-    color: #a0aec0;
+    color: #99a1b0;
     width: 18px;
     height: 18px;
     pointer-events: none;
+    transition: color .2s ease;
 }
 
 .search-input {
@@ -127,12 +128,13 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     font-size: 14px;
+    color: #334155;
     outline: none;
-    transition: border-color 0.2s;
+    transition: all .2s ease;
 }
 
 .search-input:focus {
-    border-color: #cbd5e0;
+    color: #a16207; /* La lupa se ilumina sutilmente al escribir */
 }
 
 /* Selector de Filtro */

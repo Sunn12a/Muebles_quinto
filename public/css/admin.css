@@ -418,7 +418,7 @@ body {
 .box-danger { background-color: #fff5f5; color: #ef4444; }
 
 .card-info-box { display: flex; flex-direction: column; }
-.card-label { font-size: 0.85rem; color: var(--text-gray); font-weight: 500; }
+.card-label { font-size: 0.85rem; color: var(--text-gray); font-weight: 500; letter-spacing: 0.3px; }
 .card-val { font-size: 1.6rem; font-weight: 700; color: #1e293b; margin-top: 2px; }
 .card-val.green { color: #10b981; }
 .card-val.red { color: #ef4444; }
@@ -454,23 +454,35 @@ body {
     position: relative;
     width: 240px;
 }
-.table-search-box input {
-    width: 100%;
-    padding: 7px 10px 7px 32px;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    box-sizing: border-box;
-}
-.table-search-box::before {
-    content: "🔍";
+
+.table-search-box .search-icon {
     position: absolute;
-    left: 10px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.8rem;
-    color: #94a3b8;
+    width: 16px;
+    height: 16px;
+    color: #99a1b0;
+    pointer-events: none;
 }
+
+.table-search-box input {
+    width: 100%;
+    padding: 10px 14px 10px 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.table-search-box input:focus {
+    border-color: #a16207;
+    box-shadow: 0 0 0 3px rgba(161, 98, 7, 0.1);
+}
+
 
 /* TABLA PERSONALIZADA */
 .custom-table {

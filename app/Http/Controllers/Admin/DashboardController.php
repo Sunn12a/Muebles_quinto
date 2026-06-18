@@ -47,7 +47,7 @@ class DashboardController extends Controller
 
 
         // 4. SECCIÓN: ESTADO DE EQUIPOS Y PRÓXIMO MANTENIMIENTO
-        // LEFT JOIN estricto usando las llaves primarias y foráneas de tu SQL
+        // LEFT JOIN estricto usando las llaves primarias y foráneas fijas de tu SQL
         $estadoEquipos = HerramientaMaquinaria::leftJoin('mantenimientos_preventivos', 'herramientas_maquinaria.id_equipo', '=', 'mantenimientos_preventivos.id_equipo')
             ->select(
                 'herramientas_maquinaria.nombre',
@@ -82,19 +82,19 @@ class DashboardController extends Controller
         // Configuramos la sesión de la BD para que los nombres de los meses salgan en español
         DB::statement("SET lc_time_names = 'es_ES'");
 
-        // Adaptado a la columna real 'fecha_limite' de tu tabla ordenes_produccion
+        // CAMBIO CLAVE: Adaptado a la columna fija 'fecha_entrega' de la tabla ordenes_produccion
         $historicoOrdenes = OrdenProduccion::select(
-                DB::raw("DATE_FORMAT(fecha_limite, '%b') as mes"),
+                DB::raw("DATE_FORMAT(fecha_entrega, '%b') as mes"),
                 DB::raw("COUNT(id_orden) as creadas"),
                 DB::raw("SUM(CASE WHEN estado_pedido = 'Terminado' THEN 1 ELSE 0 END) as terminadas")
             )
-            ->where('fecha_limite', '>=', Carbon::now()->subMonths(6)->startOfMonth()->toDateString())
-            ->groupBy('mes', DB::raw("MONTH(fecha_limite)"))
-            ->orderBy(DB::raw("MONTH(fecha_limite)"), 'asc')
+            ->where('fecha_entrega', '>=', Carbon::now()->subMonths(6)->startOfMonth()->toDateString())
+            ->groupBy('mes', DB::raw("MONTH(fecha_entrega)"))
+            ->orderBy(DB::raw("MONTH(fecha_entrega)"), 'asc')
             ->get();
 
 
-        // Retornamos todas las variables con los nombres limpios mapeados en la vista
+        // Retornamos todas las variables mapeadas de forma limpia hacia la vista
         return view('admin.dashboard', compact(
             'inventarioTotal', 
             'pedidosActivos', 

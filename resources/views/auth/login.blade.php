@@ -18,12 +18,7 @@
     <!-- PANEL IZQUIERDO (IDÉNTICO A LA IMAGEN DE REFERENCIA image_193a66.jpg) -->
     <div class="left-panel">
         <div class="logo-container">
-            <!-- Icono Minimalista de Mueble/Estructura SVG -->
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 18v3h16v-3"></path>
-                <path d="M6 18V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11"></path>
-                <path d="M2 18h20"></path>
-            </svg>
+            <i data-lucide="hammer" style="width: 46px; height: 46px; color: currentColor;"></i>
         </div>
         <h1>Muebles Quinto</h1>
         <p class="subtitle">Sistema de Gestión de Taller</p>
@@ -136,8 +131,11 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Script para activar la función del icono del ojo de la contraseña -->
     <script>
+        lucide.createIcons();
+
         const togglePassword = document.querySelector('#togglePassword');
         const passwordInput = document.querySelector('#contrasena');
 

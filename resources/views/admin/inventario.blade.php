@@ -76,12 +76,12 @@
             
             <form action="{{ route('admin.inventario.index') }}" method="GET" class="table-controls-group">
                 <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
                     <input 
                         type="text" 
                         name="search" 
                         placeholder="Buscar por nombre..." 
-                        value="{{ $buscar ?? request('search') ?? '' }}"
-                    >
+                        value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
             </form>
         </div>
