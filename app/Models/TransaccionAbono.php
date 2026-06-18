@@ -14,8 +14,13 @@ class TransaccionAbono extends Model
 
     protected $fillable = [
         'id_orden',
-        'fecha_pago',
         'monto_abonado',
-        'metodo_pago'
+        'fecha_pago'
     ];
+
+    // Relación: Un abono corresponde a una orden de producción específica
+    public function ordenProduccion()
+    {
+        return $this->belongsTo(OrdenProduccion::class, 'id_orden', 'id_orden');
+    }
 }

@@ -4,38 +4,39 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\RestablecerContrasenaNotification; //
 
 class Usuario extends Authenticatable
 {
-    use Notifiable; // 👈 Quitamos CanResetPasswordTrait porque Authenticatable ya lo incluye de forma nativa
+    use Notifiable; //[cite: 7]
 
     /**
      * La tabla asociada con el modelo en la base de datos de XAMPP.
      *
      * @var string
      */
-    protected $table = 'usuarios';
+    protected $table = 'usuarios'; //[cite: 7]
 
     /**
      * La clave primaria utilizada por la tabla personalizada.
      *
      * @var string
      */
-    protected $primaryKey = 'id_usuario';
+    protected $primaryKey = 'id_usuario'; //[cite: 7]
 
     /**
      * Indica si el ID de la clave primaria es autoincrementable.
      *
      * @var bool
      */
-    public $incrementing = true;
+    public $incrementing = true; //[cite: 7]
 
     /**
      * El tipo de datos de la clave primaria autoincrementable.
      *
      * @var string
      */
-    protected $keyType = 'int';
+    protected $keyType = 'int'; //[cite: 7]
 
     /**
      * Desactiva los timestamps automáticos (created_at / updated_at) 
@@ -43,7 +44,7 @@ class Usuario extends Authenticatable
      *
      * @var bool
      */
-    public $timestamps = false;
+    public $timestamps = false; //[cite: 7]
 
     /**
      * Los atributos que son asignables de forma masiva (Mass Assignment).
@@ -56,7 +57,7 @@ class Usuario extends Authenticatable
         'rol',
         'correo_electronico',
         'estado',
-    ];
+    ]; //[cite: 7]
 
     /**
      * Los atributos que deben ocultarse de las serializaciones (como respuestas JSON).
@@ -65,7 +66,7 @@ class Usuario extends Authenticatable
      */
     protected $hidden = [
         'contrasena',
-    ];
+    ]; //[cite: 7]
 
     /**
      * Devuelve la contraseña del usuario necesaria para los procesos de autenticación.
@@ -75,7 +76,7 @@ class Usuario extends Authenticatable
      */
     public function getAuthPassword()
     {
-        return $this->contrasena; // 👈 Mapea correctamente tu columna de contraseña personalizada
+        return $this->contrasena; //[cite: 7]
     }
 
     /**
@@ -86,7 +87,7 @@ class Usuario extends Authenticatable
      */
     public function getEmailForPasswordReset()
     {
-        return $this->correo_electronico; // 👈 Mapea tu columna para el generador de tokens
+        return $this->correo_electronico; //[cite: 7]
     }
 
     /**
@@ -97,6 +98,15 @@ class Usuario extends Authenticatable
      */
     public function routeNotificationForMail($notification)
     {
-        return $this->correo_electronico; // 👈 Mapea tu columna para el canal de envío final
+        return $this->correo_electronico; //[cite: 7]
+    }
+
+    /**
+     * Sobrescribimos el método nativo para obligar a Laravel a usar
+     * tu diseño personalizado en lugar del predeterminado.
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new RestablecerContrasenaNotification($token)); //[cite: 7]
     }
 }

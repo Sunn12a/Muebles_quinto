@@ -13,9 +13,24 @@ class HerramientaMaquinaria extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'codigo_interno',
         'nombre',
-        'estado_operativo',
+        'marca',
+        'categoria',
         'fecha_adquisicion',
+        'estado_operativo',
         'id_proveedor'
     ];
+
+    // Relación: El equipo pertenece a un proveedor
+    public function proveedor()
+    {
+        return $this->belongsTo(Proveedor::class, 'id_proveedor', 'id_proveedor');
+    }
+
+    // Relación: Un equipo tiene muchos mantenimientos preventivos
+    public function mantenimientosPreventivos()
+    {
+        return $this->hasMany(MantenimientoPreventivo::class, 'id_equipo', 'id_equipo');
+    }
 }

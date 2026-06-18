@@ -13,9 +13,15 @@ class Cliente extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'cedula_nit',
         'nombre_completo',
         'telefono',
-        'correo_electronico',
-        'direccion'
+        'correo_electronico'
     ];
+
+    // Relación: Un cliente tiene muchas órdenes de producción
+    public function ordenesProduccion()
+    {
+        return $this->hasMany(OrdenProduccion::class, 'id_cliente', 'id_cliente');
+    }
 }

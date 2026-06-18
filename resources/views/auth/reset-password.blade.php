@@ -13,11 +13,7 @@
 
     <div class="left-panel">
         <div class="logo-container">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 18v3h16v-3"></path>
-                <path d="M6 18V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11"></path>
-                <path d="M2 18h20"></path>
-            </svg>
+            <i data-lucide="hammer" style="width: 46px; height: 46px; color: currentColor;"></i>
         </div>
         <h1>Muebles Quinto</h1>
         <p class="subtitle">Sistema de Gestión de Taller</p>
@@ -74,6 +70,9 @@
             Muebles Quinto © 2026 · v2.1.0 · Windows 10 / 11
         </div>
     </div>
-
+<script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>

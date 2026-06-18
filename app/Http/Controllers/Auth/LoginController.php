@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Usuario; // 👈 CAMBIADO: De Usuario a User
+use App\Models\Usuario; 
 
 class LoginController extends Controller
 {
@@ -16,43 +16,34 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+        // 1. Validar los campos de entrada
         $request->validate([
             'nombre_usuario' => 'required|string',
             'contrasena'     => 'required|string',
         ]);
 
-        // 👈 CAMBIADO: Ahora busca usando el modelo User
-        $usuario = Usuario::where('nombre_usuario', $request->nombre_usuario)->first(); 
-
-        if ($usuario && $usuario->intentos_fallidos >= 3) {
-            return back()->withErrors([
-                'nombre_usuario' => 'Esta cuenta ha sido bloqueada temporalmente.',
-            ])->withInput($request->only('nombre_usuario'));
-        }
-
+        // 2. Preparar las credenciales para Auth::attempt
         $credenciales = [
             'nombre_usuario' => $request->nombre_usuario,
-            'password'       => $request->contrasena, // Laravel exige que el input de validación se llame 'password' internamente aquí
+            'password'       => $request->contrasena, 
         ];
 
+        // 3. Intentar autenticar en el sistema
         if (Auth::attempt($credenciales)) {
-            $usuario->update(['intentos_fallidos' => 0]);
             $request->session()->regenerate();
-
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        if ($usuario) {
-            $usuario->increment('intentos_fallidos');
-            $restantes = 3 - $usuario->intentos_fallidos;
-            $mensaje = ($restantes <= 0) 
-                ? 'Contraseña incorrecta. Cuenta bloqueada.' 
-                : "Contraseña incorrecta. Quedan {$restantes} intento(s).";
-        } else {
-            $mensaje = 'El usuario no está registrado.';
-        }
+        // 4. Si falla, verificar si el usuario existe para personalizar la alerta
+        $usuarioExiste = Usuario::where('nombre_usuario', $request->nombre_usuario)->exists();
+        
+        $mensaje = $usuarioExiste 
+            ? 'Contraseña incorrecta.' 
+            : 'El usuario no está registrado.';
 
-        return back()->withErrors(['nombre_usuario' => $mensaje])->withInput($request->only('nombre_usuario'));
+        return back()
+            ->withErrors(['nombre_usuario' => $mensaje])
+            ->withInput($request->only('nombre_usuario'));
     }
 
     public function logout(Request $request)
