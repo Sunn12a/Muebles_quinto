@@ -170,21 +170,21 @@
                         <label for="unidad_medida">Unidad de Medida</label>
                         <select id="unidad_medida" name="unidad_medida" required>
                             <option value="" disabled selected>Seleccionar</option>
-                            <option value="Unidad / Pieza">Unidad / Pieza</option>
-                            <option value="Pie tablar">Pie tablar</option>
-                            <option value="Metro lineal">Metro lineal</option>
-                            <option value="Metro cuadrado">Metro cuadrado</option>
-                            <option value="Metro cúbico">Metro cúbico</option>
+                            <option value="Unidades / Piezas">Unidades / Piezas</option>
+                            <option value="Pies tablares">Pies tablares</option>
+                            <option value="Metros lineales">Metros lineales</option>
+                            <option value="Metros cuadrados">Metros cuadrados</option>
+                            <option value="Metros cúbicos">Metros cúbicos</option>
                             
-                            <option value="Litro">Litro</option>
-                            <option value="Galón">Galón</option>
-                            <option value="Kilogramo">Kilogramo</option>
-                            <option value="Gramo">Gramo</option>
+                            <option value="Litros">Litros</option>
+                            <option value="Galones">Galones</option>
+                            <option value="Kilogramos">Kilogramos</option>
+                            <option value="Gramos">Gramos</option>
                             
-                            <option value="Juego / Par">Juego / Par</option>
-                            <option value="Caja">Caja</option>
-                            <option value="Paquete">Paquete</option>
-                            <option value="Rollo">Rollo</option>
+                            <option value="Juegos / Pares">Juegos / Pares</option>
+                            <option value="Cajas">Cajas</option>
+                            <option value="Paquetes">Paquetes</option>
+                            <option value="Rollos">Rollos</option>
                         </select>
                     </div>
                     
@@ -196,11 +196,6 @@
                                 <option value="{{ $prov->id_proveedor }}">{{ $prov->nombre_proveedor }}</option>
                             @endforeach
                         </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="stock_actual">Stock Actual</label>
-                        <input type="number" id="stock_actual" name="stock_actual" placeholder="0" min="0" step="any" required>
                     </div>
                     
                     <div class="form-group">
@@ -239,21 +234,21 @@
                     <div class="form-group">
                         <label for="edit_unidad_medida">Unidad de Medida</label>
                         <select id="edit_unidad_medida" name="unidad_medida" required>
-                            <option value="Unidad / Pieza">Unidad / Pieza</option>
-                            <option value="Pie tablar">Pie tablar</option>
-                            <option value="Metro lineal">Metro lineal</option>
-                            <option value="Metro cuadrado">Metro cuadrado</option>
-                            <option value="Metro cúbico">Metro cúbico</option>
+                            <option value="Unidades / Piezas">Unidades / Piezas</option>
+                            <option value="Pies tablares">Pies tablares</option>
+                            <option value="Metros lineales">Metros lineales</option>
+                            <option value="Metros cuadrados">Metros cuadrados</option>
+                            <option value="Metros cúbicos">Metros cúbicos</option>
                             
-                            <option value="Litro">Litro</option>
-                            <option value="Galón">Galón</option>
-                            <option value="Kilogramo">Kilogramo</option>
-                            <option value="Gramo">Gramo</option>
+                            <option value="Litros">Litros</option>
+                            <option value="Galones">Galones</option>
+                            <option value="Kilogramos">Kilogramos</option>
+                            <option value="Gramos">Gramos</option>
                             
-                            <option value="Juego / Par">Juego / Par</option>
-                            <option value="Caja">Caja</option>
-                            <option value="Paquete">Paquete</option>
-                            <option value="Rollo">Rollo</option>
+                            <option value="Juegos / Pares">Juegos / Pares</option>
+                            <option value="Cajas">Cajas</option>
+                            <option value="Paquetes">Paquetes</option>
+                            <option value="Rollos">Rollos</option>
                         </select>
                     </div>
                     
@@ -264,20 +259,6 @@
                                 <option value="{{ $prov->id_proveedor }}">{{ $prov->nombre_proveedor }}</option>
                             @endforeach
                         </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="edit_stock_actual">Stock Actual</label>
-                        <input 
-                            type="number" 
-                            id="edit_stock_actual" 
-                            class="form-input-readonly" 
-                            readonly 
-                            title="El stock actual no se puede modificar manualmente"
-                        >
-                        <small class="form-help-text">
-                            * Solo modificable mediante entradas y salidas de producción.
-                        </small>
                     </div>
                     
                     <div class="form-group">
@@ -337,7 +318,6 @@
                 const nombre = btn.getAttribute('data-nombre');
                 const unidad = btn.getAttribute('data-unidad');
                 const idProveedor = btn.getAttribute('data-id-proveedor'); // 🌟 Captura el ID numérico
-                const stockActual = btn.getAttribute('data-stock-actual');
                 const stockMinimo = btn.getAttribute('data-stock-minimo');
 
                 const form = document.getElementById('formEditarMaterial');
@@ -348,7 +328,6 @@
                 document.getElementById('edit_nombre_material').value = nombre || '';
                 document.getElementById('edit_unidad_medida').value = unidad || '';
                 document.getElementById('edit_proveedor').value = idProveedor || ''; // 🌟 Selecciona automáticamente por ID
-                document.getElementById('edit_stock_actual').value = stockActual || 0;
                 document.getElementById('edit_stock_minimo').value = stockMinimo || 0;
 
                 const modal = document.getElementById('modalEditarMaterial');

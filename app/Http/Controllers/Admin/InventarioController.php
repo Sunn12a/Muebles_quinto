@@ -48,7 +48,6 @@ class InventarioController extends Controller
             'nombre_material' => 'required|string|max:255',
             'unidad_medida'   => 'required|string',
             'id_proveedor'    => 'required|integer',
-            'stock_actual'    => 'required|numeric|min:0',
             'stock_minimo'    => 'required|numeric|min:0',
         ]);
 
@@ -56,7 +55,6 @@ class InventarioController extends Controller
             'nombre_material' => $request->input('nombre_material'),
             'unidad_medida'   => $request->input('unidad_medida'),
             'id_proveedor'    => $request->input('id_proveedor'),
-            'stock_actual'    => $request->input('stock_actual'),
             'stock_minimo'    => $request->input('stock_minimo'),
         ]);
 
