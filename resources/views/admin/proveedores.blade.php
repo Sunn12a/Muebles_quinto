@@ -105,7 +105,7 @@
                 @forelse($proveedores as $prov)
                     <tr>
                         <td>{{ $prov->nombre_proveedor }}</td>
-                        <td>{{ $prov->nit_rut ?? 'N/A' }}</td>
+                        <td>{{ $prov->nit_cc ?? 'N/A' }}</td>
                         <td>{{ $prov->telefono ?? 'N/A' }}</td>
                         <td>{{ $prov->correo ?? 'N/A' }}</td>
                         <td>{{ $prov->direccion ?? 'N/A' }}</td>
@@ -116,21 +116,13 @@
                                         title="Editar"
                                         data-id="{{ $prov->id_proveedor }}"
                                         data-nombre="{{ $prov->nombre_proveedor }}"
-                                        data-nit="{{ $prov->nit_rut ?? '' }}" {{-- 💡 El ?? '' evita que PHP rompa si la columna no existe --}}
+                                        data-nit="{{ $prov->nit_cc ?? '' }}" {{-- 💡 El ?? '' evita que PHP rompa si la columna no existe --}}
                                         data-telefono="{{ $prov->telefono ?? '' }}"
                                         data-correo="{{ $prov->correo ?? '' }}"
                                         data-direccion="{{ $prov->direccion ?? '' }}"
                                         onclick="abrirModalEditar(this)">
                                     <i data-lucide="pencil"></i>
                                 </button>
-
-                                <form action="{{ route('admin.proveedores.destroy', $prov->id_proveedor) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este proveedor? El sistema impedirá la acción si posee materiales vinculados.');" style="margin:0;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="action-square-btn btn-delete" title="Eliminar">
-                                        <i data-lucide="trash-2"></i>
-                                    </button>
-                                </form>
                             </div>
                         </td>
                     </tr>
@@ -143,6 +135,41 @@
                 @endforelse
             </tbody>
         </table>
+        @php
+            $paginator = $proveedores->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> proveedores
+            </div>
+            
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Páginas Secuenciales --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     <div id="modalProveedor" class="modal-overlay">
@@ -163,13 +190,13 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="nit_rut">Identificación (NIT / RUT)</label>
-                        <input type="text" id="nit_rut" name="nit_rut" placeholder="Ej. 900.123.456-1">
+                        <label for="nit_cc">Identificación (NIT / RUT)</label>
+                        <input type="text" id="nit_cc" name="nit_cc" placeholder="Ej. 900.123.456-1" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="telefono">Teléfono de Contacto</label>
-                        <input type="text" id="telefono" name="telefono" placeholder="Ej. +57 312 4567890">
+                        <input type="text" id="telefono" name="telefono" placeholder="Ej. +57 312 4567890" required>
                     </div>
                     
                     <div class="form-group span-2">
@@ -211,13 +238,13 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_nit_rut">Identificación (NIT / RUT)</label>
-                        <input type="text" id="edit_nit_rut" name="nit_rut">
+                        <label for="edit_nit_cc">Identificación (NIT / RUT)</label>
+                        <input type="text" id="edit_nit_cc" name="nit_cc" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="edit_telefono">Teléfono de Contacto</label>
-                        <input type="text" id="edit_telefono" name="telefono">
+                        <input type="text" id="edit_telefono" name="telefono" required>
                     </div>
                     
                     <div class="form-group span-2">
@@ -290,7 +317,7 @@
                 }
 
                 document.getElementById('edit_nombre_proveedor').value = nombre || '';
-                document.getElementById('edit_nit_rut').value = nit || '';
+                document.getElementById('edit_nit_cc').value = nit || '';
                 document.getElementById('edit_telefono').value = telefono || '';
                 document.getElementById('edit_correo').value = correo || '';
                 document.getElementById('edit_direccion').value = direccion || '';

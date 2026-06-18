@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class EntradaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $hoy = Carbon::today()->toDateString();
         $inicioMes = Carbon::now()->startOfMonth()->toDateString();
@@ -24,28 +24,40 @@ class EntradaController extends Controller
             ->whereBetween('fecha_ingreso', [$inicioMes, $finMes])
             ->count();
 
-        // Agregamos las IDs a la selección para que JavaScript pueda usarlas al editar
-        $entradas = DB::table('detalle_factura_entrada')
+        $materialesFiltro = DB::table('materias_primas')
+            ->select('id_material', 'nombre_material')
+            ->orderBy('nombre_material', 'asc')
+            ->get();
+
+        // Consulta base para construir el listado del historial
+        $query = DB::table('detalle_factura_entrada')
             ->join('facturas_entrada', 'detalle_factura_entrada.id_factura', '=', 'facturas_entrada.id_factura')
             ->join('materias_primas', 'detalle_factura_entrada.id_material', '=', 'materias_primas.id_material')
             ->select(
                 'facturas_entrada.id_factura',
                 'detalle_factura_entrada.id_material',
-                'facturas_entrada.numero_documento',
+                'facturas_entrada.codigo_factura as numero_documento', // 🌟 ALIAS CORREGIDO AQUÍ
                 'facturas_entrada.fecha_ingreso',
                 'materias_primas.nombre_material',
-                'detalle_factura_entrada.cantidad_ingresada'
-            )
-            ->orderBy('facturas_entrada.fecha_ingreso', 'desc')
+                'detalle_factura_entrada.cantidad_ingresada',
+                'detalle_factura_entrada.precio_unitario', 
+                'detalle_factura_entrada.subtotal'         
+            );
+
+        if ($request->filled('id_material')) {
+            $query->where('detalle_factura_entrada.id_material', $request->input('id_material'));
+        }
+
+        $entradas = $query->orderBy('facturas_entrada.fecha_ingreso', 'desc')
             ->orderBy('facturas_entrada.id_factura', 'desc')
-            ->get();
+            ->paginate(10);
 
         $materiasPrimas = DB::table('materias_primas')
             ->select('id_material', 'nombre_material')
             ->orderBy('nombre_material', 'asc')
             ->get();
 
-        return view('admin.entradas', compact('entradasHoy', 'entradasMes', 'entradas', 'materiasPrimas'));
+        return view('admin.entradas', compact('entradas', 'materiasPrimas', 'entradasHoy', 'entradasMes', 'materialesFiltro'));
     }
 
     public function store(Request $request)
@@ -55,22 +67,26 @@ class EntradaController extends Controller
             'fecha_ingreso'      => 'required|date',
             'id_material'        => 'required|integer',
             'cantidad_ingresada' => 'required|numeric|min:0.01',
+            'precio_unitario'    => 'required|numeric|min:0',
         ]);
 
         try {
             DB::transaction(function () use ($request) {
-                $idAdmin = Auth::id() ?? 1;
+                $subtotal = $request->cantidad_ingresada * $request->precio_unitario;
 
+                // 🌟 CORRECCIÓN DEFINITIVA: Guardamos en 'codigo_factura'
                 $idFactura = DB::table('facturas_entrada')->insertGetId([
-                    'numero_documento' => $request->numero_documento,
+                    'id_administrador' => Auth::id() ?? 1, 
+                    'codigo_factura'   => $request->numero_documento, // El input del formulario se asigna a la columna real
                     'fecha_ingreso'    => $request->fecha_ingreso,
-                    'id_administrador' => $idAdmin,
                 ]);
 
                 DB::table('detalle_factura_entrada')->insert([
                     'id_factura'         => $idFactura,
                     'id_material'        => $request->id_material,
                     'cantidad_ingresada' => $request->cantidad_ingresada,
+                    'precio_unitario'    => $request->precio_unitario,
+                    'subtotal'           => $subtotal,
                 ]);
 
                 DB::table('materias_primas')
@@ -82,11 +98,10 @@ class EntradaController extends Controller
 
         } catch (\Exception $e) {
             logger("Error al registrar entrada: " . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'No se pudo procesar el ingreso de inventario.']);
+            return redirect()->back()->withErrors(['error' => 'No se pudo registrar la entrada: ' . $e->getMessage()]);
         }
     }
-
-    // 🌟 NUEVO MÉTODO: Procesa la edición recalculando los stocks de forma segura
+    
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -94,40 +109,43 @@ class EntradaController extends Controller
             'fecha_ingreso'      => 'required|date',
             'id_material'        => 'required|integer',
             'cantidad_ingresada' => 'required|numeric|min:0.01',
+            'precio_unitario'    => 'required|numeric|min:0',
         ]);
 
         try {
             DB::transaction(function () use ($request, $id) {
-                
+                $subtotal = $request->cantidad_ingresada * $request->precio_unitario;
+
                 // 1. Obtener la entrada de inventario antigua antes de alterarla
                 $detalleAntiguo = DB::table('detalle_factura_entrada')
                     ->where('id_factura', $id)
                     ->first();
 
                 if ($detalleAntiguo) {
-                    // Revertimos completamente el stock sumado anteriormente
                     DB::table('materias_primas')
                         ->where('id_material', $detalleAntiguo->id_material)
                         ->decrement('stock_actual', $detalleAntiguo->cantidad_ingresada);
                 }
 
-                // 2. Actualizamos la Factura Maestra
+                // 2. Actualizamos la Factura Maestra con la columna correcta
                 DB::table('facturas_entrada')
                     ->where('id_factura', $id)
                     ->update([
-                        'numero_documento' => $request->numero_documento,
-                        'fecha_ingreso'    => $request->fecha_ingreso,
+                        'codigo_factura' => $request->numero_documento, // 🌟 CORRECCIÓN AQUÍ
+                        'fecha_ingreso'  => $request->fecha_ingreso,
                     ]);
 
-                // 3. Actualizamos el Detalle del material y cantidad nueva
+                // 3. Actualizamos el Detalle
                 DB::table('detalle_factura_entrada')
                     ->where('id_factura', $id)
                     ->update([
                         'id_material'        => $request->id_material,
                         'cantidad_ingresada' => $request->cantidad_ingresada,
+                        'precio_unitario'    => $request->precio_unitario,
+                        'subtotal'           => $subtotal,
                     ]);
 
-                // 4. Incrementamos el stock en el nuevo o actual material modificado
+                // 4. Incrementamos el stock en el material modificado
                 DB::table('materias_primas')
                     ->where('id_material', $request->id_material)
                     ->increment('stock_actual', $request->cantidad_ingresada);
@@ -137,7 +155,7 @@ class EntradaController extends Controller
 
         } catch (\Exception $e) {
             logger("Error al editar entrada: " . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'No se pudo actualizar el registro de inventario.']);
+            return redirect()->back()->withErrors(['error' => 'No se pudo actualizar el registro de inventario: ' . $e->getMessage()]);
         }
     }
 }

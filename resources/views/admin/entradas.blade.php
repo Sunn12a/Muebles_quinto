@@ -4,7 +4,7 @@
 
 @section('content')
     
-    {{-- ALERTAS FLOTANTES DE SISTEMA --}}
+   {{-- ALERTAS FLOTANTES DE SISTEMA --}}
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert" style="margin-bottom: 20px;">
             <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
@@ -16,6 +16,28 @@
                 const el = document.getElementById('successAlert');
                 if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
             }, 4000);
+        </script>
+    @endif
+
+    @if($errors->any())
+        <div class="custom-alert-danger" id="errorAlert" style="margin-bottom: 20px; background-color: #fee2e2; border: 1px solid #fca5a5; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; color: #991b1b;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <i data-lucide="alert-circle" style="color: #dc2626; flex-shrink: 0;"></i>
+                <div style="font-size: 14px; font-weight: 500;">
+                    @foreach ($errors->all() as $error)
+                        <div>⚠️ {{ $error }}</div>
+                    @endforeach
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #991b1b; cursor: pointer; display: flex; align-items: center;">
+                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            </button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 6000);
         </script>
     @endif
 
@@ -67,9 +89,28 @@
                 <tr>
                     <th>N° Documento</th>
                     <th>Fecha de Ingreso</th>
-                    <th>Material</th>
+                    
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownMaterial', event)">
+                        <div class="header-filter-trigger">
+                            <span>Material</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_material') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownMaterial" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_material' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('id_material') ? 'selected' : '' }}">
+                               ⏳ Todos los materiales
+                            </a>
+                            @foreach($materialesFiltro ?? [] as $mat)
+                               <a href="{{ request()->fullUrlWithQuery(['id_material' => $mat->id_material, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('id_material') == $mat->id_material ? 'selected' : '' }}">
+                                  📦 {{ $mat->nombre_material }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
+                    
                     <th>Cantidad</th>
-                    <th>Acciones</th>
+                    <th>Precio Unitario</th> <th>Subtotal</th>        <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -87,17 +128,20 @@
                             {{ $entrada->nombre_material }}
                         </td>
                         <td>
-                            {{ number_format($entrada->cantidad_ingresada, 0) }}
+                            {{ number_format($entrada->cantidad_ingresada, 2) }}
                         </td>
+                        
+                        <td>${{ number_format($entrada->precio_unitario, 2) }}</td>
+                        <td><strong>${{ number_format($entrada->subtotal, 2) }}</strong></td>
+                        
                         <td>
-                            {{-- 🌟 CORRECCIÓN: Botón cuadradito tradicional blanco, con icono 'pencil' y sin cambio de color de fondo al pasar el mouse --}}
                             <button type="button" class="btn-edit-entrada" 
                                     data-id="{{ $entrada->id_factura }}"
                                     data-documento="{{ $entrada->numero_documento }}"
                                     data-fecha="{{ $entrada->fecha_ingreso }}"
                                     data-material="{{ $entrada->id_material }}"
                                     data-cantidad="{{ $entrada->cantidad_ingresada }}"
-                                    title="Editar Entrada"
+                                    data-precio="{{ $entrada->precio_unitario }}" title="Editar Entrada"
                                     style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                                 <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                             </button>
@@ -105,7 +149,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-gray);">
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #9ca3af;">
                             <i data-lucide="package-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
                             <p style="margin: 0; font-size: 14px;">No hay registros de entradas disponibles.</p>
                         </td>
@@ -113,6 +157,36 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php $paginator = $entradas; @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> entradas registradas
+            </div>
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    @foreach ($paginator->appends(request()->query())->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- MODAL 1: REGISTRAR NUEVA ENTRADA --}}
@@ -147,6 +221,14 @@
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad Ingresada</label>
                         <input type="number" name="cantidad_ingresada" min="1" step="any" required placeholder="0" class="form-modal-control">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Precio Unitario ($)</label>
+                        <input type="number" name="precio_unitario" id="precio_unitario" step="0.01" min="0" required placeholder="0.00" class="form-modal-control" oninput="calcularSubtotalCrear()">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Subtotal Calculado ($)</label>
+                        <input type="text" id="subtotal_crear" readonly style="background-color: #f3f4f6;" class="form-modal-control" placeholder="$0.00">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -192,6 +274,14 @@
                         <label class="form-modal-label">Cantidad Ingresada</label>
                         <input type="number" name="cantidad_ingresada" id="edit_cantidad_ingresada" min="1" step="any" required class="form-modal-control">
                     </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Precio Unitario ($)</label>
+                        <input type="number" name="precio_unitario" id="edit_precio_unitario" step="0.01" min="0" required class="form-modal-control" oninput="calcularSubtotalEditar()">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Subtotal Calculado ($)</label>
+                        <input type="text" id="edit_subtotal" readonly style="background-color: #f3f4f6;" class="form-modal-control" placeholder="$0.00">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
@@ -203,28 +293,64 @@
 
     {{-- CONFIGURACIÓN DE INTERACTIVIDAD DINÁMICA JS --}}
     <script>
+        // --- Control de Menús Flotantes de Filtro (Embudo) ---
+        function toggleFilterMenu(id, event) {
+            if (event) event.stopPropagation();
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                if (menu.id !== id) menu.classList.remove('show');
+            });
+            const menuActual = document.getElementById(id);
+            if (menuActual) menuActual.classList.toggle('show');
+        }
+
+        // Cerrar menús al hacer clic afuera
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
+
+        // --- Operaciones Dinámicas de Subtotales en Vivo ---
+        function calcularSubtotalCrear() {
+            const cant = parseFloat(document.getElementsByName('cantidad_ingresada')[0].value) || 0;
+            const precio = parseFloat(document.getElementById('precio_unitario').value) || 0;
+            document.getElementById('subtotal_crear').value = '$' + (cant * precio).toFixed(2);
+        }
+
+        function calcularSubtotalEditar() {
+            const cant = parseFloat(document.getElementById('edit_cantidad_ingresada').value) || 0;
+            const precio = parseFloat(document.getElementById('edit_precio_unitario').value) || 0;
+            document.getElementById('edit_subtotal').value = '$' + (cant * precio).toFixed(2);
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             const modalNueva = document.getElementById('modalNuevaEntrada');
             const modalEditar = document.getElementById('modalEditarEntrada');
             const formEditar = document.getElementById('formEditarEntrada');
             
-            // Guardamos la plantilla segura de la URL dada por Laravel
-            const urlBaseSegura = formEditar.getAttribute('data-base-url');
-            
-            document.getElementById('btnOpenModal').addEventListener('click', () => modalNueva.classList.add('show'));
+            document.getElementById('btnOpenModal').addEventListener('click', () => {
+                modalNueva.classList.add('show');
+            });
+
+            // Escuchar cambios de cantidad en el modal de creación para actualizar subtotal
+            document.getElementsByName('cantidad_ingresada')[0].addEventListener('input', calcularSubtotalCrear);
 
             document.querySelectorAll('.btn-edit-entrada').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const id = this.getAttribute('data-id');
+                    const precio = this.getAttribute('data-precio') || 0;
 
                     document.getElementById('edit_numero_documento').value = this.getAttribute('data-documento');
                     document.getElementById('edit_fecha_ingreso').value = this.getAttribute('data-fecha');
                     document.getElementById('edit_id_material').value = this.getAttribute('data-material');
                     document.getElementById('edit_cantidad_ingresada').value = this.getAttribute('data-cantidad');
+                    document.getElementById('edit_precio_unitario').value = precio;
 
-                    // Reemplaza de forma segura el marcador por el ID real
-                    const urlBaseSegura = document.getElementById('formEditarEntrada').getAttribute('data-base-url');
-                    document.getElementById('formEditarEntrada').action = urlBaseSegura.replace('REGISTRO_ID', id);
+                    // Forzar cálculo de subtotal inicial al abrir
+                    calcularSubtotalEditar();
+
+                    const urlBaseSegura = formEditar.getAttribute('data-base-url');
+                    formEditar.action = urlBaseSegura.replace('REGISTRO_ID', id);
 
                     modalEditar.classList.add('show');
                 });
