@@ -74,7 +74,7 @@
         <div class="table-card-header">
             <h2>Listado de Materias Primas</h2>
             
-            <form action="{{ route('admin.inventario.index') }}" method="GET" class="table-controls-group">
+            <form action="{{ route('admin.inventario.index') }}" method="GET" class="table-controls-group" id="filterForm">
                 <div class="table-search-box">
                     <i data-lucide="search" class="search-icon"></i>
                     <input 
@@ -83,6 +83,12 @@
                         placeholder="Buscar por nombre..." 
                         value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
+
+                @if(request('search') || request('unidad_medida') || request('id_proveedor'))
+                    <a href="{{ route('admin.inventario.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
             </form>
         </div>
 
@@ -90,10 +96,44 @@
             <thead>
                 <tr>
                     <th>Nombre del Material</th>
-                    <th>Unidad de Medida</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownUnidad', event)">
+                        <div class="header-filter-trigger">
+                            <span>Unidad de Medida</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('unidad_medida') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownUnidad" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['unidad_medida' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('unidad_medida') ? 'selected' : '' }}">
+                               ⏳ Todas las unidades
+                            </a>
+                            @foreach($unidadesDisponibles as $un)
+                               <a href="{{ request()->fullUrlWithQuery(['unidad_medida' => $un, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('unidad_medida') === $un ? 'selected' : '' }}">
+                                  {{ $un }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
                     <th>Stock Actual</th>
                     <th>Stock Mínimo</th>
-                    <th>Proveedor</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownProveedor', event)">
+                        <div class="header-filter-trigger">
+                            <span>Proveedor</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_proveedor') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownProveedor" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('id_proveedor') ? 'selected' : '' }}">
+                               ⏳ Todos los proveedores
+                            </a>
+                            @foreach($proveedores as $prov)
+                               <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => $prov->id_proveedor, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('id_proveedor') == $prov->id_proveedor ? 'selected' : '' }}">
+                                  {{ $prov->nombre_proveedor }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -127,14 +167,6 @@
                                         onclick="abrirModalEditar(this)">
                                     <i data-lucide="pencil"></i>
                                 </button>
-
-                                <form action="{{ route('admin.inventario.destroy', $material->id_material) }}" method="POST" onsubmit="return confirm('¿Seguro que desea eliminar este material?');" style="margin:0;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="action-square-btn btn-delete" title="Eliminar">
-                                        <i data-lucide="trash-2"></i>
-                                    </button>
-                                </form>
                             </div>
                         </td>
                     </tr>
@@ -147,6 +179,41 @@
                 @endforelse
             </tbody>
         </table>
+        @php
+            $paginator = $materiales->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+            
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     <div id="modalMateriaPrima" class="modal-overlay">
@@ -338,5 +405,28 @@
                 console.error("Error al intentar abrir el modal de edición:", error);
             }
         }
+
+        // --- Función para abrir/cerrar menús flotantes de filtros ---
+        function toggleFilterMenu(id, event) {
+            if (event) event.stopPropagation();
+            
+            // Cerrar cualquier otro menú que esté abierto
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                if (menu.id !== id) menu.classList.remove('show');
+            });
+
+            // Alternar el estado del menú actual
+            const currentMenu = document.getElementById(id);
+            if (currentMenu) {
+                currentMenu.classList.toggle('show');
+            }
+        }
+
+        // Cerrar menús flotantes de forma automática si se hace clic fuera de las cabeceras
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
     </script>
 @endsection

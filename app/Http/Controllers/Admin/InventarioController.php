@@ -8,34 +8,54 @@ use Illuminate\Support\Facades\DB;
 
 class InventarioController extends Controller
 {
-    /**
-     * Muestra el listado de materias primas con filtros, estadísticas y proveedores dinámicos.
+/**
+     * Muestra el listado de materias primas con filtros de columna, paginación y estadísticas.
      */
     public function index(Request $request)
     {
         $buscar = $request->input('search');
+        // 🌟 NUEVO: Atrapamos los filtros enviados desde las cabeceras de la tabla
+        $filtrarUnidad = $request->input('unidad_medida');
+        $filtrarProveedor = $request->input('id_proveedor');
 
         // Consulta base con JOIN a la tabla de proveedores
         $query = DB::table('materias_primas')
             ->join('proveedores', 'materias_primas.id_proveedor', '=', 'proveedores.id_proveedor')
             ->select('materias_primas.*', 'proveedores.nombre_proveedor as proveedor');
 
-        // Filtro de búsqueda
+        // Filtro de búsqueda general por nombre
         if (!empty($buscar)) {
             $query->where('materias_primas.nombre_material', 'LIKE', "%{$buscar}%");
         }
 
-        $materiales = $query->get();
+        // 🌟 NUEVO: Condicional para filtro por Unidad de Medida
+        if (!empty($filtrarUnidad)) {
+            $query->where('materias_primas.unidad_medida', $filtrarUnidad);
+        }
 
-        // 🌟 NUEVO: Obtener todos los proveedores registrados en la BD para los modales
+        // 🌟 NUEVO: Condicional para filtro por Proveedor
+        if (!empty($filtrarProveedor)) {
+            $query->where('materias_primas.id_proveedor', $filtrarProveedor);
+        }
+
+        // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 elementos por página
+        $materiales = $query->paginate(10);
+
+        // Obtener todos los proveedores registrados para los modales y el filtro embudo
         $proveedores = DB::table('proveedores')->select('id_proveedor', 'nombre_proveedor')->get();
+
+        // 🌟 NUEVO: Obtener la lista única de unidades registradas para llenar el filtro de la columna
+        $unidadesDisponibles = DB::table('materias_primas')->distinct()->pluck('unidad_medida');
 
         // Variables dinámicas requeridas por las tarjetas superiores
         $totalMateriales = DB::table('materias_primas')->count();
         $bajoMinimo = DB::table('materias_primas')->whereRaw('stock_actual <= stock_minimo')->count();
         $stockNormal = DB::table('materias_primas')->whereRaw('stock_actual > stock_minimo')->count();
 
-        return view('admin.inventario', compact('materiales', 'totalMateriales', 'stockNormal', 'bajoMinimo', 'buscar', 'proveedores'));
+        return view('admin.inventario', compact(
+            'materiales', 'totalMateriales', 'stockNormal', 'bajoMinimo', 'buscar', 
+            'proveedores', 'unidadesDisponibles', 'filtrarUnidad', 'filtrarProveedor'
+        ));
     }
 
     /**

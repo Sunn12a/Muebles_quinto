@@ -40,7 +40,7 @@
         </button>
     </div>
 
-    <div class="cards-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="cards-container">
         
         <div class="stat-card">
             <div class="card-icon-box box-total">
@@ -53,7 +53,7 @@
         </div>
 
         <div class="stat-card">
-            <div class="card-icon-box box-normal" style="background-color: rgba(46, 204, 113, 0.1); color: #2ecc71;">
+            <div class="card-icon-box box-normal">
                 <i data-lucide="package"></i>
             </div>
             <div class="card-info-box">
@@ -80,12 +80,12 @@
             
             <form action="{{ route('admin.proveedores') }}" method="GET" class="table-controls-group">
                 <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
                     <input 
                         type="text" 
                         name="search" 
                         placeholder="Buscar por nombre o identificación..." 
-                        value="{{ $buscar ?? request('search') ?? '' }}"
-                    >
+                        value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
             </form>
         </div>

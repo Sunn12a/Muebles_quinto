@@ -858,3 +858,137 @@ body {
     display: block;
     margin-top: 4px;
 }
+
+/* --- FILTROS DE EMBUDO FLOTANTES EN CABECERAS --- */
+.filterable-th {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+
+.header-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.header-filter-trigger:hover {
+    color: #8c7853; /* Tono beige/dorado de la marca */
+}
+
+.filter-icon-indicator {
+    width: 13px;
+    height: 13px;
+    color: #94a3b8;
+    transition: color 0.2s ease;
+}
+
+.filterable-th:hover .filter-icon-indicator,
+.filter-icon-indicator.active-filter {
+    color: #8c7853;
+}
+
+.filter-dropdown-container {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    z-index: 1000;
+    min-width: 170px;
+    padding: 6px 0;
+    margin-top: 5px;
+}
+
+.filter-dropdown-container.show {
+    display: block;
+}
+
+.filter-dropdown-item {
+    display: block;
+    padding: 8px 14px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: normal;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.filter-dropdown-item:hover {
+    background-color: #f8fafc;
+    color: #8c7853;
+}
+
+.filter-dropdown-item.selected {
+    background-color: #f1f5f9;
+    font-weight: 600;
+    color: #8c7853;
+}
+
+/* --- ESTILO PREMIUM DE PAGINACIÓN (Símil Referencia) --- */
+.custom-pagination-container {
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pagination-info-text {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.custom-pagination-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination-node a, 
+.pagination-node span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    color: #334155;
+    text-decoration: none;
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.pagination-node a:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #8c7853;
+}
+
+.pagination-node.active span {
+    background-color: #9a6b43; /* Carbón oscuro premium */
+    color: #ffffff;
+    border-color: #9a6b43;
+    font-weight: 600;
+}
+
+.pagination-node.disabled span {
+    color: #cbd5e1;
+    background-color: #f8fafc;
+    cursor: not-allowed;
+    border-color: #e2e8f0;
+}
