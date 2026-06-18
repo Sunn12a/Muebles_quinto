@@ -46,7 +46,6 @@
             </div>
         </div>
 
-        {{-- 🌟 MODIFICADO: Tarjeta de Clientes Nuevos del Mes --}}
         <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
             <div class="card-icon-box" style="color: #16a34a; background-color: #f0fdf4; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                 <i data-lucide="user-plus" style="width: 26px; height: 26px;"></i>
@@ -63,7 +62,6 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Directorio de Clientes</h2>
             
-            {{-- Buscador dinámico en tiempo real --}}
             <div style="position: relative; width: 300px;">
                 <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                 <input type="text" id="tableSearch" placeholder="Buscar por nombre o cédula/NIT..." 
@@ -84,7 +82,6 @@
             <tbody>
                 @forelse($clientes ?? [] as $cliente)
                     <tr class="client-row" style="border-bottom: 1px solid #f9fafb;">
-                        {{-- 🌟 CORREGIDO: cedula_nit --}}
                         <td class="search-nit" style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
                             {{ $cliente->cedula_nit }}
                         </td>
@@ -96,14 +93,13 @@
                                 <i data-lucide="phone" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->telefono }}
                             </span>
                         </td>
-                        {{-- 🌟 CORREGIDO: correo_electronico --}}
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
                             <span style="display: inline-flex; align-items: center; gap: 4px;">
                                 <i data-lucide="mail" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->correo_electronico }}
                             </span>
                         </td>
-                        <td style="padding: 14px 10px; text-align: center; display: flex; justify-content: center; gap: 8px;">
-                            {{-- Botón Editar --}}
+                        <td style="padding: 14px 10px; text-align: center; display: flex; justify-content: center;">
+                            {{-- Botón Editar Únicamente --}}
                             <button type="button" class="btn-edit-cliente" 
                                     data-id="{{ $cliente->id_cliente }}"
                                     data-nit="{{ $cliente->cedula_nit }}"
@@ -114,16 +110,6 @@
                                     style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                                 <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                             </button>
-
-                            {{-- Botón Eliminar --}}
-                            <form action="{{ route('admin.clientes.destroy', $cliente->id_cliente) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar este cliente?');" style="margin:0;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" title="Eliminar Cliente"
-                                        style="background: #ffffff; border: 1px solid #fecaca; color: #ef4444; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-                                    <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
-                                </button>
-                            </form>
                         </td>
                     </tr>
                 @empty
@@ -138,32 +124,50 @@
         </table>
     </div>
 
-    {{-- MODAL 1: REGISTRAR NUEVO CLIENTE --}}
+{{-- MODAL 1: REGISTRAR NUEVO CLIENTE --}}
     <div class="modal-overlay" id="modalNuevoCliente">
         <div class="modal-container" style="max-width: 540px;">
             <div class="modal-header">
                 <h2>Registrar Nuevo Cliente</h2>
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
+            
+            {{-- Muestra errores de validación específicos de este formulario --}}
+            @if ($errors->any())
+                <div style="background-color: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('admin.clientes.store') }}" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Cédula o NIT</label>
-                        <input type="text" name="cedula_nit" required placeholder="Ej: 900123456-1 o 1023456" class="form-modal-control">
+                        <input type="text" name="cedula_nit" required 
+                               pattern="(?:\d+|\d{4,10}-\d)" 
+                               title="Ingrese solo números o un formato NIT válido (Ej: 900123456-1)" 
+                               placeholder="Ej: 1023456 o 900123456-1" class="form-modal-control" value="{{ old('cedula_nit') }}">
                     </div>
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Nombre Completo o Razón Social</label>
-                        <input type="text" name="nombre_completo" required placeholder="Ej: Constructora López S.A." class="form-modal-control">
+                        <input type="text" name="nombre_completo" required placeholder="Ej: Juan Pérez" class="form-modal-control" value="{{ old('nombre_completo') }}">
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 24px;">
                         <div style="flex: 1;">
                             <label class="form-modal-label">Teléfono de Contacto</label>
-                            <input type="text" name="telefono" required placeholder="Ej: 555-0101" class="form-modal-control">
+                            <input type="text" name="telefono" required 
+                                   pattern="\+?\d{7,14}" 
+                                   title="Ingrese solo números entre 7 y 14 dígitos" 
+                                   placeholder="Ej: 3157654321" class="form-modal-control" value="{{ old('telefono') }}">
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Correo Electrónico</label>
-                            <input type="email" name="correo_electronico" required placeholder="contacto@empresa.com" class="form-modal-control">
+                            <input type="email" name="correo_electronico" required placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
                         </div>
                     </div>
                 </div>
@@ -182,13 +186,16 @@
                 <h2>Modificar Datos del Cliente</h2>
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
-            <form id="formEditarCliente" method="POST" data-base-url="{{ route('admin.clientes.update', ['id' => 'REGISTRO_ID']) }}">
+
+            <form id="formEditarCliente" method="POST">
                 @csrf
                 @method('PUT')
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Cédula o NIT</label>
-                        <input type="text" name="cedula_nit" id="edit_cedula_nit" required class="form-modal-control">
+                        <input type="text" name="cedula_nit" id="edit_cedula_nit" required 
+                               pattern="(?:\d+|\d{4,10}-\d)" 
+                               title="Ingrese solo números o un formato NIT válido (Ej: 900123456-1)" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Nombre Completo o Razón Social</label>
@@ -197,7 +204,9 @@
                     <div style="display: flex; gap: 16px; margin-bottom: 24px;">
                         <div style="flex: 1;">
                             <label class="form-modal-label">Teléfono de Contacto</label>
-                            <input type="text" name="telefono" id="edit_telefono" required class="form-modal-control">
+                            <input type="text" name="telefono" id="edit_telefono" required 
+                                   pattern="\+?\d{7,14}" 
+                                   title="Ingrese solo números entre 7 y 14 dígitos" class="form-modal-control">
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Correo Electrónico</label>
@@ -213,34 +222,38 @@
         </div>
     </div>
 
-    {{-- INTERACTIVIDAD Y BUSCADOR EN TIEMPO REAL --}}
+    {{-- INTERACTIVIDAD Y BUSCADOR --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const modalNueva = document.getElementById('modalNuevoCliente');
             const modalEditar = document.getElementById('modalEditarCliente');
             const formEditar = document.getElementById('formEditarCliente');
-            const urlBaseSegura = formEditar.getAttribute('data-base-url');
             
-            // Abrir modal de inserción
+            // Si la validación de Laravel falla, reabrimos el modal correspondiente para que el usuario vea los errores
+            @if ($errors->any())
+                // Si hay datos "old" de un registro nuevo, abrimos el de creación, de lo contrario el de edición
+                @if(old('cedula_nit') && !session()->has('edit_id'))
+                    modalNueva.classList.add('show');
+                @endif
+            @endif
+
             document.getElementById('btnOpenModal').addEventListener('click', () => modalNueva.classList.add('show'));
 
-            // Lógica para rellenar campos y abrir modal de edición (Cero 404s)
             document.querySelectorAll('.btn-edit-cliente').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const id = this.getAttribute('data-id');
                     
-                    // 🌟 CORREGIDO: IDs correspondientes a los elementos del modal de edición
                     document.getElementById('edit_cedula_nit').value = this.getAttribute('data-nit');
                     document.getElementById('edit_nombre_completo').value = this.getAttribute('data-nombre');
                     document.getElementById('edit_telefono').value = this.getAttribute('data-telefono');
                     document.getElementById('edit_correo_electronico').value = this.getAttribute('data-correo');
                     
-                    formEditar.action = urlBaseSegura.replace('REGISTRO_ID', id);
+                    // Seteamos la ruta dinámicamente de forma limpia apuntando a la URL del backend de Laravel
+                    formEditar.action = `/admin/clientes/${id}`;
                     modalEditar.classList.add('show');
                 });
             });
 
-            // Cerrar modales de manera genérica
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
                 button.addEventListener('click', () => {
                     modalNueva.classList.remove('show');
@@ -248,22 +261,16 @@
                 });
             });
 
-            // Lógica del Buscador en tiempo real (Sigue operando de fondo de forma visual)
+            // Buscador de la tabla
             const searchInput = document.getElementById('tableSearch');
             const rows = document.querySelectorAll('.client-row');
 
             searchInput.addEventListener('input', function() {
                 const query = this.value.toLowerCase().trim();
-
                 rows.forEach(row => {
                     const name = row.querySelector('.search-name').textContent.toLowerCase();
                     const nit = row.querySelector('.search-nit').textContent.toLowerCase();
-
-                    if (name.includes(query) || nit.includes(query)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
+                    row.style.display = (name.includes(query) || nit.includes(query)) ? '' : 'none';
                 });
             });
 
@@ -271,7 +278,6 @@
         });
     </script>
 
-    {{-- ESTILOS CSS DEL MODAL --}}
     <style>
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .modal-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
