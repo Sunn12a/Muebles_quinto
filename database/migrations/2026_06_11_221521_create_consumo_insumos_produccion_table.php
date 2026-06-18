@@ -7,17 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
-        Schema::create('consumo_insumos_produccion', function (Blueprint $table) {
-            $table->id('id_consumo');
-            $table->unsignedBigInteger('id_orden');
-            $table->unsignedBigInteger('id_material');
-            $table->decimal('cantidad_descontada', 10, 2);
-
-            $table->foreign('id_orden')->references('id_orden')->on('ordenes_produccion')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreign('id_material')->references('id_material')->on('materias_primas')->onUpdate('cascade');
-        });
-    }
+{
+    Schema::create('consumo_insumos_produccion', function (Blueprint $table) {
+        $table->id('id_consumo');
+        $table->foreignId('id_orden')->constrained('ordenes_produccion', 'id_orden')->onUpdate('cascade');
+        $table->foreignId('id_material')->constrained('materias_primas', 'id_material')->onUpdate('cascade');
+        $table->decimal('cantidad_descontada', 10, 4);
+    });
+}
 
     public function down(): void
     {

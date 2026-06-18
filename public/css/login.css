@@ -271,3 +271,24 @@ body {
         background-color: #FCFCFC;
     }
 }
+
+/* ==========================================================================
+   ENLACE DE RECUPERACIÓN DE CONTRASEÑA (DEBAJO DEL BOTÓN)
+   ========================================================================== */
+.forgot-password-link {
+    text-align: center; /* Centrado debajo del botón queda más estético */
+    margin-top: 20px;   /* Espaciado de separación con el botón de Iniciar Sesión */
+}
+
+.forgot-password-link a {
+    font-size: 13px;
+    color: var(--marron);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.forgot-password-link a:hover {
+    color: var(--marron-oscuro);
+    text-decoration: underline;
+}

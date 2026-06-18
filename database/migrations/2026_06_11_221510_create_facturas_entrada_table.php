@@ -7,17 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
-        Schema::create('facturas_entrada', function (Blueprint $table) {
-            $table->id('id_factura'); // Esto genera un BIGINT UNSIGNED AUTO_INCREMENT
-            $table->string('numero_documento', 50);
-            $table->date('fecha_ingreso');
-            $table->unsignedBigInteger('id_administrador');
-
-            $table->foreign('id_administrador')->references('id_usuario')->on('usuarios')->onUpdate('cascade');
-        });
-    }
-
+{
+    Schema::create('facturas_entrada', function (Blueprint $table) {
+        $table->id('id_factura');
+        $table->string('codigo_factura', 30)->unique();
+        $table->date('fecha_ingreso');
+        $table->foreignId('id_administrador')->constrained('usuarios', 'id_usuario')->onUpdate('cascade');
+    });
+}
     public function down(): void
     {
         Schema::dropIfExists('facturas_entrada');

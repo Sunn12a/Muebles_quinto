@@ -123,6 +123,10 @@
                     </svg>
                     Iniciar Sesión
                 </button>
+
+                <div class="forgot-password-link">
+                    <a href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+                </div>
             </form>
         </div>
 

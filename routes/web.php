@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\ComprobanteController;
 use App\Http\Controllers\Admin\ReporteController;
 use App\Http\Controllers\Admin\SalidaController;
+use App\Http\Controllers\Auth\ForgotPasswordController; // O el controlador de Auth que maneje el restablecimiento
 
 /*
 |--------------------------------------------------------------------------
@@ -24,9 +25,21 @@ use App\Http\Controllers\Admin\SalidaController;
 |--------------------------------------------------------------------------
 */
 Route::middleware(['guest'])->group(function () {
-    Route::get('/', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::get('/login', [LoginController::class, 'showLoginForm']);
-    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+    Route::middleware(['guest'])->group(function () {
+        Route::get('/', [LoginController::class, 'showLoginForm'])->name('login');
+        Route::get('/login', [LoginController::class, 'showLoginForm']);
+        Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+
+        // RUTAS PARA RECUPERAR CONTRASEÑA
+        Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+        Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+
+        // 👇 AGREGA ESTAS DOS NUEVAS RUTAS AQUÍ 👇
+        // Muestra el formulario para escribir la nueva contraseña (lleva el token en la URL)
+        Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+        // Procesa el cambio de contraseña en la base de datos
+        Route::post('/reset-password', [ForgotPasswordController::class, 'updatePassword'])->name('password.update');
+    });
 });
 
 /*

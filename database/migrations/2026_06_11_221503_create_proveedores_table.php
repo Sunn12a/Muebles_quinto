@@ -7,16 +7,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
-        Schema::create('proveedores', function (Blueprint $table) {
-            $table->id('id_proveedor');
-            $table->string('nombre_proveedor', 100);
-            $table->string('nit_rut', 50)->nullable();
-            $table->string('telefono', 20)->nullable();
-            $table->string('correo', 100)->nullable();
-            $table->string('direccion')->nullable();
-        });
-    }
+{
+    Schema::create('proveedores', function (Blueprint $table) {
+        $table->id('id_proveedor');
+        $table->string('nombre_proveedor', 100);
+        $table->string('nit_cc', 15)->unique();
+        $table->string('telefono', 15);
+        $table->string('correo', 100)->nullable();
+        $table->string('direccion', 255)->nullable();
+    });
+}
 
     public function down(): void
     {

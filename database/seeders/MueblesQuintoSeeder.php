@@ -38,7 +38,8 @@ class MueblesQuintoSeeder extends Seeder
             'nombre_usuario' => 'admin_central',
             'contrasena' => Hash::make('Admin2026*'),
             'rol' => 'Administrador',
-            'intentos_fallidos' => 0,
+            'correo_electronico'=> 'admin2026@gmail.com',
+            'estado'=> 'Activo'
         ]);
 
         // 3. REACTIVAR las restricciones de llaves foráneas para devolver el comportamiento normal de MySQL

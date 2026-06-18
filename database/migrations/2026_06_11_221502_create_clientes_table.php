@@ -7,15 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
-        Schema::create('clientes', function (Blueprint $table) {
-            $table->id('id_cliente');
-            $table->string('cedula_nit', 20)->unique();
-            $table->string('nombre_completo', 100);
-            $table->string('telefono', 20);
-            $table->string('correo_electronico', 100)->nullable();
-        });
-    }
+{
+    Schema::create('clientes', function (Blueprint $table) {
+        $table->id('id_cliente');
+        $table->string('cedula_nit', 15)->unique();
+        $table->string('nombre_completo', 100);
+        $table->string('telefono', 15);
+        $table->string('correo_electronico', 100)->nullable();
+    });
+}
 
     public function down(): void
     {
