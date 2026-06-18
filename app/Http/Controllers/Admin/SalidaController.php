@@ -40,16 +40,14 @@ class SalidaController extends Controller
             ->select('id_orden', 'especificaciones_mueble')
             ->get();
 
-        // Indicadores utilizando la fecha del comprobante digital asociado
-        $salidasHoy = DB::table('consumo_insumos_produccion')
-            ->join('comprobantes_salida', 'consumo_insumos_produccion.id_orden', '=', 'comprobantes_salida.id_orden')
-            ->whereDate('comprobantes_salida.fecha_emision', Carbon::today())
+        // Indicadores corregidos utilizando la fecha del comprobante digital asociado de manera directa
+        $salidasHoy = DB::table('comprobantes_salida')
+            ->whereDate('fecha_emision', Carbon::today())
             ->count();
 
-        $salidasEsteMes = DB::table('consumo_insumos_produccion')
-            ->join('comprobantes_salida', 'consumo_insumos_produccion.id_orden', '=', 'comprobantes_salida.id_orden')
-            ->whereMonth('comprobantes_salida.fecha_emision', Carbon::now()->month)
-            ->whereYear('comprobantes_salida.fecha_emision', Carbon::now()->year)
+        $salidasEsteMes = DB::table('comprobantes_salida')
+            ->whereMonth('fecha_emision', Carbon::now()->month)
+            ->whereYear('fecha_emision', Carbon::now()->year)
             ->count();
 
         return view('admin.salidas', compact(
@@ -81,7 +79,7 @@ class SalidaController extends Controller
 
             if (!$material || $material->stock_actual < $request->cantidad_descontada) {
                 return redirect()->back()
-                    ->withErrors(['stock' => 'El stock disponible es insuficiente.'])
+                    ->withErrors(['stock' => 'El stock disponible de ' . ($material->nombre_material ?? 'insumo') . ' es insuficiente.'])
                     ->withInput();
             }
 
@@ -117,7 +115,7 @@ class SalidaController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()
-                ->withErrors(['error' => 'Error en el procesamiento de la solicitud.'])
+                ->withErrors(['error' => 'Error en el procesamiento de la solicitud: ' . $e->getMessage()])
                 ->withInput();
         }
     }

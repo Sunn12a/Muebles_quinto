@@ -191,12 +191,16 @@
                     
                     <div class="form-group">
                         <label for="nit_cc">Identificación (NIT / RUT)</label>
-                        <input type="text" id="nit_cc" name="nit_cc" placeholder="Ej. 900.123.456-1" required>
+                        <input type="text" id="nit_cc" name="nit_cc" placeholder="Ej. 900123456-1" 
+                               pattern="\d{4,10}-\d{1}" 
+                               title="Debe tener entre 4 y 10 dígitos, un guion y un dígito verificador (Ej: 900123456-1)" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="telefono">Teléfono de Contacto</label>
-                        <input type="text" id="telefono" name="telefono" placeholder="Ej. +57 312 4567890" required>
+                        <input type="text" id="telefono" name="telefono" placeholder="Ej. +573124567890" 
+                               pattern="\+?\d{7,14}" 
+                               title="Solo se permiten números (entre 7 y 14 dígitos). Puede iniciar opcionalmente con el símbolo +." required>
                     </div>
                     
                     <div class="form-group span-2">
@@ -239,12 +243,16 @@
                     
                     <div class="form-group">
                         <label for="edit_nit_cc">Identificación (NIT / RUT)</label>
-                        <input type="text" id="edit_nit_cc" name="nit_cc" required>
+                        <input type="text" id="edit_nit_cc" name="nit_cc" 
+                               pattern="\d{4,10}-\d{1}" 
+                               title="Debe tener entre 4 y 10 dígitos, un guion y un dígito verificador (Ej: 900123456-1)" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="edit_telefono">Teléfono de Contacto</label>
-                        <input type="text" id="edit_telefono" name="telefono" required>
+                        <input type="text" id="edit_telefono" name="telefono" 
+                               pattern="\+?\d{7,14}" 
+                               title="Solo se permiten números (entre 7 y 14 dígitos). Puede iniciar opcionalmente con el símbolo +." required>
                     </div>
                     
                     <div class="form-group span-2">

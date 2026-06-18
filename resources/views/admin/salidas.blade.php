@@ -19,6 +19,21 @@
         </script>
     @endif
 
+    {{-- MOSTRAR ERRORES DE VALIDACIÓN O STOCK INSUFICIENTE --}}
+    @if($errors->any())
+        <div class="custom-alert-danger" style="background-color: #fef2f2; border: 1px solid #f87171; color: #991b1b; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: flex; align-items: flex-start; gap: 10px;">
+            <div style="margin-top: 2px;"><i data-lucide="alert-circle" style="width: 18px; height: 18px; color: #dc2626;"></i></div>
+            <div>
+                <strong style="display: block; margin-bottom: 4px; font-weight: 600;">No se pudo procesar la solicitud:</strong>
+                <ul style="margin: 0; padding-left: 20px; color: #b91c1c;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     {{-- ENCABEZADO IDÉNTICO A ENTRADAS --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
         <div class="view-title">
@@ -90,10 +105,9 @@
                             <small style="color: #6b7280; display: block; font-size: 11px;">Status: {{ $salida->estado_pedido ?? 'Activo' }}</small>
                         </td>
                         <td style="padding: 14px 10px; text-align: center;">
-                            {{-- 🌟 BOTÓN CUADRADITO TRADICIONAL BLANCO CON ICONO DE TEXTO --}}
                             <button type="button" class="btn-view-notes" 
                                     data-id="{{ $salida->id_orden }}"
-                                    data-notas="{{ $salida->especificaciones_mueble }}"
+                                    data-notes="{{ $salida->especificaciones_mueble }}"
                                     title="Ver Notas Técnicas"
                                     style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                                 <i data-lucide="file-text" style="width: 15px; height: 15px;"></i>
@@ -112,7 +126,7 @@
         </table>
     </div>
 
-    {{-- MODAL 1: REGISTRAR NUEVA SALIDA (IGUAL A REGISTRAR ENTRADA) --}}
+    {{-- MODAL 1: REGISTRAR NUEVA SALIDA --}}
     <div class="modal-overlay" id="modalNuevaSalida">
         <div class="modal-container" style="max-width: 540px;">
             <div class="modal-header">
@@ -127,7 +141,7 @@
                         <select name="id_material" required class="form-modal-control">
                             <option value="">-- Elegir material disponible --</option>
                             @foreach($materiasPrimas ?? [] as $material)
-                                <option value="{{ $material->id_material }}">
+                                <option value="{{ $material->id_material }}" {{ old('id_material') == $material->id_material ? 'selected' : '' }}>
                                     {{ $material->nombre_material }} (Disponibles: {{ $material->stock_actual }} {{ $material->unidad_medida ?? '' }})
                                 </option>
                             @endforeach
@@ -139,7 +153,7 @@
                         <select name="id_orden" required class="form-modal-control">
                             <option value="">-- Elegir la orden de fabricación --</option>
                             @foreach($ordenesActivas ?? [] as $orden)
-                                <option value="{{ $orden->id_orden }}">
+                                <option value="{{ $orden->id_orden }}" {{ old('id_orden') == $orden->id_orden ? 'selected' : '' }}>
                                     Orden #{{ $orden->id_orden }}
                                 </option>
                             @endforeach
@@ -148,7 +162,7 @@
 
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad a Descontar</label>
-                        <input type="number" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control">
+                        <input type="number" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control" value="{{ old('cantidad_descontada') }}">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -159,7 +173,7 @@
         </div>
     </div>
 
-    {{-- MODAL 2: VER ESPECIFICACIONES / NOTAS TÉCNICAS (ESTILO EXACTO SOLICITADO) --}}
+    {{-- MODAL 2: VER ESPECIFICACIONES / NOTAS TÉCNICAS --}}
     <div class="modal-overlay" id="modalEspecificaciones">
         <div class="modal-container" style="max-width: 540px;">
             <div class="modal-header">
@@ -168,7 +182,6 @@
             </div>
             <div class="modal-body">
                 <label class="form-modal-label" style="margin-bottom: 12px;">Detalles y especificaciones de las tareas:</label>
-                {{-- Contenedor gris idéntico al solicitado --}}
                 <div id="modalContenidoDinamico" style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 18px; border-radius: 8px; font-size: 14px; color: #4b5563; line-height: 1.6; white-space: pre-wrap; min-height: 100px;">
                     Cargando información...
                 </div>
@@ -188,13 +201,12 @@
             // Abrir Modal de creación
             document.getElementById('btnOpenModal').addEventListener('click', () => modalNueva.classList.add('show'));
 
-            // Escuchar clicks para abrir el modal de Notas Técnicas de forma dinámica
+            // Escuchar clicks para abrir el modal de Notas Técnicas
             document.querySelectorAll('.btn-view-notes').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const idOrden = this.getAttribute('data-id');
-                    const textoNotas = this.getAttribute('data-notas');
+                    const textoNotas = this.getAttribute('data-notes');
 
-                    // Seteamos título y texto del contenedor gris
                     document.getElementById('modalTituloDinamico').innerText = 'Especificaciones de Orden #' + idOrden;
                     document.getElementById('modalContenidoDinamico').innerText = textoNotas ? textoNotas : 'Sin especificaciones o notas técnicas registradas actualmente.';
 
@@ -202,11 +214,10 @@
                 });
             });
 
-            // Cerrar cualquier modal abierto al presionar los disparadores genéricos
+            // Cerrar modales limpiamente usando las clases correspondientes
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
                 button.addEventListener('click', () => {
                     modalNueva.classList.remove('show');
-                    modalNotas.classList.remove('remove'); // Seguridad
                     modalNotas.classList.remove('show');
                 });
             });

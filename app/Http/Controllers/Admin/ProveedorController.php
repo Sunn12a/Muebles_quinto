@@ -41,14 +41,23 @@ class ProveedorController extends Controller
     /**
      * Registrar proveedor
      */
+    /**
+     * Registrar proveedor
+     */
     public function store(Request $request)
     {
         $request->validate([
             'nombre_proveedor' => 'required|string|max:100',
-            'nit_cc'          => 'required|string|max:15',
-            'telefono'         => 'required|string|max:15',
+            // 🌟 Aplicando tu regex para el NIT
+            'nit_cc'           => ['required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/'],
+            // 🌟 Aplicando tu regex para el Teléfono
+            'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
             'correo'           => 'nullable|email|max:100',
             'direccion'        => 'nullable|string|max:255',
+        ], [
+            // Mensajes personalizados opcionales para que el usuario entienda el error
+            'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
+            'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo + (Ej: +573124567890 o 3124567).',
         ]);
 
         DB::table('proveedores')->insert([
@@ -59,7 +68,6 @@ class ProveedorController extends Controller
             'direccion'        => $request->input('direccion'),
         ]);
 
-        // 🌟 CORRECCIÓN: Redirección limpia
         return redirect()->route('admin.proveedores')->with('exito', 'Proveedor registrado correctamente.');
     }
 
@@ -70,10 +78,15 @@ class ProveedorController extends Controller
     {
         $request->validate([
             'nombre_proveedor' => 'required|string|max:100',
-            'nit_cc'          => 'required|string|max:15',
-            'telefono'         => 'required|string|max:15',
+            // 🌟 Aplicando tu regex para el NIT
+            'nit_cc'           => ['required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/'],
+            // 🌟 Aplicando tu regex para el Teléfono
+            'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
             'correo'           => 'nullable|email|max:100',
             'direccion'        => 'nullable|string|max:255',
+        ], [
+            'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
+            'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo +.',
         ]);
 
         DB::table('proveedores')
@@ -86,20 +99,9 @@ class ProveedorController extends Controller
                 'direccion'        => $request->input('direccion'),
             ]);
 
-        // 🌟 CORRECCIÓN: Redirección limpia
         return redirect()->route('admin.proveedores')->with('exito', 'Información del proveedor actualizada con éxito.');
     }
 
-    /**
-     * Eliminar proveedor
-     */
-    public function destroy($id)
-    {
-        try {
-            DB::table('proveedores')->where('id_proveedor', $id)->delete();
-            return redirect()->route('admin.proveedores')->with('exito', 'Proveedor eliminado con éxito.');
-        } catch (\Exception $e) {
-            return redirect()->route('admin.proveedores')->with('exito', 'No se puede eliminar el proveedor porque tiene materias primas asociadas.');
-        }
-    }
+    
+    
 }
