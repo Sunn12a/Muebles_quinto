@@ -1,0 +1,198 @@
+/* Contenedor General */
+.reportes-container {
+    padding: 1.5rem;
+    font-family: 'Inter', sans-serif;
+}
+
+.reportes-header h1 {
+    font-size: 1.8rem;
+    color: #3e2723; /* Marrón oscuro característico */
+    margin: 0 0 0.25rem 0;
+    font-weight: 700;
+}
+
+.reportes-header p {
+    font-size: 0.95rem;
+    color: #6c757d;
+    margin: 0 0 2rem 0;
+}
+
+/* Grid de KPIs */
+.kpis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.kpi-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 1.25rem;
+}
+
+/* Variantes de Tarjetas */
+.kpi-card.income .kpi-icon-box {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+.kpi-card.income .kpi-value { color: #2e7d32; }
+
+.kpi-card.production .kpi-icon-box {
+    background-color: #efebe9;
+    color: #5d4037;
+}
+.kpi-card.production .kpi-value { color: #5d4037; }
+
+.kpi-card.expenses .kpi-icon-box {
+    background-color: #fbe9e7;
+    color: #c62828;
+}
+.kpi-card.expenses .kpi-value { color: #c62828; }
+
+/* Textos de las tarjetas */
+.kpi-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #8d6e63;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.kpi-sub {
+    font-size: 0.8rem;
+    color: #9e9e9e;
+}
+
+/* Card del Formulario de Filtros */
+.filters-section-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e9ecef;
+}
+
+.filters-section-card h2 {
+    font-size: 1.2rem;
+    color: #3e2723;
+    margin: 0 0 1.5rem 0;
+    font-weight: 600;
+}
+
+/* Layout del Formulario */
+.form-group-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+@media (max-width: 992px) {
+    .form-group-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .btn-submit-field {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 576px) {
+    .form-group-grid {
+        grid-template-columns: 1fr;
+    }
+    .btn-submit-field {
+        grid-column: span 1;
+    }
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.form-field select,
+.form-field input[type="date"] {
+    height: 42px;
+    padding: 0 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #495057;
+    background-color: #fff;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.form-field select:focus,
+.form-field input[type="date"]:focus {
+    border-color: #8d6e63;
+}
+
+/* Botón Generar Reporte */
+.btn-generar-reporte {
+    height: 42px;
+    padding: 0 1.5rem;
+    background-color: #8d6e63; /* Tono marrón elegante */
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-generar-reporte:hover {
+    background-color: #6d4c41;
+}
+
+/* Resultados Card */
+.report-results-card {
+    margin-top: 2rem;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e9ecef;
+}
