@@ -79,8 +79,7 @@
                                 <td><strong>{{ $mant->codigo_interno }}</strong></td>
                                 <td>{{ $mant->equipo_nombre }}</td>
                                 <td>{{ $mant->fecha_programada }}</td>
-                                <td>{{ $mant->Fecha_finalizacion ?? 'Pendiente' }}</td>
-                                <td>${{ number_format($mant->costo, 2) }}</td>
+                                <td>{{ $mant->fecha_finalizacion ?? 'Pendiente' }}</td> <td>${{ number_format($mant->costo, 2) }}</td>
                                 <td>
                                     <button class="btn-table-icon btn-note" 
                                             title="Ver Notas Técnicas"
@@ -92,7 +91,7 @@
                                     <div class="actions-wrapper">
                                         <button class="btn-table-icon btn-edit-row" 
                                                 title="Editar Mantenimiento"
-                                                onclick="abrirModalEditar('{{ $mant->id_mantenimiento }}', '{{ $mant->id_equipo }}', '{{ $mant->codigo_interno }} - {{ $mant->equipo_nombre }}', '{{ $mant->fecha_programada }}', '{{ $mant->Fecha_finalizacion }}', '{{ $mant->costo }}', '{{ addslashes($mant->notas_tecnicas) }}')">
+                                                onclick="abrirModalEditar('{{ $mant->id_mantenimiento }}', '{{ $mant->id_equipo }}', '{{ $mant->codigo_interno }} - {{ $mant->equipo_nombre }}', '{{ $mant->fecha_programada }}', '{{ $mant->fecha_finalizacion }}', '{{ $mant->costo }}', '{{ addslashes($mant->notas_tecnicas) }}')">
                                             <i data-lucide="edit-2"></i>
                                         </button>
                                         <button class="btn-table-icon btn-delete" 

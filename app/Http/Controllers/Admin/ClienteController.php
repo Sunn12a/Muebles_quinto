@@ -12,17 +12,20 @@ class ClienteController extends Controller
      * Muestra el directorio de clientes
      */
     public function index()
-    {
-        $clientes = DB::table('clientes')->get();
+{
+    // 1. Obtener todos los clientes para el directorio principal
+    $clientes = DB::table('clientes')->get();
 
-        $clientesMes = DB::table('clientes')
-            ->orderBy('id_cliente', 'desc')
-            ->take(5)
-            ->get()
-            ->count();
+    // 2. Contar las inserciones de clientes en la bitácora para el mes actual
+    $clientesMes = DB::table('bitacora_auditoria')
+        ->where('tabla_afectada', 'clientes')
+        ->where('tipo_accion', 'INSERT')
+        ->whereMonth('fecha', now()->month)
+        ->whereYear('fecha', now()->year)
+        ->count(); // Cuenta cuántos registros cumplen las condiciones
 
-        return view('admin.clientes', compact('clientes', 'clientesMes'));
-    }
+    return view('admin.clientes', compact('clientes', 'clientesMes'));
+}
 
     /**
      * Registra un nuevo cliente

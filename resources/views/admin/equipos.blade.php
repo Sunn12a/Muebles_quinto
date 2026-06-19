@@ -71,54 +71,50 @@
             </div>
         </div>
 
-        
-            <table class="custom-table">
-                <thead>
-                    <tr>
-                        <th>Código Interno</th>
-                        <th>Nombre</th>
-                        <th>Marca</th>
-                        <th>Categoría</th>
-                        <th>Fecha Adquisición</th>
-                        <th>Estado Operativo</th>
-                        <th>Proveedor</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($equipos as $equipo)
-                    <tr id="row-{{ $equipo->id_equipo }}">
-                        <td>{{ $equipo->codigo_interno }}</td>
-                        <td>{{ $equipo->nombre }}</td>
-                        <td>{{ $equipo->marca ?? 'N/A' }}</td>
-                        <td><span class="badge badge-categoria">{{ $equipo->categoria }}</span></td>
-                        <td>{{ $equipo->fecha_adquisicion ?? 'N/A' }}</td>
-                        <td>
-                            <span class="badge status-{{ Str::slug($equipo->estado_operativo, '-') }}">
-                                {{ $equipo->estado_operativo }}
-                            </span>
-                        </td>
-                        <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
-                        <td>
-                            <div class="actions-cell">
-                                <button class="action-square-btn" 
-                                        onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')" 
-                                        title="Editar Equipo">
-                                    <i data-lucide="edit-2"></i>
-                                </button>
-                                <button type="button" class="action-square-btn btn-delete" onclick="openDeleteModal({{ $equipo->id_equipo }}, '{{ $equipo->nombre }}')" title="Eliminar">
-                                    <i data-lucide="trash-2"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Código Interno</th>
+                    <th>Nombre</th>
+                    <th>Marca</th>
+                    <th>Categoría</th>
+                    <th>Fecha Adquisición</th>
+                    <th>Estado Operativo</th>
+                    <th>Proveedor</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($equipos as $equipo)
+                <tr id="row-{{ $equipo->id_equipo }}">
+                    <td>{{ $equipo->codigo_interno }}</td>
+                    <td>{{ $equipo->nombre }}</td>
+                    <td>{{ $equipo->marca ?? 'N/A' }}</td>
+                    <td><span class="badge badge-categoria">{{ $equipo->categoria }}</span></td>
+                    <td>{{ $equipo->fecha_adquisicion ?? 'N/A' }}</td>
+                    <td>
+                        <span class="badge status-{{ Str::slug($equipo->estado_operativo, '-') }}">
+                            {{ $equipo->estado_operativo }}
+                        </span>
+                    </td>
+                    <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="action-square-btn" 
+                                    onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')" 
+                                    title="Editar Equipo">
+                                <i data-lucide="edit-2"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 </div>
 
+{{-- MODAL NUEVO --}}
 <div id="modalNuevo" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
@@ -181,32 +177,7 @@
     </div>
 </div>
 
-<div id="modalEliminar" class="modal-overlay">
-    <div class="modal-box modal-danger">
-        <div class="modal-header">
-            <h3>Confirmar Eliminación</h3>
-            <button class="btn-close-modal" onclick="closeModal('modalEliminar')">&times;</button>
-        </div>
-        <div class="modal-body">
-            <div class="delete-warning-content">
-                <div class="warning-icon-circle">
-                    <i data-lucide="alert-triangle"></i>
-                </div>
-                <p>¿Estás seguro de querer eliminar <strong id="deleteTargetName"></strong>?</p>
-                <p class="small-disclaimer">Esta acción no se puede deshacer y podría afectar el historial de mantenimientos vinculados.</p>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn-cancelar" onclick="closeModal('modalEliminar')">Cancelar</button>
-            <form id="formConfirmDelete" action="" method="POST" style="margin: 0;">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn-eliminar-confirm">Eliminar Equipo</button>
-            </form>
-        </div>
-    </div>
-</div>
-
+{{-- MODAL EDITAR --}}
 <div id="modalEditar" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
@@ -217,15 +188,14 @@
             @csrf
             @method('PUT')
             <div class="modal-body">
-                
-                <div class="form-grid" style="margin-bottom: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+                <div class="form-grid" style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
                     <div class="form-group">
                         <label for="edit_codigo_interno">Código Interno</label>
-                        <input type="text" id="edit_codigo_interno" class="input-readonly" readonly>
+                        <input type="text" id="edit_codigo_interno" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
                     </div>
                     <div class="form-group">
                         <label for="edit_nombre">Nombre del Equipo</label>
-                        <input type="text" id="edit_nombre" class="input-readonly" readonly>
+                        <input type="text" id="edit_nombre" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
                     </div>
                 </div>
 
@@ -234,7 +204,6 @@
                         <label for="edit_marca">Marca</label>
                         <input type="text" name="marca" id="edit_marca" placeholder="Bosch, Makita...">
                     </div>
-                    
                     <div class="form-group">
                         <label for="edit_categoria">Categoría</label>
                         <select name="categoria" id="edit_categoria" required>
@@ -242,12 +211,10 @@
                             <option value="Maquinaria">Maquinaria</option>
                         </select>
                     </div>
-
                     <div class="form-group">
                         <label for="edit_fecha_adquisicion">Fecha de Adquisición</label>
                         <input type="date" name="fecha_adquisicion" id="edit_fecha_adquisicion">
                     </div>
-
                     <div class="form-group">
                         <label for="edit_estado_operativo">Estado Operativo</label>
                         <select name="estado_operativo" id="edit_estado_operativo" required>
@@ -283,38 +250,24 @@
         document.getElementById(id).classList.remove('show');
     }
 
-    function openDeleteModal(id, nombre) {
-        document.getElementById('deleteTargetName').innerText = nombre;
-        const form = document.getElementById('formConfirmDelete');
-        form.action = `/admin/equipos/${id}`;
-        openModal('modalEliminar');
-    }
-
-    // Lógica dinámica para inyectar datos al Modal de Edición
     function openEditModal(id, idProveedor, estado, fechaAdq, categoria, marca, codigoInterno, nombre) {
-        // 1. Cargar campos Informativos Bloqueados (Gris)
         document.getElementById('edit_codigo_interno').value = codigoInterno;
         document.getElementById('edit_nombre').value = nombre;
-
-        // 2. Cargar campos Editables reales
-        document.getElementById('edit_marca').value = marca;
+        document.getElementById('edit_marca').value = marca && marca !== 'N/A' ? marca : '';
         document.getElementById('edit_categoria').value = categoria;
         document.getElementById('edit_fecha_adquisicion').value = fechaAdq ? fechaAdq : '';
         document.getElementById('edit_estado_operativo').value = estado;
         document.getElementById('edit_id_proveedor').value = idProveedor;
         
-        // 3. Cambiar la acción del Formulario dinámicamente con la ID del Equipo
         const form = document.getElementById('formEditarEquipo');
         form.action = `/admin/equipos/${id}`;
         
-        // 4. Desplegar el modal corregido
         openModal('modalEditar');
     }
 
-    // Buscador interactivo en tiempo real
     document.getElementById('searchTable').addEventListener('keyup', function() {
         let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('.table-equipos tbody tr');
+        let rows = document.querySelectorAll('.custom-table tbody tr');
         
         rows.forEach(row => {
             row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
