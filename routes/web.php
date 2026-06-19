@@ -77,7 +77,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
         Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
         Route::put('/equipos/{id}', [EquipoController::class, 'update'])->name('equipos.update'); // <-- Asegúrate de que esta línea esté idéntica
-        Route::delete('/equipos/{id}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
             
         // Módulo Entradas de Inventario
         Route::get('/entradas', [EntradaController::class, 'index'])->name('entradas');
@@ -110,7 +109,6 @@ Route::middleware(['auth'])->group(function () {
 
         // Módulo Usuarios 
         Route::get('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'index'])->name('usuarios.index');
-        Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
         Route::post('/usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'store'])->name('usuarios.store');
         Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->name('usuarios.update');
     

@@ -121,7 +121,7 @@
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%;">ID</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 22%;">Cliente</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 34%;">Especificaciones del Mueble</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Fecha Límite</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Fecha Entrega</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Valor Cotizado</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 14%;">Estado</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%; text-align: center;">Acciones</th>
@@ -140,7 +140,7 @@
                             {{ $orden->especificaciones_mueble }}
                         </td>
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
-                            {{ $orden->fecha_limite }}
+                            {{ $orden->fecha_entrega }} {{-- Adaptado --}}
                         </td>
                         <td style="padding: 14px 10px; color: #b45309; font-size: 14px; font-weight: 600;">
                             ${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}
@@ -159,7 +159,7 @@
                                     data-id="{{ $orden->id_orden }}"
                                     data-cliente="{{ $orden->id_cliente }}"
                                     data-especs="{{ $orden->especificaciones_mueble }}"
-                                    data-fecha="{{ $orden->fecha_limite }}"
+                                    data-fecha="{{ $orden->fecha_entrega }}" {{-- Adaptado --}}
                                     data-valor="{{ $orden->valor_total_cotizado }}"
                                     data-estado="{{ $orden->estado_pedido }}"
                                     title="Modificar Estado / Orden"
@@ -205,8 +205,8 @@
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 20px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha Límite de Entrega</label>
-                            <input type="date" name="fecha_limite" min="{{ date('Y-m-d') }}" required class="form-modal-control">
+                            <label class="form-modal-label">Fecha de Entrega</label>
+                            <input type="date" name="fecha_entrega" min="{{ date('Y-m-d') }}" required class="form-modal-control"> {{-- Adaptado name --}}
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Valor Cotizado ($)</label>
@@ -247,8 +247,8 @@
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 20px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha Límite</label>
-                            <input type="date" name="fecha_limite" id="edit_fecha" min="{{ date('Y-m-d') }}" required class="form-modal-control">
+                            <label class="form-modal-label">Fecha Entrega</label>
+                            <input type="date" name="fecha_entrega" id="edit_fecha" min="{{ date('Y-m-d') }}" required class="form-modal-control"> {{-- Adaptado name e id --}}
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Valor Cotizado ($)</label>
@@ -282,11 +282,11 @@
                     
                     // Capturamos el valor original y le removemos los decimales (.00) si existen
                     let valorOriginal = this.getAttribute('data-valor') || '0';
-                    let valorSinDecimales = valorOriginal.split('.')[0]; // Toma solo lo que está antes del punto
+                    let valorSinDecimales = valorOriginal.split('.')[0]; 
                     
                     document.getElementById('edit_estado').value = this.getAttribute('data-estado');
                     document.getElementById('edit_especs').value = this.getAttribute('data-especs');
-                    document.getElementById('edit_fecha').value = this.getAttribute('data-fecha');
+                    document.getElementById('edit_fecha').value = this.getAttribute('data-fecha'); // Mapeará correctamente data-fecha
                     
                     // Pasamos el valor limpio de decimales al input de edición
                     document.getElementById('edit_valor').value = valorSinDecimales;

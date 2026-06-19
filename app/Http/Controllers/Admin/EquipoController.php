@@ -24,7 +24,7 @@ class EquipoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'codigo_interno'    => 'required|string|max:50|unique:herramientas_maquinaria,codigo_interno',
+            'codigo_interno'    => 'required|string|max:30|unique:herramientas_maquinaria,codigo_interno',
             'nombre'            => 'required|string|max:100',
             'marca'             => 'nullable|string|max:50',
             'categoria'         => 'required|in:Herramienta,Maquinaria',
@@ -34,7 +34,8 @@ class EquipoController extends Controller
         ], [
             'codigo_interno.unique' => 'El código interno ya se encuentra registrado.',
             'categoria.in'          => 'La categoría seleccionada no es válida.',
-            'estado_operativo.in'   => 'El estado operativo seleccionado no es válido.'
+            'estado_operativo.in'   => 'El estado operativo seleccionado no es válida.',
+            'id_proveedor.exists'   => 'El proveedor seleccionado no existe.'
         ]);
 
         try {
@@ -58,12 +59,8 @@ class EquipoController extends Controller
         }
     }
 
-    /**
-     * Actualiza únicamente los 5 campos seleccionados mediante el modal moderno
-     */
     public function update(Request $request, $id)
     {
-        // 1. Validar únicamente las 5 propiedades editables
         $request->validate([
             'marca'             => 'nullable|string|max:50',
             'categoria'         => 'required|in:Herramienta,Maquinaria',
@@ -72,12 +69,11 @@ class EquipoController extends Controller
             'id_proveedor'      => 'required|integer|exists:proveedores,id_proveedor',
         ], [
             'categoria.in'        => 'La categoría seleccionada no es válida.',
-            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válida.',
             'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.'
         ]);
 
         try {
-            // 2. Ejecutar la actualización selectiva
             DB::table('herramientas_maquinaria')
                 ->where('id_equipo', $id)
                 ->update([
@@ -97,16 +93,10 @@ class EquipoController extends Controller
         }
     }
 
+    // Deshabilitado por requerimientos del sistema
     public function destroy($id)
     {
-        try {
-            DB::table('herramientas_maquinaria')->where('id_equipo', $id)->delete();
-            return redirect()->route('admin.equipos.index')
-                             ->with('success', 'El equipo ha sido eliminado correctamente del sistema.');
-
-        } catch (Exception $e) {
-            return redirect()->route('admin.equipos.index')
-                             ->with('error', 'No se puede eliminar este equipo porque tiene un historial de mantenimiento asignado.');
-        }
+        return redirect()->route('admin.equipos.index')
+                         ->with('error', 'La acción de eliminar equipos está deshabilitada en esta versión del sistema.');
     }
 }

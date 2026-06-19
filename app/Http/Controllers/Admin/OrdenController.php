@@ -36,18 +36,15 @@ class OrdenController extends Controller
     /**
      * Registra una nueva orden de producción
      */
-    /**
-     * Registra una nueva orden de producción
-     */
     public function store(Request $request)
     {
         $request->validate([
             'id_cliente'              => 'required',
             'especificaciones_mueble' => 'required|string',
-            'fecha_limite'            => 'required|date|after_or_equal:today',
+            'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
             'valor_total_cotizado'    => 'required',
         ], [
-            'fecha_limite.after_or_equal' => 'La fecha límite de entrega no puede ser anterior al día de hoy.',
+            'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
         ]);
 
         try {
@@ -60,7 +57,7 @@ class OrdenController extends Controller
             DB::table('ordenes_produccion')->insert([
                 'id_cliente'              => $request->id_cliente,
                 'especificaciones_mueble' => $request->especificaciones_mueble,
-                'fecha_limite'            => $request->fecha_limite,
+                'fecha_entrega'           => $request->fecha_entrega, // Adaptado a fecha_entrega
                 'valor_total_cotizado'    => $valorLimpio,
                 'estado_pedido'           => 'En Espera', 
             ]);
@@ -80,10 +77,10 @@ class OrdenController extends Controller
         $request->validate([
             'estado_pedido'           => 'required|string',
             'especificaciones_mueble' => 'required|string',
-            'fecha_limite'            => 'required|date|after_or_equal:today',
+            'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
             'valor_total_cotizado'    => 'required',
         ], [
-            'fecha_limite.after_or_equal' => 'La fecha límite de entrega no puede ser anterior al día de hoy.',
+            'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
         ]);
 
         try {
@@ -96,7 +93,7 @@ class OrdenController extends Controller
             DB::table('ordenes_produccion')->where('id_orden', $id)->update([
                 'estado_pedido'           => $request->estado_pedido,
                 'especificaciones_mueble' => $request->especificaciones_mueble,
-                'fecha_limite'            => $request->fecha_limite,
+                'fecha_entrega'           => $request->fecha_entrega, // Adaptado a fecha_entrega
                 'valor_total_cotizado'    => $valorLimpio,
             ]);
 

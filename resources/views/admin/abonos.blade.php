@@ -4,7 +4,7 @@
 
 @section('content')
     
-    {{-- CONTENEDOR DE ALERTAS FLOTANTES (ESTILO TOASTER SOBRE LA VISTA) --}}
+    {{-- CONTENEDOR DE ALERTAS FLOTANTES --}}
     <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
         @if($errors->any())
             <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
@@ -60,7 +60,7 @@
         </button>
     </div>
 
-    {{-- SECCIÓN DE TARJETAS KPI (3 Columnas según la imagen) --}}
+    {{-- TARJETAS KPI --}}
     <div class="cards-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px;">
         <div class="stat-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
             <div style="color: #16a34a; background-color: #f0fdf4; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
@@ -164,7 +164,7 @@
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; font-weight: 500;">#{{ $abono->id_orden }}</td>
                         <td class="search-cliente" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">{{ $abono->nombre_cliente }}</td>
                         <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">${{ number_format($abono->monto_abonado, 0, ',', '.') }}</td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">{{ $abono->fecha_pago }}</td>
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">{{ \Carbon\Carbon::parse($abono->fecha_pago)->format('d/m/Y') }}</td>
                     </tr>
                 @empty
                     <tr>
@@ -203,7 +203,7 @@
                     </div>
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Monto del Abono ($)</label>
-                        <input type="number" name="monto_abonado" required placeholder="Ej: 1500000" class="form-modal-control">
+                        <input type="number" name="monto_abonado" step="any" min="1" required placeholder="Ej: 1500000" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 20px;">
                         <label class="form-modal-label">Fecha del Pago</label>

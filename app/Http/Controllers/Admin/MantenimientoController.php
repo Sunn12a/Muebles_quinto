@@ -33,7 +33,7 @@ class MantenimientoController extends Controller
 
         // 3. Calcular mantenimientos en los próximos 7 días para la tarjeta informativa
         $proximos7Dias = DB::table('mantenimientos_preventivos')
-            ->whereNull('Fecha_finalizacion')
+            ->whereNull('fecha_finalizacion') // Corregido a minúscula
             ->whereBetween('fecha_programada', [Carbon::today(), Carbon::today()->addDays(7)])
             ->count();
 
@@ -57,7 +57,7 @@ class MantenimientoController extends Controller
             'fecha_programada' => $request->fecha_programada,
             'costo' => $request->costo,
             'notas_tecnicas' => $request->notas_tecnicas,
-            'Fecha_finalizacion' => null // Inicialmente pendiente
+            'fecha_finalizacion' => null // Corregido a minúscula
         ]);
 
         return redirect()->route('admin.mantenimientos.index')
@@ -95,37 +95,41 @@ class MantenimientoController extends Controller
         return redirect()->route('admin.mantenimientos.index')
             ->with('success', 'El mantenimiento programado fue eliminado de forma definitiva.');
     }
-public function update(Request $request, $id)
-{
-    // 1. Validar los datos con mensajes personalizados en español
-    $request->validate([
-        'id_equipo'          => 'required|exists:herramientas_maquinaria,id_equipo',
-        'fecha_programada'   => 'required|date',
-        'fecha_finalizacion' => 'nullable|date|after_or_equal:fecha_programada',
-        'costo'              => 'required|numeric|min:0',
-        'notas_tecnicas'     => 'nullable|string',
-    ], [
-        // Mensaje específico para la regla after_or_equal
-        'fecha_finalizacion.after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a la :date.',
-    ], [
-        // Traducir los nombres de los campos para que se vean bien en el error
-        'fecha_finalizacion' => 'fecha de finalización',
-        'fecha_programada'   => 'fecha programada',
-    ]);
 
-    // 2. Ejecutar la actualización en la tabla mediante Query Builder
-    DB::table('mantenimientos_preventivos')
-        ->where('id_mantenimiento', $id)
-        ->update([
-            'id_equipo'          => $request->id_equipo,
-            'fecha_programada'   => $request->fecha_programada,
-            'Fecha_finalizacion' => $request->fecha_finalizacion,
-            'costo'              => $request->costo,
-            'notas_tecnicas'     => $request->notas_tecnicas,
+    /**
+     * Actualiza un mantenimiento preventivo existente.
+     */
+    public function update(Request $request, $id)
+    {
+        // 1. Validar los datos con mensajes personalizados en español
+        $request->validate([
+            'id_equipo'          => 'required|exists:herramientas_maquinaria,id_equipo',
+            'fecha_programada'   => 'required|date',
+            'fecha_finalizacion' => 'nullable|date|after_or_equal:fecha_programada',
+            'costo'              => 'required|numeric|min:0',
+            'notas_tecnicas'     => 'nullable|string',
+        ], [
+            // Mensaje específico para la regla after_or_equal
+            'fecha_finalizacion.after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a la :date.',
+        ], [
+            // Traducir los nombres de los campos para que se vean bien en el error
+            'fecha_finalizacion' => 'fecha de finalización',
+            'fecha_programada'   => 'fecha programada',
         ]);
 
-    // 3. Redireccionar de vuelta al módulo con un mensaje de éxito limpio
-    return redirect()->route('admin.mantenimientos.index')
-        ->with('success', 'Mantenimiento preventivo actualizado correctamente.');
-}
+        // 2. Ejecutar la actualización en la tabla mediante Query Builder
+        DB::table('mantenimientos_preventivos')
+            ->where('id_mantenimiento', $id)
+            ->update([
+                'id_equipo'          => $request->id_equipo,
+                'fecha_programada'   => $request->fecha_programada,
+                'fecha_finalizacion' => $request->fecha_finalizacion, // Corregido a minúscula
+                'costo'              => $request->costo,
+                'notas_tecnicas'     => $request->notas_tecnicas,
+            ]);
+
+        // 3. Redireccionar de vuelta al módulo con un mensaje de éxito limpio
+        return redirect()->route('admin.mantenimientos.index')
+            ->with('success', 'Mantenimiento preventivo actualizado correctamente.');
+    }
 }

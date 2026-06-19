@@ -27,6 +27,10 @@ class AbonoController extends Controller
 
         // Calculamos saldos y estados dinámicamente para cada fila de órdenes
         foreach ($ordenes as $orden) {
+            // Convertir a flotantes para evitar problemas de tipos con decimal de la BD
+            $orden->valor_total_cotizado = (float) $orden->valor_total_cotizado;
+            $orden->total_abonado = (float) $orden->total_abonado;
+            
             $orden->saldo_pendiente = $orden->valor_total_cotizado - $orden->total_abonado;
             
             if ($orden->total_abonado == 0) {
@@ -47,8 +51,8 @@ class AbonoController extends Controller
             ->get();
 
         // 3. Cálculo dinámico de los KPIs Superiores
-        $totalRecaudado = DB::table('transacciones_abonos')->sum('monto_abonado') ?? 0;
-        $totalCotizadoGlobal = DB::table('ordenes_produccion')->sum('valor_total_cotizado') ?? 0;
+        $totalRecaudado = (float) (DB::table('transacciones_abonos')->sum('monto_abonado') ?? 0);
+        $totalCotizadoGlobal = (float) (DB::table('ordenes_produccion')->sum('valor_total_cotizado') ?? 0);
         $saldoPendienteGlobal = max(0, $totalCotizadoGlobal - $totalRecaudado);
         $conteoAbonos = DB::table('transacciones_abonos')->count();
 
@@ -68,28 +72,33 @@ class AbonoController extends Controller
     {
         $request->validate([
             'id_orden'      => 'required|integer',
-            'monto_abonado' => 'required',
+            'monto_abonado' => 'required|numeric|min:1',
             'fecha_pago'    => 'required|date',
         ]);
 
         try {
+            // Sanitización segura: se remueven caracteres de formato si los hay, conservando el valor numérico
             $montoLimpio = $request->monto_abonado;
-            $montoLimpio = str_replace(['$', '.', ' '], '', $montoLimpio);
-            $montoLimpio = (int) preg_replace('/[^0-9]/', '', $montoLimpio);
+            if (is_string($montoLimpio)) {
+                $montoLimpio = str_replace(['$', '.', ' '], '', $montoLimpio);
+                $montoLinter = preg_replace('/[^0-9.]/', '', $montoLimpio);
+                $montoLimpio = (float) $montoLinter;
+            }
 
             $orden = DB::table('ordenes_produccion')->where('id_orden', $request->id_orden)->first();
             if (!$orden) {
                 return redirect()->back()->withErrors(['error' => 'La orden seleccionada no existe.']);
             }
 
-            $yaAbonado = DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado') ?? 0;
-            $saldoActual = $orden->valor_total_cotizado - $yaAbonado;
+            $yaAbonado = (float) (DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado') ?? 0);
+            $saldoActual = (float) $orden->valor_total_cotizado - $yaAbonado;
 
-            if ($montoLimpio > $saldoActual) {
+            // Validación de límites con una tolerancia para evitar errores por flotantes mínimos
+            if (($montoLimpio - $saldoActual) > 0.01) {
                 return redirect()->back()->withErrors(['limite' => 'El monto ingresado ($' . number_format($montoLimpio, 0, ',', '.') . ') supera el saldo pendiente de la orden ($' . number_format($saldoActual, 0, ',', '.') . ').']);
             }
 
-            // CORRECCIÓN AQUÍ: Eliminamos 'created_at' para evitar fallos de columna inexistente
+            // Inserción limpia en la base de datos sin marcas de tiempo innecesarias
             DB::table('transacciones_abonos')->insert([
                 'id_orden'      => $request->id_orden,
                 'monto_abonado' => $montoLimpio,

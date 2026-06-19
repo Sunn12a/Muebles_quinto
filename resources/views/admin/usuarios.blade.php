@@ -61,7 +61,7 @@
         <div class="mini-card">
             <div class="mini-icon-box"><i data-lucide="lock"></i></div>
             <div>
-                <span class="mini-title">Usuarios Bloqueados</span>
+                <span class="mini-title">Usuarios Inactivos</span>
                 <h4 class="mini-value text-orange">{{ $conIntentosFallidos }}</h4>
             </div>
         </div>
@@ -82,6 +82,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Nombre de Usuario</th>
+                        <th>Correo Electrónico</th>
                         <th>Rol</th>
                         <th>Estado</th>
                         <th class="text-center">Acciones</th>
@@ -92,28 +93,23 @@
                     <tr>
                         <td>#{{ $u->id_usuario }}</td>
                         <td class="font-medium">{{ $u->nombre_usuario }}</td>
+                        <td>{{ $u->correo_electronico }}</td>
                         <td>
                             <span class="badge-rol {{ strtolower($u->rol) }}">
                                 {{ $u->rol }}
                             </span>
                         </td>
                         <td>
-                            @if($u->intentos_fallidos >= 3)
-                                <span class="badge-estado bloqueado">Bloqueado</span>
+                            @if($u->estado === 'Inactivo')
+                                <span class="badge-estado bloqueado">Inactivo</span>
                             @else
-                                <span class="badge-estado normal">Normal</span>
+                                <span class="badge-estado normal">Activo</span>
                             @endif
                         </td>
                         <td class="text-center acciones-td">
                             <button class="action-square-btn" title="Editar"
-                                    onclick="abrirModalEditar('{{ $u->id_usuario }}', '{{ $u->nombre_usuario }}', '{{ $u->intentos_fallidos >= 3 ? 'Bloqueado' : 'Normal' }}')">
+                                    onclick="abrirModalEditar('{{ $u->id_usuario }}', '{{ $u->nombre_usuario }}', '{{ $u->correo_electronico }}', '{{ $u->estado }}')">
                                 <i data-lucide="edit-3"></i>
-                            </button>
-                            
-                            <button class="action-square-btn btn-delete" 
-                                    title="Eliminar permanentemente" 
-                                    onclick="confirmarEliminar('{{ $u->id_usuario }}', '{{ $u->nombre_usuario }}')">
-                                <i data-lucide="trash-2"></i>
                             </button>
                         </td>
                     </tr>
@@ -142,7 +138,11 @@
                 @endif
                 <div class="form-group">
                     <label for="nombre_usuario">Nombre de Usuario</label>
-                    <input type="text" name="nombre_usuario" id="nombre_usuario" placeholder="Nombre y Apellido" value="{{ old('nombre_usuario') }}" required>
+                    <input type="text" name="nombre_usuario" id="nombre_usuario" placeholder="ej. juan.perez" value="{{ old('nombre_usuario') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="correo_electronico">Correo Electrónico</label>
+                    <input type="email" name="correo_electronico" id="correo_electronico" placeholder="usuario@correo.com" value="{{ old('correo_electronico') }}" required>
                 </div>
                 <div class="form-row-inputs">
                     <div class="form-group">
@@ -172,29 +172,6 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="modalConfirmarEliminar">
-    <div class="modal-wrapper modal-danger-wrapper">
-        <div class="modal-header border-danger">
-            <h3 class="text-danger-title"><i data-lucide="alert-triangle"></i> ¡Advertencia Importante!</h3>
-            <button class="btn-cerrar-modal" id="btnCerrarModalEliminar">&times;</button>
-        </div>
-        <div class="modal-body text-center-modal">
-            <p class="txt-advertencia-principal">¿Estás seguro de que deseas eliminar permanentemente al usuario <strong id="nombreUsuarioEliminar"></strong>?</p>
-            <div class="alerta-caja-roja">
-                <p><strong>Nota:</strong> Esta acción es completamente <strong>irreversible</strong>. El usuario perderá de inmediato todo acceso al sistema de Muebles Quinto.</p>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <form id="formConfirmarEliminar" method="POST">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn-modal-eliminar-confirmar">Sí, eliminar usuario</button>
-            </form>
-            <button type="button" class="btn-modal-cancelar" id="btnCancelarEliminar">Cancelar e ir atrás</button>
-        </div>
-    </div>
-</div>
-
 <div class="modal-overlay" id="modalEditarUsuario">
     <div class="modal-wrapper">
         <div class="modal-header">
@@ -208,14 +185,19 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit_nombre_usuario">Nombre de Usuario</label>
-                    <input type="text" name="nombre_usuario" id="edit_nombre_usuario" placeholder="nombre.apellido" required>
+                    <input type="text" name="nombre_usuario" id="edit_nombre_usuario" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_correo_electronico">Correo Electrónico</label>
+                    <input type="email" name="correo_electronico" id="edit_correo_electronico" required>
                 </div>
 
                 <div class="form-group">
                     <label for="edit_estado">Estado de Acceso</label>
                     <select name="estado" id="edit_estado" required>
-                        <option value="Normal">Normal </option>
-                        <option value="Bloqueado">Bloqueado </option>
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
                     </select>
                 </div>
             </div>
@@ -229,12 +211,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Inicializar Iconos de Lucide
     if(typeof lucide !== 'undefined') { lucide.createIcons(); }
     
-    // ==========================================
-    // CONTROLES MODAL CREAR USUARIO
-    // ==========================================
     const modal = document.getElementById('modalUsuario');
     const btnAbrir = document.getElementById('btnAbrirModal');
     const btnCerrar = document.getElementById('btnCerrarModal');
@@ -251,7 +229,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (@json($errors->any())) { modal.classList.add('show'); }
 
-    // Validación de contraseñas en tiempo real (Live Check)
     const pass = document.getElementById('contrasena');
     const passConfirm = document.getElementById('contrasena_confirmation');
     const feedback = document.getElementById('msgValidacionPassword');
@@ -272,21 +249,9 @@ document.addEventListener('DOMContentLoaded', function() {
     pass.addEventListener('input', validarContrasenas);
     passConfirm.addEventListener('input', validarContrasenas);
 
-    // ==========================================
-    // CONTROLES MODAL ELIMINACIÓN
-    // ==========================================
-    document.getElementById('btnCerrarModalEliminar').addEventListener('click', cerrarModalEliminarFunc);
-    document.getElementById('btnCancelarEliminar').addEventListener('click', cerrarModalEliminarFunc);
-
-    // ==========================================
-    // CONTROLES MODAL EDITAR USUARIO
-    // ==========================================
     document.getElementById('btnCerrarModalEditar').addEventListener('click', cerrarModalEditarFunc);
     document.getElementById('btnCancelarEditar').addEventListener('click', cerrarModalEditarFunc);
 
-    // ==========================================
-    // LÓGICA FILTRADO EN TIEMPO REAL (BUSCADOR)
-    // ==========================================
     const inputBuscador = document.getElementById('buscarUsuario');
     const filasTabla = document.querySelectorAll('.tabla-usuarios tbody tr');
 
@@ -303,37 +268,17 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-}); // Cierre correcto y único del DOMContentLoaded
+});
 
-
-// ==========================================
-// FUNCIONES GLOBALES (Accesibles desde los onclick de la tabla)
-// ==========================================
-
-// Función para el Modal de Eliminación
-function confirmarEliminar(id, nombre) {
-    const modalEliminar = document.getElementById('modalConfirmarEliminar');
-    const txtNombre = document.getElementById('nombreUsuarioEliminar');
-    const formEliminar = document.getElementById('formConfirmarEliminar');
-
-    txtNombre.textContent = nombre;
-    formEliminar.action = `/admin/usuarios/${id}`;
-    
-    modalEliminar.classList.add('show');
-}
-
-function cerrarModalEliminarFunc() {
-    document.getElementById('modalConfirmarEliminar').classList.remove('show');
-}
-
-// Función para el Modal de Edición
-function abrirModalEditar(id, nombre, estado) {
+function abrirModalEditar(id, nombre, correo, estado) {
     const modalEditar = document.getElementById('modalEditarUsuario');
     const inputNombre = document.getElementById('edit_nombre_usuario');
+    const inputCorreo = document.getElementById('edit_correo_electronico');
     const selectEstado = document.getElementById('edit_estado');
     const formulario = document.getElementById('formEditarUsuario');
 
     inputNombre.value = nombre;
+    inputCorreo.value = correo;
     selectEstado.value = estado;
     formulario.action = `/admin/usuarios/${id}`;
 
