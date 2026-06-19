@@ -15,9 +15,10 @@ use App\Http\Controllers\Admin\OrdenController;
 use App\Http\Controllers\Admin\AbonoController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\ComprobanteController;
-use App\Http\Controllers\Admin\ReporteController;
+use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\SalidaController;
 use App\Http\Controllers\Auth\ForgotPasswordController; // O el controlador de Auth que maneje el restablecimiento
+
 
 /*
 |--------------------------------------------------------------------------
@@ -121,5 +122,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/salidas', [SalidaController::class, 'index'])->name('salidas.index');
         Route::post('/salidas/store', [SalidaController::class, 'store'])->name('salidas.store');
         Route::get('/salidas/exportar', [SalidaController::class, 'exportarExcel'])->name('salidas.exportar');
+
+        // Modulo Reportes
+        Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
+        Route::get('/reportes/generar', [ReportesController::class, 'generarReporte'])->name('reportes.generar');
         });
 });

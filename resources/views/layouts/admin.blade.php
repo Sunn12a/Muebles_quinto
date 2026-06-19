@@ -124,7 +124,10 @@
                         <i data-lucide="user-cog"></i>
                         <span class="menu-text">Usuarios</span>
                     </a>
-                </li>
+                <li class="{{ request()->routeIs('admin.reportes*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.reportes.index') }}">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span class="menu-text">Reportes</span>
                     </a>
                 </li>
             </ul>

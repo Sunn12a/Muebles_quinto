@@ -25,15 +25,16 @@ class MantenimientoController extends Controller
             ->orderBy('mantenimientos_preventivos.fecha_programada', 'asc')
             ->get();
 
-        // 2. Obtener los equipos disponibles para llenar el select del modal
+        // 2. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
         $equipos = DB::table('herramientas_maquinaria')
             ->select('id_equipo', 'codigo_interno', 'nombre')
-            ->where('estado_operativo', '!=', 'Dañada')
+            ->where('categoria', '=', 'Maquinaria') // Columna e indicador correcto del ENUM
+            ->where('estado_operativo', '!=', 'En Reparación') // Excluye solo si ya se está reparando
             ->get();
 
         // 3. Calcular mantenimientos en los próximos 7 días para la tarjeta informativa
         $proximos7Dias = DB::table('mantenimientos_preventivos')
-            ->whereNull('fecha_finalizacion') // Corregido a minúscula
+            ->whereNull('fecha_finalizacion') // Validado en minúsculas
             ->whereBetween('fecha_programada', [Carbon::today(), Carbon::today()->addDays(7)])
             ->count();
 
@@ -57,7 +58,7 @@ class MantenimientoController extends Controller
             'fecha_programada' => $request->fecha_programada,
             'costo' => $request->costo,
             'notas_tecnicas' => $request->notas_tecnicas,
-            'fecha_finalizacion' => null // Corregido a minúscula
+            'fecha_finalizacion' => null // Columna en minúscula acorde a la base de datos
         ]);
 
         return redirect()->route('admin.mantenimientos.index')
@@ -101,7 +102,6 @@ class MantenimientoController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // 1. Validar los datos con mensajes personalizados en español
         $request->validate([
             'id_equipo'          => 'required|exists:herramientas_maquinaria,id_equipo',
             'fecha_programada'   => 'required|date',
@@ -109,26 +109,22 @@ class MantenimientoController extends Controller
             'costo'              => 'required|numeric|min:0',
             'notas_tecnicas'     => 'nullable|string',
         ], [
-            // Mensaje específico para la regla after_or_equal
             'fecha_finalizacion.after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a la :date.',
         ], [
-            // Traducir los nombres de los campos para que se vean bien en el error
             'fecha_finalizacion' => 'fecha de finalización',
             'fecha_programada'   => 'fecha programada',
         ]);
 
-        // 2. Ejecutar la actualización en la tabla mediante Query Builder
         DB::table('mantenimientos_preventivos')
             ->where('id_mantenimiento', $id)
             ->update([
                 'id_equipo'          => $request->id_equipo,
                 'fecha_programada'   => $request->fecha_programada,
-                'fecha_finalizacion' => $request->fecha_finalizacion, // Corregido a minúscula
+                'fecha_finalizacion' => $request->fecha_finalizacion, // Columna en minúscula
                 'costo'              => $request->costo,
                 'notas_tecnicas'     => $request->notas_tecnicas,
             ]);
 
-        // 3. Redireccionar de vuelta al módulo con un mensaje de éxito limpio
         return redirect()->route('admin.mantenimientos.index')
             ->with('success', 'Mantenimiento preventivo actualizado correctamente.');
     }
