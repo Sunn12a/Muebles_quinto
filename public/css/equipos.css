@@ -427,3 +427,70 @@
     cursor: not-allowed !important;       /* Cursor de bloqueo al pasar el mouse */
     font-weight: 500;
 }
+/* Contenedor principal de la paginación */
+.custom-pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #f0f0f0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+}
+
+/* Texto informativo de la izquierda */
+.pagination-info {
+    color: #6c757d;
+}
+.pagination-info strong {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Contenedor de botones a la derecha */
+.pagination-buttons {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+/* Estilo base de cada botón */
+.page-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    text-decoration: none;
+    color: #495057;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+/* Efecto Hover sobre los botones seleccionables */
+a.page-btn:hover {
+    background-color: #f8f9fa;
+    border-color: #c1c9d0;
+    color: #212529;
+}
+
+/* Botones de flechas de navegación activas (Anterior / Siguiente) */
+.active-arrow {
+    color: #0d6efd; /* Azul sutil clásico de sistemas web */
+}
+
+/* Botón Inactivo / Deshabilitado */
+.page-btn.disabled {
+    color: #ced4da;
+    background-color: #fff;
+    border-color: #e9ecef;
+    cursor: not-allowed;
+}
+
+/* Página actual / seleccionada (Color Madera) */
+.page-btn.current {
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+    color: #ffffff;
+    font-weight: bold;
+}

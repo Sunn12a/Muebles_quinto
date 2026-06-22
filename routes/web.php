@@ -19,6 +19,9 @@ use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\SalidaController;
 use App\Http\Controllers\Auth\ForgotPasswordController; // O el controlador de Auth que maneje el restablecimiento
 use App\Http\Controllers\Operario\OperarioDashboardController;
+use App\Http\Controllers\Operario\OperarioOrdenController;
+use App\Http\Controllers\Operario\OperarioSalidaController;
+use App\Http\Controllers\Operario\OperarioEquiposController;
 /*
 |--------------------------------------------------------------------------
 | Rutas Públicas (Invitados)
@@ -131,5 +134,13 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware(['auth'])->prefix('operario')->name('operario.')->group(function () {
             // Asegúrate de que aquí diga OperarioDashboardController
             Route::get('/dashboard', [OperarioDashboardController::class, 'index'])->name('dashboard');
+
+            Route::get('/ordenes', [OperarioOrdenController::class, 'index'])->name('ordenes');
+
+            Route::get('/salidas', [OperarioSalidaController::class, 'index'])->name('salidas.index');
+            Route::post('/salidas', [OperarioSalidaController::class, 'store'])->name('salidas.store');
+
+            Route::get('/equipos', [OperarioEquiposController::class, 'index'])->name('equipos.index');
+            Route::put('/equipos/{id}/estado', [OperarioEquiposController::class, 'updateEstado'])->name('equipos.updateEstado');
         });
 });

@@ -13,12 +13,12 @@ class OrdenController extends Controller
      */
     public function index()
     {
-        // 1. Traemos las órdenes cruzadas con el nombre del cliente
+        // 1. Reemplazamos ->get() por ->paginate(10) para limitar a 10 registros por página
         $ordenes = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('ordenes_produccion.*', 'clientes.nombre_completo as nombre_cliente')
             ->orderBy('ordenes_produccion.id_orden', 'desc')
-            ->get();
+            ->paginate(10); // <-- Cambiado aquí para activar paginación
 
         // 2. Traemos la lista completa de clientes para el select del formulario "Nueva Orden"
         $clientes = DB::table('clientes')->select('id_cliente', 'nombre_completo', 'cedula_nit')->get();

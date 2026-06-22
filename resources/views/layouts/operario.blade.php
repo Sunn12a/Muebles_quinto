@@ -47,21 +47,21 @@
                 </li>
 
                 <li class="{{ request()->routeIs('operario.ordenes*') ? 'active' : '' }}">
-                    <a href="#">
+                    <a href="{{ route('operario.ordenes') }}">
                         <i data-lucide="clipboard-list"></i>
                         <span class="menu-text">Órdenes Producción</span>
                     </a>
                 </li>
 
                 <li class="{{ request()->routeIs('operario.salidas.index*') ? 'active' : '' }}">
-                    <a href="#">
+                    <a href="{{ route('operario.salidas.index') }}">
                         <i data-lucide="trending-down"></i>
                         <span class="menu-text">Salidas Inventario</span>
                     </a>
                 </li>
 
                 <li class="{{ request()->routeIs('operario.equipos.*') ? 'active' : '' }}">
-                    <a href="#">
+                    <a href="{{ route('operario.equipos.index') }}">
                         <i data-lucide="wrench"></i>
                         <span class="menu-text">Equipos</span>
                     </a>
