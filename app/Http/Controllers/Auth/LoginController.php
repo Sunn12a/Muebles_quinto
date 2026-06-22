@@ -31,7 +31,19 @@ class LoginController extends Controller
         // 3. Intentar autenticar en el sistema
         if (Auth::attempt($credenciales)) {
             $request->session()->regenerate();
-            return redirect()->intended(route('admin.dashboard'));
+
+            // OBTENER EL USUARIO AUTENTICADO
+            $usuario = Auth::user();
+
+            // REDIRECCIÓN DINÁMICA SEGÚN EL ROL
+            if ($usuario->rol === 'Administrador') {
+                return redirect()->intended(route('admin.dashboard'));
+            } elseif ($usuario->rol === 'Operario') {
+                return redirect()->intended(route('operario.dashboard'));
+            }
+
+            // Redirección por defecto si no coincide ninguno (por seguridad)
+            return redirect('/');
         }
 
         // 4. Si falla, verificar si el usuario existe para personalizar la alerta

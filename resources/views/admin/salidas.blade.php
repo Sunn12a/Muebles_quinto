@@ -83,7 +83,7 @@
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 30%;">Material / Insumo</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">Cantidad Salida</th>
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 25%;">Vínculo de Operación</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%; text-align: center;">Notas Técnicas</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%; text-align: center;">Especificaciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -181,7 +181,7 @@
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
-                <label class="form-modal-label" style="margin-bottom: 12px;">Detalles y especificaciones de las tareas:</label>
+                <label class="form-modal-label" style="margin-bottom: 12px;">Detalles y especificaciones de la orden:</label>
                 <div id="modalContenidoDinamico" style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 18px; border-radius: 8px; font-size: 14px; color: #4b5563; line-height: 1.6; white-space: pre-wrap; min-height: 100px;">
                     Cargando información...
                 </div>

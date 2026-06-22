@@ -18,8 +18,7 @@ use App\Http\Controllers\Admin\ComprobanteController;
 use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\SalidaController;
 use App\Http\Controllers\Auth\ForgotPasswordController; // O el controlador de Auth que maneje el restablecimiento
-
-
+use App\Http\Controllers\Operario\OperarioDashboardController;
 /*
 |--------------------------------------------------------------------------
 | Rutas Públicas (Invitados)
@@ -126,5 +125,11 @@ Route::middleware(['auth'])->group(function () {
         // Modulo Reportes
         Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
         Route::get('/reportes/generar', [ReportesController::class, 'generarReporte'])->name('reportes.generar');
+        });
+        
+        
+        Route::middleware(['auth'])->prefix('operario')->name('operario.')->group(function () {
+            // Asegúrate de que aquí diga OperarioDashboardController
+            Route::get('/dashboard', [OperarioDashboardController::class, 'index'])->name('dashboard');
         });
 });

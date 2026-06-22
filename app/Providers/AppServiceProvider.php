@@ -99,72 +99,88 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // 3. LÓGICA EXISTENTE: CAMPANITA DE NOTIFICACIONES
-        View::composer('layouts.admin', function ($view) {
+        // 3. LÓGICA OPTIMIZADA: CAMPANITA DE NOTIFICACIONES (ADMIN VS OPERARIO)
+        // Escuchamos a las vistas 'layouts.admin' y 'layouts.operario' directamente
+        // (nombres reales de vista, ya que ambos blades viven en resources/views/layouts/)
+        View::composer(['layouts.admin', 'layouts.operario'], function ($view) {
             $notificaciones = collect();
+            $user = Auth::user(); // Obtenemos el usuario autenticado
+
             try {
-                if (DB::getSchemaBuilder()->hasTable('materias_primas')) {
-                    $notifInventario = DB::table('materias_primas')
-                        ->whereRaw('stock_actual <= stock_minimo')
-                        ->select('nombre_material', 'stock_actual', 'unidad_medida')
-                        ->get()
-                        ->map(function ($item) {
-                            $esAgotado = $item->stock_actual <= 0;
-                            return [
-                                'tipo'  => $esAgotado ? 'critica' : 'advertencia',
-                                'texto' => $item->nombre_material . " (" . number_format($item->stock_actual, 0) . " " . $item->unidad_medida . " restantes)",
-                                'icono' => $esAgotado ? 'package-x' : 'package-search'
-                            ];
-                        });
-                    $notificaciones = $notificaciones->concat($notifInventario);
+                // --- 1. NOTIFICACIONES DE INVENTARIO (Solo para Administradores) ---
+                if ($user && $user->rol === 'Administrador') {
+                    if (DB::getSchemaBuilder()->hasTable('materias_primas')) {
+                        $notifInventario = DB::table('materias_primas')
+                            ->whereRaw('stock_actual <= stock_minimo')
+                            ->select('nombre_material', 'stock_actual', 'unidad_medida')
+                            ->get()
+                            ->map(function ($item) {
+                                $esAgotado = $item->stock_actual <= 0;
+                                return [
+                                    'tipo'  => $esAgotado ? 'critica' : 'advertencia',
+                                    'texto' => $item->nombre_material . " (" . number_format($item->stock_actual, 0) . " " . $item->unidad_medida . " restantes)",
+                                    'icono' => $esAgotado ? 'package-x' : 'package-search'
+                                ];
+                            });
+                        $notificaciones = $notificaciones->concat($notifInventario);
+                    }
                 }
 
+                // --- 2. NOTIFICACIONES DE ÓRDENES (Para Ambos: Administrador y Operario) ---
+                // Solo alertamos órdenes activas en taller: 'En Espera' o 'En Fabricación'.
+                // Se usa whereIn explícito (en vez de whereNotIn Terminado/Cancelado) para que
+                // la regla quede clara y no dependa de que el enum no cambie en el futuro.
                 if (DB::getSchemaBuilder()->hasTable('ordenes_produccion')) {
                     $notifOrdenes = DB::table('ordenes_produccion')
-                        ->where('estado_pedido', '!=', 'Entregado')
-                        ->select('id_orden', 'fecha_limite')
+                        ->whereIn('estado_pedido', ['En Espera', 'En Fabricación'])
+                        ->select('id_orden', 'fecha_entrega')
                         ->get()
                         ->filter(function ($item) {
-                            $fechaLimite = Carbon::parse($item->fecha_limite);
-                            return $fechaLimite->isPast() || now()->diffInDays($fechaLimite, false) <= 3;
+                            $fechaEntrega = Carbon::parse($item->fecha_entrega);
+                            // Retorna verdadero si ya está vencida o si faltan 3 días o menos para el límite
+                            return $fechaEntrega->isPast() || now()->startOfDay()->diffInDays($fechaEntrega, false) <= 3;
                         })
                         ->map(function ($item) {
-                            $fechaLimite = Carbon::parse($item->fecha_limite);
-                            $esVencido = $fechaLimite->isPast();
+                            $fechaEntrega = Carbon::parse($item->fecha_entrega);
+                            $esVencido = $fechaEntrega->isPast();
                             return [
                                 'tipo'  => $esVencido ? 'critica' : 'advertencia',
                                 'texto' => $esVencido 
-                                    ? "La Orden #" . $item->id_orden . " está vencida desde el " . $fechaLimite->format('d/m/Y')
-                                    : "La Orden #" . $item->id_orden . " vence pronto (" . $fechaLimite->format('d/m/Y') . ")",
+                                    ? "La Orden #" . $item->id_orden . " está vencida desde el " . $fechaEntrega->format('d/m/Y')
+                                    : "La Orden #" . $item->id_orden . " vence pronto (" . $fechaEntrega->format('d/m/Y') . ")",
                                 'icono' => $esVencido ? 'calendar-x' : 'calendar-clock'
                             ];
                         });
                     $notificaciones = $notificaciones->concat($notifOrdenes);
                 }
 
-                if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
-                    $notifHerramientas = DB::table('herramientas_maquinaria')
-                        ->where('estado_operativo', 'Dañada')
-                        ->whereNotExists(function ($query) {
-                            $query->select(DB::raw(1))
-                                ->from('mantenimientos_preventivos')
-                                ->whereColumn('mantenimientos_preventivos.id_equipo', 'herramientas_maquinaria.id_equipo');
-                        })
-                        ->select('nombre')
-                        ->get()
-                        ->map(function ($item) {
-                            return [
-                                'tipo'  => 'critica',
-                                'texto' => $item->nombre . " está dañada y requiere programar mantenimiento urgente",
-                                'icono' => 'alert-triangle'
-                            ];
-                        });
-                    $notificaciones = $notificaciones->concat($notifHerramientas);
+                // --- 3. NOTIFICACIONES DE MAQUINARIA (Solo para Administradores) ---
+                if ($user && $user->rol === 'Administrador') {
+                    if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
+                        $notifHerramientas = DB::table('herramientas_maquinaria')
+                            ->where('estado_operativo', 'Dañada')
+                            ->whereNotExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('mantenimientos_preventivos')
+                                    ->whereColumn('mantenimientos_preventivos.id_equipo', 'herramientas_maquinaria.id_equipo');
+                            })
+                            ->select('nombre')
+                            ->get()
+                            ->map(function ($item) {
+                                return [
+                                    'tipo'  => 'critica',
+                                    'texto' => $item->nombre . " está dañada y requiere programar mantenimiento urgente",
+                                    'icono' => 'alert-triangle'
+                                ];
+                            });
+                        $notificaciones = $notificaciones->concat($notifHerramientas);
+                    }
                 }
             } catch (\Exception $e) {
                 logger("Error cargando notificaciones de la campanita: " . $e->getMessage());
             }
 
+            // Inyectar colecciones limpias filtradas por rol
             $view->with([
                 'listaNotificaciones' => $notificaciones,
                 'totalNotificaciones' => $notificaciones->count()
