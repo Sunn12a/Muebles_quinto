@@ -15,7 +15,7 @@
 </head>
 <body>
 
-    <!-- PANEL IZQUIERDO (IDÉNTICO A LA IMAGEN DE REFERENCIA image_193a66.jpg) -->
+    <!-- PANEL IZQUIERDO -->
     <div class="left-panel">
         <div class="logo-container">
             <i data-lucide="hammer" style="width: 46px; height: 46px; color: currentColor;"></i>
@@ -59,23 +59,23 @@
             <form action="{{ route('login.post') }}" method="POST">
                 @csrf
                 
-                <!-- Input Usuario -->
+                <!-- Input Correo Electrónico -->
                 <div class="form-group">
-                    <label for="nombre_usuario">Usuario</label>
+                    <label for="correo_electronico">Correo Electrónico</label>
                     <div class="input-icon-wrapper">
                         <span class="prefix-icon">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
                             </svg>
                         </span>
                         <input 
-                            type="text" 
-                            id="nombre_usuario" 
-                            name="nombre_usuario" 
+                            type="email" 
+                            id="correo_electronico" 
+                            name="correo_electronico" 
                             class="form-control" 
-                            placeholder="Nombre de usuario"
-                            value="{{ old('nombre_usuario') }}" 
+                            placeholder="ejemplo@correo.com"
+                            value="{{ old('correo_electronico') }}" 
                             required 
                             autofocus
                         >
@@ -110,7 +110,7 @@
                     </div>
                 </div>
 
-                <!-- Botón de Envío Exacto -->
+                <!-- Botón de Envío -->
                 <button type="submit" class="btn-login">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -125,14 +125,13 @@
             </form>
         </div>
 
-        <!-- Footer Técnico Basado en la Referencia -->
+        <!-- Footer Técnico -->
         <div class="system-footer">
             Muebles Quinto © 2026 · v2.1.0 · Build 2026.06 · Windows 10 / 11
         </div>
     </div>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Script para activar la función del icono del ojo de la contraseña -->
     <script>
         lucide.createIcons();
 

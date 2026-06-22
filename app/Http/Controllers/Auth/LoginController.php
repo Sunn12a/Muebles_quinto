@@ -16,16 +16,16 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        // 1. Validar los campos de entrada
+        // 1. Validar los campos de entrada utilizando formato email
         $request->validate([
-            'nombre_usuario' => 'required|string',
-            'contrasena'     => 'required|string',
+            'correo_electronico' => 'required|email',
+            'contrasena'         => 'required|string',
         ]);
 
-        // 2. Preparar las credenciales para Auth::attempt
+        // 2. Preparar las credenciales utilizando la columna 'correo_electronico'
         $credenciales = [
-            'nombre_usuario' => $request->nombre_usuario,
-            'password'       => $request->contrasena, 
+            'correo_electronico' => $request->correo_electronico,
+            'password'           => $request->contrasena, 
         ];
 
         // 3. Intentar autenticar en el sistema
@@ -46,16 +46,16 @@ class LoginController extends Controller
             return redirect('/');
         }
 
-        // 4. Si falla, verificar si el usuario existe para personalizar la alerta
-        $usuarioExiste = Usuario::where('nombre_usuario', $request->nombre_usuario)->exists();
+        // 4. Si falla, verificar si el correo existe para personalizar la alerta
+        $usuarioExiste = Usuario::where('correo_electronico', $request->correo_electronico)->exists();
         
         $mensaje = $usuarioExiste 
             ? 'Contraseña incorrecta.' 
-            : 'El usuario no está registrado.';
+            : 'El correo electrónico no está registrado.';
 
         return back()
-            ->withErrors(['nombre_usuario' => $mensaje])
-            ->withInput($request->only('nombre_usuario'));
+            ->withErrors(['correo_electronico' => $mensaje])
+            ->withInput($request->only('correo_electronico'));
     }
 
     public function logout(Request $request)
