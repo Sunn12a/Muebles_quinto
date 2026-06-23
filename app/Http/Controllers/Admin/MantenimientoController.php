@@ -14,7 +14,10 @@ class MantenimientoController extends Controller
      */
     public function index()
     {
-        // 1. Obtener los mantenimientos con los datos cruzados de la maquinaria
+        // 1. Total real de mantenimientos en el sistema (independiente de la paginación)
+        $totalMantenimientos = DB::table('mantenimientos_preventivos')->count();
+
+        // 2. Obtener los mantenimientos con los datos cruzados de la maquinaria, paginados de 10 en 10
         $mantenimientos = DB::table('mantenimientos_preventivos')
             ->join('herramientas_maquinaria', 'mantenimientos_preventivos.id_equipo', '=', 'herramientas_maquinaria.id_equipo')
             ->select(
@@ -23,22 +26,22 @@ class MantenimientoController extends Controller
                 'herramientas_maquinaria.nombre as equipo_nombre'
             )
             ->orderBy('mantenimientos_preventivos.fecha_programada', 'asc')
-            ->get();
+            ->paginate(10);
 
-        // 2. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
+        // 3. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
         $equipos = DB::table('herramientas_maquinaria')
             ->select('id_equipo', 'codigo_interno', 'nombre')
             ->where('categoria', '=', 'Maquinaria') // Columna e indicador correcto del ENUM
             ->where('estado_operativo', '!=', 'En Reparación') // Excluye solo si ya se está reparando
             ->get();
 
-        // 3. Calcular mantenimientos en los próximos 7 días para la tarjeta informativa
+        // 4. Calcular mantenimientos en los próximos 7 días para la tarjeta informativa
         $proximos7Dias = DB::table('mantenimientos_preventivos')
             ->whereNull('fecha_finalizacion') // Validado en minúsculas
             ->whereBetween('fecha_programada', [Carbon::today(), Carbon::today()->addDays(7)])
             ->count();
 
-         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'proximos7Dias'));
+         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'proximos7Dias', 'totalMantenimientos'));
     }
 
     /**

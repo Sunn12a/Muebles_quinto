@@ -33,7 +33,7 @@ class LoginController extends Controller
 
         if ($usuario && strtolower($usuario->estado) === 'inactivo') {
             return back()
-                ->withErrors(['correo_electronico' => 'su usuario esta inactivo'])
+                ->withErrors(['correo_electronico' => 'Su usuario esta inactivo.'])
                 ->withInput($request->only('correo_electronico'));
         }
 

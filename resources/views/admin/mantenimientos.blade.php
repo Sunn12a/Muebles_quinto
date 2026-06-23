@@ -26,7 +26,7 @@
             </div>
             <div class="card-data">
                 <span class="card-title">Total Programados</span>
-                <span class="card-number">{{ count($mantenimientos ?? []) }}</span>
+                <span class="card-number">{{ $totalMantenimientos ?? 0 }}</span>
             </div>
         </div>
         <div class="card">
@@ -41,19 +41,35 @@
     </div>
 
     @if(session('success'))
-        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #badbcc;">
-            {{ session('success') }}
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('success') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     @if($errors->any())
-        <div style="background-color: #f8d7da; color: #842029; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c2c7;">
-            <ul style="margin: 0; padding-left: 20px;">
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">
                 @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                    {{ $error }}@if(!$loop->last)<br>@endif
                 @endforeach
-            </ul>
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     <div class="table-section">
@@ -112,6 +128,42 @@
                     @endif
                 </tbody>
             </table>
+        </div>
+
+        @php
+            $paginator = $mantenimientos->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
         </div>
     </div>
 </div>

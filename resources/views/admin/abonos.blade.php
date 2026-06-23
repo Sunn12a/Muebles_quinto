@@ -4,46 +4,34 @@
 
 @section('content')
     
-    {{-- CONTENEDOR DE ALERTAS FLOTANTES --}}
-    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
-        @if($errors->any())
-            <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
-                <div style="color: #dc2626; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="alert-circle" style="width: 20px; height: 20px;"></i></div>
-                <div style="color: #374151; font-size: 14px; flex: 1;">
-                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #dc2626;">Atención</p>
-                    <ul style="margin: 0; padding-left: 16px; color: #4b5563; font-size: 13px;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            <script>
-                setTimeout(() => {
-                    const el = document.getElementById('errorAlert');
-                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
-                }, 6000);
-            </script>
-        @endif
+    {{-- ALERTAS FLOTANTES DE SISTEMA --}}
+    @if(session('exito'))
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('exito') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
 
-        @if(session('exito'))
-            <div class="custom-alert-success" id="successAlert" style="background: white; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
-                <div style="color: #16a34a; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i></div>
-                <div style="color: #374151; font-size: 14px; flex: 1;">
-                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #16a34a;">¡Operación Exitosa!</p>
-                    <span style="color: #4b5563; font-size: 13px;">{{ session('exito') }}</span>
-                </div>
-                <button type="button" onclick="document.getElementById('successAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            <script>
-                setTimeout(() => {
-                    const el = document.getElementById('successAlert');
-                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
-                }, 4000);
-            </script>
-        @endif
-    </div>
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
 
     {{-- ENCABEZADO --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
@@ -133,6 +121,42 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php
+            $paginatorOrdenes = $ordenes->appends(request()->except('ordenes_page'));
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginatorOrdenes->firstItem() ?? 0 }}</b> al <b>{{ $paginatorOrdenes->lastItem() ?? 0 }}</b> de <b>{{ $paginatorOrdenes->total() }}</b> órdenes
+            </div>
+
+            @if ($paginatorOrdenes->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginatorOrdenes->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginatorOrdenes->getUrlRange(max(1, $paginatorOrdenes->currentPage() - 2), min($paginatorOrdenes->lastPage(), $paginatorOrdenes->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginatorOrdenes->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginatorOrdenes->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- TABLA 2: HISTORIAL DE ABONOS --}}
@@ -176,6 +200,42 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php
+            $paginatorAbonos = $historialAbonos->appends(request()->except('abonos_page'));
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginatorAbonos->firstItem() ?? 0 }}</b> al <b>{{ $paginatorAbonos->lastItem() ?? 0 }}</b> de <b>{{ $paginatorAbonos->total() }}</b> abonos registrados
+            </div>
+
+            @if ($paginatorAbonos->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginatorAbonos->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginatorAbonos->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginatorAbonos->getUrlRange(max(1, $paginatorAbonos->currentPage() - 2), min($paginatorAbonos->lastPage(), $paginatorAbonos->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginatorAbonos->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginatorAbonos->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginatorAbonos->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- MODAL: REGISTRAR ABONO --}}
@@ -192,12 +252,10 @@
                         <label class="form-modal-label">Seleccionar Orden Pendiente</label>
                         <select name="id_orden" required class="form-modal-control" style="background-color: #fff;">
                             <option value="">-- Selecciona una orden --</option>
-                            @foreach($ordenes as $orden)
-                                @if($orden->saldo_pendiente > 0)
-                                    <option value="{{ $orden->id_orden }}">
-                                        Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
-                                    </option>
-                                @endif
+                            @foreach($ordenesConSaldo as $orden)
+                                <option value="{{ $orden->id_orden }}">
+                                    Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
+                                </option>
                             @endforeach
                         </select>
                     </div>

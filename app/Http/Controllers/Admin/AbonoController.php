@@ -13,7 +13,7 @@ class AbonoController extends Controller
      */
     public function index()
     {
-        // 1. Obtener el estado de pago consolidado por cada orden de producción
+        // 1. Obtener el estado de pago consolidado por cada orden de producción (paginado, 5 por página)
         $ordenes = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select(
@@ -23,9 +23,9 @@ class AbonoController extends Controller
                 DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')
             )
             ->orderBy('ordenes_produccion.id_orden', 'desc')
-            ->get();
+            ->paginate(5, ['*'], 'ordenes_page'); // 🌟 pageName propio para no chocar con el de historialAbonos
 
-        // Calculamos saldos y estados dinámicamente para cada fila de órdenes
+        // Calculamos saldos y estados dinámicamente para cada fila de órdenes (solo la página actual)
         foreach ($ordenes as $orden) {
             // Convertir a flotantes para evitar problemas de tipos con decimal de la BD
             $orden->valor_total_cotizado = (float) $orden->valor_total_cotizado;
@@ -42,13 +42,13 @@ class AbonoController extends Controller
             }
         }
 
-        // 2. Historial detallado y cronológico de abonos individuales
+        // 2. Historial detallado y cronológico de abonos individuales (paginado, 5 por página, pageName propio)
         $historialAbonos = DB::table('transacciones_abonos')
             ->join('ordenes_produccion', 'transacciones_abonos.id_orden', '=', 'ordenes_produccion.id_orden')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('transacciones_abonos.*', 'clientes.nombre_completo as nombre_cliente')
             ->orderBy('transacciones_abonos.id_transaccion', 'desc')
-            ->get();
+            ->paginate(5, ['*'], 'abonos_page'); // 🌟 pageName distinto: cada tabla pagina de forma independiente
 
         // 3. Cálculo dinámico de los KPIs Superiores
         $totalRecaudado = (float) (DB::table('transacciones_abonos')->sum('monto_abonado') ?? 0);
@@ -62,7 +62,28 @@ class AbonoController extends Controller
             'conteo'    => $conteoAbonos
         ];
 
-        return view('admin.abonos', compact('ordenes', 'historialAbonos', 'kpis'));
+        // 4. Listado COMPLETO (sin paginar) de órdenes con saldo pendiente, exclusivo para el
+        // <select> del modal "Registrar Abono". El usuario debe poder elegir cualquier orden
+        // pendiente, no solo las 5 que se muestran en la página actual de la tabla visual.
+        $ordenesConSaldo = DB::table('ordenes_produccion')
+            ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
+            ->select(
+                'ordenes_produccion.id_orden',
+                'clientes.nombre_completo as nombre_cliente',
+                'ordenes_produccion.valor_total_cotizado',
+                DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')
+            )
+            ->orderBy('ordenes_produccion.id_orden', 'desc')
+            ->get()
+            ->map(function ($orden) {
+                $orden->valor_total_cotizado = (float) $orden->valor_total_cotizado;
+                $orden->total_abonado = (float) $orden->total_abonado;
+                $orden->saldo_pendiente = $orden->valor_total_cotizado - $orden->total_abonado;
+                return $orden;
+            })
+            ->filter(fn ($orden) => $orden->saldo_pendiente > 0);
+
+        return view('admin.abonos', compact('ordenes', 'historialAbonos', 'kpis', 'ordenesConSaldo'));
     }
 
     /**
@@ -70,11 +91,17 @@ class AbonoController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'id_orden'      => 'required|integer',
-            'monto_abonado' => 'required|numeric|min:1',
-            'fecha_pago'    => 'required|date',
-        ]);
+        try {
+            $request->validate([
+                'id_orden'      => 'required|integer',
+                'monto_abonado' => 'required|numeric|min:1',
+                'fecha_pago'    => 'required|date',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()
+                             ->withInput()
+                             ->with('error', collect($e->errors())->flatten()->first());
+        }
 
         try {
             // Sanitización segura: se remueven caracteres de formato si los hay, conservando el valor numérico
@@ -87,7 +114,7 @@ class AbonoController extends Controller
 
             $orden = DB::table('ordenes_produccion')->where('id_orden', $request->id_orden)->first();
             if (!$orden) {
-                return redirect()->back()->withErrors(['error' => 'La orden seleccionada no existe.']);
+                return redirect()->back()->with('error', 'La orden seleccionada no existe.')->withInput();
             }
 
             $yaAbonado = (float) (DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado') ?? 0);
@@ -95,7 +122,9 @@ class AbonoController extends Controller
 
             // Validación de límites con una tolerancia para evitar errores por flotantes mínimos
             if (($montoLimpio - $saldoActual) > 0.01) {
-                return redirect()->back()->withErrors(['limite' => 'El monto ingresado ($' . number_format($montoLimpio, 0, ',', '.') . ') supera el saldo pendiente de la orden ($' . number_format($saldoActual, 0, ',', '.') . ').']);
+                return redirect()->back()
+                    ->with('error', 'El monto ingresado ($' . number_format($montoLimpio, 0, ',', '.') . ') supera el saldo pendiente de la orden ($' . number_format($saldoActual, 0, ',', '.') . ').')
+                    ->withInput();
             }
 
             // Inserción limpia en la base de datos sin marcas de tiempo innecesarias
@@ -108,7 +137,8 @@ class AbonoController extends Controller
             return redirect()->route('admin.abonos')->with('exito', '¡El abono ha sido registrado y procesado correctamente!');
 
         } catch (\Exception $e) {
-            return redirect()->route('admin.abonos')->withErrors(['db_error' => 'Error al registrar abono: ' . $e->getMessage()]);
+            logger("Error al registrar abono: " . $e->getMessage());
+            return redirect()->route('admin.abonos')->with('error', 'Ocurrió un error al registrar el abono. Intenta nuevamente.');
         }
     }
 }

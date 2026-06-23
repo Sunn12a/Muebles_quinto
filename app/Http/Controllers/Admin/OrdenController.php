@@ -25,6 +25,7 @@ class OrdenController extends Controller
 
         // 3. Calculamos los KPIs superiores de forma dinámica
         $kpi = [
+            'total'       => DB::table('ordenes_produccion')->count(),
             'espera'      => DB::table('ordenes_produccion')->where('estado_pedido', 'En Espera')->count(),
             'fabricacion' => DB::table('ordenes_produccion')->where('estado_pedido', 'En Fabricación')->count(),
             'terminados'  => DB::table('ordenes_produccion')->where('estado_pedido', 'Terminado')->count(),
@@ -38,14 +39,20 @@ class OrdenController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'id_cliente'              => 'required',
-            'especificaciones_mueble' => 'required|string',
-            'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
-            'valor_total_cotizado'    => 'required',
-        ], [
-            'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
-        ]);
+        try {
+            $request->validate([
+                'id_cliente'              => 'required',
+                'especificaciones_mueble' => 'required|string',
+                'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
+                'valor_total_cotizado'    => 'required',
+            ], [
+                'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->route('admin.ordenes')
+                             ->withInput()
+                             ->with('error', collect($e->errors())->flatten()->first());
+        }
 
         try {
             // Elimina el signo $, espacios, puntos de miles y comas decimales si existieran
@@ -65,7 +72,8 @@ class OrdenController extends Controller
             return redirect()->route('admin.ordenes')->with('exito', '¡Orden de producción creada e iniciada con éxito!');
 
         } catch (\Exception $e) {
-            return redirect()->route('admin.ordenes')->withErrors(['db_error' => 'Error de Base de Datos: ' . $e->getMessage()]);
+            logger("Error al registrar orden de producción: " . $e->getMessage());
+            return redirect()->route('admin.ordenes')->with('error', 'Ocurrió un error al registrar la orden. Intenta nuevamente.');
         }
     }
 
@@ -74,14 +82,20 @@ class OrdenController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'estado_pedido'           => 'required|string',
-            'especificaciones_mueble' => 'required|string',
-            'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
-            'valor_total_cotizado'    => 'required',
-        ], [
-            'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
-        ]);
+        try {
+            $request->validate([
+                'estado_pedido'           => 'required|string',
+                'especificaciones_mueble' => 'required|string',
+                'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
+                'valor_total_cotizado'    => 'required',
+            ], [
+                'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->route('admin.ordenes')
+                             ->withInput()
+                             ->with('error', collect($e->errors())->flatten()->first());
+        }
 
         try {
             // Limpieza estricta de formatos de moneda para evitar acumulaciones numéricas
@@ -100,7 +114,8 @@ class OrdenController extends Controller
             return redirect()->route('admin.ordenes')->with('exito', '¡La orden de producción ha sido actualizada!');
 
         } catch (\Exception $e) {
-            return redirect()->route('admin.ordenes')->withErrors(['db_error' => 'Error al actualizar: ' . $e->getMessage()]);
+            logger("Error al actualizar orden de producción: " . $e->getMessage());
+            return redirect()->route('admin.ordenes')->with('error', 'Ocurrió un error al actualizar la orden. Intenta nuevamente.');
         }
     }
 }
