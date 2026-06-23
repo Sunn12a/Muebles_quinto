@@ -14,7 +14,7 @@
             <h2>Mantenimientos Preventivos</h2>
             <p class="subtext">Programación de mantenimientos de equipos</p>
         </div>
-        <button class="btn-primary" id="btnAbrirProgramar">
+        <button type="button" class="btn-new-material" id="btnAbrirProgramar">
             <i data-lucide="plus"></i> Programar Mantenimiento
         </button>
     </div>
@@ -56,11 +56,13 @@
         </div>
     @endif
 
-    <div class="table-section">
-        <h3>Programación de Mantenimientos</h3>
-        
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Programación de Mantenimientos</h2>
+        </div>
+
         <div class="table-responsive">
-            <table class="table-mantenimientos">
+            <table class="custom-table">
                 <thead>
                     <tr>
                         <th>Código Interno</th>

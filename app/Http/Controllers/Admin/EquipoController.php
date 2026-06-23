@@ -11,23 +11,64 @@ class EquipoController extends Controller
 {
     public function index(Request $request)
     {
+        $buscar = $request->input('search');
+        $filtrarMarca = $request->input('marca');
+        $filtrarCategoria = $request->input('categoria');
+        $filtrarEstado = $request->input('estado_operativo');
+        $filtrarProveedor = $request->input('id_proveedor');
+
+        // Consulta base con JOIN a la tabla de proveedores
+        $query = DB::table('herramientas_maquinaria')
+            ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
+            ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor');
+
+        // Filtro de búsqueda general por nombre o código
+        if (!empty($buscar)) {
+            $query->where(function($q) use ($buscar) {
+                $q->where('herramientas_maquinaria.nombre', 'LIKE', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.codigo_interno', 'LIKE', "%{$buscar}%");
+            });
+        }
+
+        // Filtro por marca
+        if (!empty($filtrarMarca)) {
+            $query->where('herramientas_maquinaria.marca', $filtrarMarca);
+        }
+
+        // Filtro por categoría
+        if (!empty($filtrarCategoria)) {
+            $query->where('herramientas_maquinaria.categoria', $filtrarCategoria);
+        }
+
+        // Filtro por estado operativo
+        if (!empty($filtrarEstado)) {
+            $query->where('herramientas_maquinaria.estado_operativo', $filtrarEstado);
+        }
+
+        // Filtro por proveedor
+        if (!empty($filtrarProveedor)) {
+            $query->where('herramientas_maquinaria.id_proveedor', $filtrarProveedor);
+        }
+
+        // 🌟 Listado paginado de 10 en 10
+        $equipos = $query->orderBy('herramientas_maquinaria.id_equipo', 'desc')->paginate(10);
+
         // 🌟 Estadísticas calculadas sobre el TOTAL real de la tabla (no solo la página actual)
         $totalEquipos      = DB::table('herramientas_maquinaria')->count();
         $equiposDisponible = DB::table('herramientas_maquinaria')->where('estado_operativo', 'Disponible')->count();
         $equiposReparacion = DB::table('herramientas_maquinaria')->where('estado_operativo', 'En Reparación')->count();
         $equiposDanada     = DB::table('herramientas_maquinaria')->where('estado_operativo', 'Dañada')->count();
 
-        // 🌟 Listado paginado de 10 en 10, igual que el resto de las tablas del sistema
-        $equipos = DB::table('herramientas_maquinaria')
-            ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
-            ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor')
-            ->orderBy('herramientas_maquinaria.id_equipo', 'desc')
-            ->paginate(10);
-
-        $proveedores = DB::table('proveedores')->get();
+        // Obtener listas únicas para los filtros
+        $marcasDisponibles = DB::table('herramientas_maquinaria')->distinct()->whereNotNull('marca')->pluck('marca');
+        $categoriasDisponibles = DB::table('herramientas_maquinaria')->distinct()->pluck('categoria');
+        $estadosDisponibles = DB::table('herramientas_maquinaria')->distinct()->pluck('estado_operativo');
+        $proveedores = DB::table('proveedores')->select('id_proveedor', 'nombre_proveedor')->get();
 
         return view('admin.equipos', compact(
-            'equipos', 'proveedores', 'totalEquipos', 'equiposDisponible', 'equiposReparacion', 'equiposDanada'
+            'equipos', 'proveedores', 'totalEquipos', 'equiposDisponible', 'equiposReparacion', 'equiposDanada',
+            'buscar', 'filtrarMarca', 'filtrarCategoria', 'filtrarEstado', 'filtrarProveedor',
+            'marcasDisponibles', 'categoriasDisponibles', 'estadosDisponibles'
         ));
     }
 

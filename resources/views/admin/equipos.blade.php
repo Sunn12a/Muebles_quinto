@@ -14,7 +14,7 @@
             <h2>Gestión de Herramientas y Maquinaria</h2>
             <p class="subtitle">Control de herramientas y maquinaria del taller</p>
         </div>
-        <button class="btn-nuevo" onclick="openModal('modalNuevo')">
+        <button type="button" class="btn-new-material" onclick="openModal('modalNuevo')">
             <i data-lucide="plus"></i> Nuevo Equipo
         </button>
     </div>
@@ -23,29 +23,29 @@
         <div class="card card-total">
             <div class="card-icon"><i data-lucide="wrench"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $totalEquipos }}</span>
                 <span class="card-label">Total Equipos</span>
+                <span class="card-value">{{ $totalEquipos }}</span>
             </div>
         </div>
         <div class="card card-disponible">
             <div class="card-icon"><i data-lucide="check-circle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equiposDisponible }}</span>
                 <span class="card-label">Disponibles</span>
+                <span class="card-value">{{ $equiposDisponible }}</span>
             </div>
         </div>
         <div class="card card-reparacion">
             <div class="card-icon"><i data-lucide="settings"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equiposReparacion }}</span>
                 <span class="card-label">En Reparación</span>
+                <span class="card-value">{{ $equiposReparacion }}</span>
             </div>
         </div>
         <div class="card card-danada">
             <div class="card-icon"><i data-lucide="alert-triangle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equiposDanada }}</span>
                 <span class="card-label">Dañadas</span>
+                <span class="card-value">{{ $equiposDanada }}</span>
             </div>
         </div>
     </div>
@@ -95,10 +95,23 @@
     <div class="table-section">
         <div class="table-card-header">
             <h2>Listado de Equipos</h2>
-            <div class="search-box">
-                <i data-lucide="search" class="search-icon"></i>
-                <input type="text" id="searchTable" placeholder="Buscar equipo...">
-            </div>
+            
+            <form action="{{ route('admin.equipos.index') }}" method="GET" class="table-controls-group" id="filterForm">
+                <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input 
+                        type="text" 
+                        name="search" 
+                        placeholder="Buscar por nombre o código..." 
+                        value="{{ $buscar ?? request('search') ?? '' }}">
+                </div>
+
+                @if(request('search') || request('marca') || request('categoria') || request('estado_operativo') || request('id_proveedor'))
+                    <a href="{{ route('admin.equipos.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
         </div>
 
         <table class="custom-table">
@@ -106,16 +119,84 @@
                 <tr>
                     <th>Código Interno</th>
                     <th>Nombre</th>
-                    <th>Marca</th>
-                    <th>Categoría</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownMarca', event)">
+                        <div class="header-filter-trigger">
+                            <span>Marca</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('marca') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownMarca" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['marca' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('marca') ? 'selected' : '' }}">
+                               ⏳ Todas las marcas
+                            </a>
+                            @foreach($marcasDisponibles as $marca)
+                               <a href="{{ request()->fullUrlWithQuery(['marca' => $marca, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('marca') === $marca ? 'selected' : '' }}">
+                                  {{ $marca }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownCategoria', event)">
+                        <div class="header-filter-trigger">
+                            <span>Categoría</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('categoria') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownCategoria" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['categoria' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('categoria') ? 'selected' : '' }}">
+                               ⏳ Todas las categorías
+                            </a>
+                            @foreach($categoriasDisponibles as $cat)
+                               <a href="{{ request()->fullUrlWithQuery(['categoria' => $cat, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('categoria') === $cat ? 'selected' : '' }}">
+                                  {{ $cat }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
                     <th>Fecha Adquisición</th>
-                    <th>Estado Operativo</th>
-                    <th>Proveedor</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstado', event)">
+                        <div class="header-filter-trigger">
+                            <span>Estado Operativo</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado_operativo') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownEstado" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['estado_operativo' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('estado_operativo') ? 'selected' : '' }}">
+                               ⏳ Todos los estados
+                            </a>
+                            @foreach($estadosDisponibles as $estado)
+                               <a href="{{ request()->fullUrlWithQuery(['estado_operativo' => $estado, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('estado_operativo') === $estado ? 'selected' : '' }}">
+                                  {{ $estado }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownProveedor', event)">
+                        <div class="header-filter-trigger">
+                            <span>Proveedor</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_proveedor') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownProveedor" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('id_proveedor') ? 'selected' : '' }}">
+                               ⏳ Todos los proveedores
+                            </a>
+                            @foreach($proveedores as $prov)
+                               <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => $prov->id_proveedor, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('id_proveedor') == $prov->id_proveedor ? 'selected' : '' }}">
+                                  {{ $prov->nombre_proveedor }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($equipos as $equipo)
+                @forelse($equipos as $equipo)
                 <tr id="row-{{ $equipo->id_equipo }}">
                     <td>{{ $equipo->codigo_interno }}</td>
                     <td>{{ $equipo->nombre }}</td>
@@ -131,14 +212,20 @@
                     <td>
                         <div class="actions-cell">
                             <button class="action-square-btn" 
-                                    onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')" 
+                                    onclick="openEditModal('{{ $equipo->id_equipo }}', '{{ $equipo->id_proveedor }}', '{{ $equipo->estado_operativo }}', '{{ $equipo->fecha_adquisicion }}', '{{ $equipo->categoria }}', '{{ addslashes($equipo->marca) }}', '{{ $equipo->codigo_interno }}', '{{ addslashes($equipo->nombre) }}')"
                                     title="Editar Equipo">
                                 <i data-lucide="edit-2"></i>
                             </button>
                         </div>
                     </td>
                 </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-gray);">
+                            No se encontraron registros de equipos con los filtros aplicados.
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
 
@@ -331,12 +418,24 @@
         openModal('modalEditar');
     }
 
-    document.getElementById('searchTable').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('.custom-table tbody tr');
-        
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
+    function toggleFilterMenu(menuId, event) {
+        event.stopPropagation();
+        const menu = document.getElementById(menuId);
+        if (!menu) return;
+
+        // Cerrar todos los demás dropdowns
+        document.querySelectorAll('.filter-dropdown-container').forEach(el => {
+            if (el.id !== menuId) el.style.display = 'none';
+        });
+
+        // Toggle el dropdown actual
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // Cerrar dropdown cuando se hace clic en el documento
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.filter-dropdown-container').forEach(el => {
+            el.style.display = 'none';
         });
     });
 </script>

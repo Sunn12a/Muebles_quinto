@@ -11,26 +11,52 @@ class OrdenController extends Controller
     /**
      * Muestra el listado de órdenes de producción con KPIs
      */
-    public function index()
+    public function index(Request $request)
     {
-        // 1. Reemplazamos ->get() por ->paginate(10) para limitar a 10 registros por página
-        $ordenes = DB::table('ordenes_produccion')
+        $buscar = $request->input('search');
+        $filtrarCliente = $request->input('id_cliente');
+        $filtrarEstado = $request->input('estado');
+
+        // Consulta base con JOIN a la tabla de clientes
+        $query = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
-            ->select('ordenes_produccion.*', 'clientes.nombre_completo as nombre_cliente')
-            ->orderBy('ordenes_produccion.id_orden', 'desc')
-            ->paginate(10); // <-- Cambiado aquí para activar paginación
+            ->select('ordenes_produccion.*', 'clientes.nombre_completo as nombre_cliente');
 
-        // 2. Traemos la lista completa de clientes para el select del formulario "Nueva Orden"
-        $clientes = DB::table('clientes')->select('id_cliente', 'nombre_completo', 'cedula_nit')->get();
+        // Filtro de búsqueda por cliente o especificaciones
+        if (!empty($buscar)) {
+            $query->where(function($q) use ($buscar) {
+                $q->where('clientes.nombre_completo', 'LIKE', "%{$buscar}%")
+                  ->orWhere('ordenes_produccion.especificaciones_mueble', 'LIKE', "%{$buscar}%");
+            });
+        }
 
-        // 3. Calculamos los KPIs superiores de forma dinámica
+        // Filtro por cliente
+        if (!empty($filtrarCliente)) {
+            $query->where('ordenes_produccion.id_cliente', $filtrarCliente);
+        }
+
+        // Filtro por estado
+        if (!empty($filtrarEstado)) {
+            $query->where('ordenes_produccion.estado_pedido', $filtrarEstado);
+        }
+
+        // Paginación
+        $ordenes = $query->orderBy('ordenes_produccion.id_orden', 'desc')->paginate(10);
+
+        // Lista completa de clientes para select y filtro
+        $clientes = DB::table('clientes')->select('id_cliente', 'nombre_completo')->get();
+
+        // Estados disponibles para el filtro
+        $estadosDisponibles = DB::table('ordenes_produccion')->distinct()->pluck('estado_pedido');
+
+        // KPIs
         $kpi = [
             'espera'      => DB::table('ordenes_produccion')->where('estado_pedido', 'En Espera')->count(),
             'fabricacion' => DB::table('ordenes_produccion')->where('estado_pedido', 'En Fabricación')->count(),
             'terminados'  => DB::table('ordenes_produccion')->where('estado_pedido', 'Terminado')->count(),
         ];
 
-        return view('admin.ordenes', compact('ordenes', 'clientes', 'kpi'));
+        return view('admin.ordenes', compact('ordenes', 'clientes', 'kpi', 'buscar', 'filtrarCliente', 'filtrarEstado', 'estadosDisponibles'));
     }
 
     /**

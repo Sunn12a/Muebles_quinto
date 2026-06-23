@@ -72,25 +72,27 @@
     </div>
 
     {{-- CONTENEDOR PRINCIPAL - DIRECTORIO --}}
-    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Directorio de Clientes</h2>
-            
-            <div style="position: relative; width: 300px;">
-                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                <input type="text" id="tableSearch" placeholder="Buscar por nombre o cédula/NIT..." 
-                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
-            </div>
-        </div>
-        
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Directorio de Clientes</h2>
+
+            <form action="{{ route('admin.clientes') }}" method="GET" class="table-controls-group">
+                <div class="table-search-box" style="width:300px; position: relative;">
+                    <i data-lucide="search" class="search-icon" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre o cédula/NIT..." 
+                           value="{{ request('search') ?? '' }}"
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+                </div>
+            </form>
+
         <table class="custom-table" id="clientesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 18%;">Cédula / NIT</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 27%;">Nombre Completo</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Teléfono</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 23%;">Correo Electrónico</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%; text-align: center;">Acciones</th>
+                <tr>
+                    <th>Cédula / NIT</th>
+                    <th>Nombre Completo</th>
+                    <th>Teléfono</th>
+                    <th>Correo Electrónico</th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
