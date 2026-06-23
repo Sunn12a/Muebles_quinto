@@ -19,6 +19,20 @@
         </script>
     @endif
 
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert" style="margin-bottom: 20px;">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
+
     {{-- ENCABEZADO --}}
     <div class="view-header-row">
         <div class="view-title">
@@ -42,7 +56,7 @@
             </div>
             <div class="card-info">
                 <span class="card-label" style="color: #6b7280; font-size: 13px; display: block; margin-bottom: 4px;">Total Clientes</span>
-                <h3 class="card-value" style="font-size: 26px; font-weight: 700; color: #111827; margin: 0;">{{ count($clientes ?? []) }}</h3>
+                <h3 class="card-value" style="font-size: 26px; font-weight: 700; color: #111827; margin: 0;">{{ $totalClientes ?? 0 }}</h3>
             </div>
         </div>
 
@@ -122,6 +136,42 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php
+            $paginator = $clientes->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
 {{-- MODAL 1: REGISTRAR NUEVO CLIENTE --}}
@@ -131,17 +181,6 @@
                 <h2>Registrar Nuevo Cliente</h2>
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
-            
-            {{-- Muestra errores de validación específicos de este formulario --}}
-            @if ($errors->any())
-                <div style="background-color: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;">
-                    <ul style="margin: 0; padding-left: 20px;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
             <form action="{{ route('admin.clientes.store') }}" method="POST">
                 @csrf
@@ -228,14 +267,6 @@
             const modalNueva = document.getElementById('modalNuevoCliente');
             const modalEditar = document.getElementById('modalEditarCliente');
             const formEditar = document.getElementById('formEditarCliente');
-            
-            // Si la validación de Laravel falla, reabrimos el modal correspondiente para que el usuario vea los errores
-            @if ($errors->any())
-                // Si hay datos "old" de un registro nuevo, abrimos el de creación, de lo contrario el de edición
-                @if(old('cedula_nit') && !session()->has('edit_id'))
-                    modalNueva.classList.add('show');
-                @endif
-            @endif
 
             document.getElementById('btnOpenModal').addEventListener('click', () => modalNueva.classList.add('show'));
 
@@ -291,5 +322,50 @@
         .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
         .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
         .btn-submit-modal { background: #8c624e; border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pagination-info span {
+    font-weight: 700;
+    color: #111827;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination-buttons li a, 
+.pagination-buttons li span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    color: #4b5563;
+    text-decoration: none;
+    font-weight: 500;
+    background: #ffffff;
+    transition: all 0.2s;
+}
+
+.pagination-buttons li a:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.pagination-buttons li.active span {
+    background: #8c624e; /* Café característico */
+    color: white;
+    border-color: #8c624e;
+}
+
+.pagination-buttons li.disabled span {
+    color: #d1d5db;
+    background: #f9fafb;
+    cursor: not-allowed;
+}    
+    
     </style>
 @endsection

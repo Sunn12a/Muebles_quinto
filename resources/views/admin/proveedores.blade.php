@@ -29,6 +29,31 @@
         </script>
     @endif
 
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon">
+                <i data-lucide="circle-x"></i>
+            </div>
+            <div class="alert-message">
+                {{ session('error') }}
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <script>
+            setTimeout(() => {
+                const errorAlertElement = document.getElementById('errorAlert');
+                if(errorAlertElement) {
+                    errorAlertElement.style.transition = "opacity 0.6s ease";
+                    errorAlertElement.style.opacity = "0";
+                    setTimeout(() => errorAlertElement.remove(), 600);
+                }
+            }, 5000);
+        </script>
+    @endif
+
     <div class="view-header-row">
         <div class="view-title">
             <h1>Directorio de Proveedores</h1>

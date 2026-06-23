@@ -19,25 +19,28 @@
         </script>
     @endif
 
-    @if($errors->any())
-        <div class="custom-alert-danger" id="errorAlert" style="margin-bottom: 20px; background-color: #fee2e2; border: 1px solid #fca5a5; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; color: #991b1b;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <i data-lucide="alert-circle" style="color: #dc2626; flex-shrink: 0;"></i>
-                <div style="font-size: 14px; font-weight: 500;">
-                    @foreach ($errors->all() as $error)
-                        <div>⚠️ {{ $error }}</div>
-                    @endforeach
-                </div>
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon">
+                <i data-lucide="circle-x"></i>
             </div>
-            <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #991b1b; cursor: pointer; display: flex; align-items: center;">
-                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            <div class="alert-message">
+                {{ session('error') }}
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()">
+                <i data-lucide="x"></i>
             </button>
         </div>
+
         <script>
             setTimeout(() => {
-                const el = document.getElementById('errorAlert');
-                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
-            }, 6000);
+                const errorAlertElement = document.getElementById('errorAlert');
+                if(errorAlertElement) {
+                    errorAlertElement.style.transition = "opacity 0.6s ease";
+                    errorAlertElement.style.opacity = "0";
+                    setTimeout(() => errorAlertElement.remove(), 600);
+                }
+            }, 5000);
         </script>
     @endif
 

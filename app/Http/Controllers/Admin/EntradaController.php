@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class EntradaController extends Controller
@@ -62,13 +64,24 @@ class EntradaController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'numero_documento'   => 'required|string|max:50',
-            'fecha_ingreso'      => 'required|date',
-            'id_material'        => 'required|integer',
-            'cantidad_ingresada' => 'required|numeric|min:0.01',
-            'precio_unitario'    => 'required|numeric|min:0',
-        ]);
+        try {
+            $request->validate([
+                'numero_documento'   => [
+                    'required', 'string', 'max:50',
+                    Rule::unique('facturas_entrada', 'codigo_factura'),
+                ],
+                'fecha_ingreso'      => 'required|date',
+                'id_material'        => 'required|integer',
+                'cantidad_ingresada' => 'required|numeric|min:0.01',
+                'precio_unitario'    => 'required|numeric|min:0',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            if (isset($errores['numero_documento']) && str_contains($errores['numero_documento'][0], 'taken')) {
+                return redirect()->back()->with('error', 'Ya existe una factura registrada con ese número de documento.');
+            }
+            return redirect()->back()->with('error', 'Revisa los datos del formulario.');
+        }
 
         try {
             DB::transaction(function () use ($request) {
@@ -98,19 +111,30 @@ class EntradaController extends Controller
 
         } catch (\Exception $e) {
             logger("Error al registrar entrada: " . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'No se pudo registrar la entrada: ' . $e->getMessage()]);
+            return redirect()->back()->with('error', 'No se pudo registrar la entrada. Intenta nuevamente.');
         }
     }
     
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'numero_documento'   => 'required|string|max:50',
-            'fecha_ingreso'      => 'required|date',
-            'id_material'        => 'required|integer',
-            'cantidad_ingresada' => 'required|numeric|min:0.01',
-            'precio_unitario'    => 'required|numeric|min:0',
-        ]);
+        try {
+            $request->validate([
+                'numero_documento'   => [
+                    'required', 'string', 'max:50',
+                    Rule::unique('facturas_entrada', 'codigo_factura')->ignore($id, 'id_factura'),
+                ],
+                'fecha_ingreso'      => 'required|date',
+                'id_material'        => 'required|integer',
+                'cantidad_ingresada' => 'required|numeric|min:0.01',
+                'precio_unitario'    => 'required|numeric|min:0',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            if (isset($errores['numero_documento']) && str_contains($errores['numero_documento'][0], 'taken')) {
+                return redirect()->back()->with('error', 'Ya existe una factura registrada con ese número de documento.');
+            }
+            return redirect()->back()->with('error', 'Revisa los datos del formulario.');
+        }
 
         try {
             DB::transaction(function () use ($request, $id) {
@@ -155,7 +179,7 @@ class EntradaController extends Controller
 
         } catch (\Exception $e) {
             logger("Error al editar entrada: " . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'No se pudo actualizar el registro de inventario: ' . $e->getMessage()]);
+            return redirect()->back()->with('error', 'No se pudo actualizar el registro de inventario. Intenta nuevamente.');
         }
     }
 }

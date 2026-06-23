@@ -8,6 +8,34 @@
 
 @section('content')
 <div class="container-fluid">
+
+    @if(session('success'))
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('success') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
+
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
     
     <div class="d-flex justify-content-between align-items-center mb-4 head-section">
         <div>
@@ -117,6 +145,42 @@
                 </tbody>
             </table>
         </div>
+
+        @php
+            $paginator = $usuarios->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 </div>
 
@@ -129,13 +193,6 @@
         <form action="{{ route('admin.usuarios.store') }}" method="POST" id="formNuevoUsuario">
             @csrf
             <div class="modal-body">
-                @if ($errors->any())
-                    <div class="alert-backend-errors">
-                        @foreach ($errors->all() as $error)
-                            <p>{{ $error }}</p>
-                        @endforeach
-                    </div>
-                @endif
                 <div class="form-group">
                     <label for="nombre_usuario">Nombre de Usuario</label>
                     <input type="text" name="nombre_usuario" id="nombre_usuario" placeholder="ej. juan.perez" value="{{ old('nombre_usuario') }}" required>
@@ -226,8 +283,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     btnCerrar.addEventListener('click', cerrarModalFunc);
     btnCancelar.addEventListener('click', cerrarModalFunc);
-
-    if (@json($errors->any())) { modal.classList.add('show'); }
 
     const pass = document.getElementById('contrasena');
     const passConfirm = document.getElementById('contrasena_confirmation');

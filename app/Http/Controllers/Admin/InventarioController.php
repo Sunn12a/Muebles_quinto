@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class InventarioController extends Controller
 {
@@ -63,13 +65,27 @@ class InventarioController extends Controller
      */
     public function store(Request $request)
     {
-        // 🌟 CAMBIO: Ahora validamos el id_proveedor directamente
-        $request->validate([
-            'nombre_material' => 'required|string|max:255',
-            'unidad_medida'   => 'required|string',
-            'id_proveedor'    => 'required|integer',
-            'stock_minimo'    => 'required|numeric|min:0',
-        ]);
+        try {
+            // 🌟 CAMBIO: Ahora validamos el id_proveedor directamente
+            // + Validación de duplicado: no permitir dos materiales con el mismo nombre
+            $request->validate([
+                'nombre_material' => [
+                    'required', 'string', 'max:255',
+                    Rule::unique('materias_primas', 'nombre_material'),
+                ],
+                'unidad_medida'   => 'required|string',
+                'id_proveedor'    => 'required|integer',
+                'stock_minimo'    => 'required|numeric|min:0',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            // Si el campo nombre_material falló por la regla unique, mostramos el mensaje personalizado
+            if (isset($errores['nombre_material'])) {
+                return redirect()->route('admin.inventario.index')->with('error', 'Ya existe esta materia prima.');
+            }
+            // Cualquier otra falla de validación (campos vacíos, etc.)
+            return redirect()->route('admin.inventario.index')->with('error', 'Revisa los datos del formulario.');
+        }
 
         DB::table('materias_primas')->insert([
             'nombre_material' => $request->input('nombre_material'),
@@ -90,13 +106,25 @@ class InventarioController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // 🌟 Se elimina 'stock_actual' de las reglas de validación
-        $request->validate([
-            'nombre_material' => 'required|string|max:255',
-            'unidad_medida'   => 'required|string',
-            'id_proveedor'    => 'required|integer',
-            'stock_minimo'    => 'required|numeric|min:0',
-        ]);
+        try {
+            // 🌟 Se elimina 'stock_actual' de las reglas de validación
+            // + Validación de duplicado, ignorando el propio registro que se edita
+            $request->validate([
+                'nombre_material' => [
+                    'required', 'string', 'max:255',
+                    Rule::unique('materias_primas', 'nombre_material')->ignore($id, 'id_material'),
+                ],
+                'unidad_medida'   => 'required|string',
+                'id_proveedor'    => 'required|integer',
+                'stock_minimo'    => 'required|numeric|min:0',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            if (isset($errores['nombre_material'])) {
+                return redirect()->route('admin.inventario.index')->with('error', 'Ya existe esta materia prima.');
+            }
+            return redirect()->route('admin.inventario.index')->with('error', 'Revisa los datos del formulario.');
+        }
 
         // 🌟 Se actualizan todos los campos a excepción del stock_actual
         DB::table('materias_primas')

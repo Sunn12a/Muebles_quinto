@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProveedorController extends Controller
 {
@@ -46,19 +48,39 @@ class ProveedorController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre_proveedor' => 'required|string|max:100',
-            // 🌟 Aplicando tu regex para el NIT
-            'nit_cc'           => ['required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/'],
-            // 🌟 Aplicando tu regex para el Teléfono
-            'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
-            'correo'           => 'nullable|email|max:100',
-            'direccion'        => 'nullable|string|max:255',
-        ], [
-            // Mensajes personalizados opcionales para que el usuario entienda el error
-            'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
-            'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo + (Ej: +573124567890 o 3124567).',
-        ]);
+        try {
+            $request->validate([
+                'nombre_proveedor' => 'required|string|max:100',
+                // 🌟 Aplicando tu regex para el NIT + validación de duplicado
+                'nit_cc'           => [
+                    'required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/',
+                    Rule::unique('proveedores', 'nit_cc'),
+                ],
+                // 🌟 Aplicando tu regex para el Teléfono
+                'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
+                // 🌟 Validación de duplicado en correo (los NULL se ignoran automáticamente)
+                'correo'           => [
+                    'nullable', 'email', 'max:100',
+                    Rule::unique('proveedores', 'correo'),
+                ],
+                'direccion'        => 'nullable|string|max:255',
+            ], [
+                // Mensajes personalizados opcionales para que el usuario entienda el error
+                'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
+                'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo + (Ej: +573124567890 o 3124567).',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            // Priorizamos avisar cuál campo está duplicado, ya que cada uno es un dato único real
+            if (isset($errores['nit_cc']) && str_contains($errores['nit_cc'][0], 'taken')) {
+                return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese NIT/CC.');
+            }
+            if (isset($errores['correo']) && str_contains($errores['correo'][0], 'taken')) {
+                return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese correo.');
+            }
+            // Cualquier otra falla de validación (formato, campos vacíos, etc.)
+            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT y el teléfono.');
+        }
 
         DB::table('proveedores')->insert([
             'nombre_proveedor' => $request->input('nombre_proveedor'),
@@ -76,18 +98,36 @@ class ProveedorController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'nombre_proveedor' => 'required|string|max:100',
-            // 🌟 Aplicando tu regex para el NIT
-            'nit_cc'           => ['required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/'],
-            // 🌟 Aplicando tu regex para el Teléfono
-            'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
-            'correo'           => 'nullable|email|max:100',
-            'direccion'        => 'nullable|string|max:255',
-        ], [
-            'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
-            'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo +.',
-        ]);
+        try {
+            $request->validate([
+                'nombre_proveedor' => 'required|string|max:100',
+                // 🌟 Aplicando tu regex para el NIT + validación de duplicado (ignorando el propio registro)
+                'nit_cc'           => [
+                    'required', 'max:15', 'regex:/^\d{4,10}-\d{1}$/',
+                    Rule::unique('proveedores', 'nit_cc')->ignore($id, 'id_proveedor'),
+                ],
+                // 🌟 Aplicando tu regex para el Teléfono
+                'telefono'         => ['required', 'max:15', 'regex:/^\+?\d{7,14}$/'],
+                // 🌟 Validación de duplicado en correo (ignorando el propio registro)
+                'correo'           => [
+                    'nullable', 'email', 'max:100',
+                    Rule::unique('proveedores', 'correo')->ignore($id, 'id_proveedor'),
+                ],
+                'direccion'        => 'nullable|string|max:255',
+            ], [
+                'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
+                'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo +.',
+            ]);
+        } catch (ValidationException $e) {
+            $errores = $e->errors();
+            if (isset($errores['nit_cc']) && str_contains($errores['nit_cc'][0], 'taken')) {
+                return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese NIT/CC.');
+            }
+            if (isset($errores['correo']) && str_contains($errores['correo'][0], 'taken')) {
+                return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese correo.');
+            }
+            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT y el teléfono.');
+        }
 
         DB::table('proveedores')
             ->where('id_proveedor', $id)

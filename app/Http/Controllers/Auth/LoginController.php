@@ -28,7 +28,16 @@ class LoginController extends Controller
             'password'           => $request->contrasena, 
         ];
 
-        // 3. Intentar autenticar en el sistema
+        // 3. Verificar si el usuario existe y está inactivo antes de autenticar
+        $usuario = Usuario::where('correo_electronico', $request->correo_electronico)->first();
+
+        if ($usuario && strtolower($usuario->estado) === 'inactivo') {
+            return back()
+                ->withErrors(['correo_electronico' => 'su usuario esta inactivo'])
+                ->withInput($request->only('correo_electronico'));
+        }
+
+        // 4. Intentar autenticar en el sistema
         if (Auth::attempt($credenciales)) {
             $request->session()->regenerate();
 

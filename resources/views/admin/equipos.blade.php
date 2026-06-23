@@ -23,43 +23,73 @@
         <div class="card card-total">
             <div class="card-icon"><i data-lucide="wrench"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->count() }}</span>
+                <span class="card-value">{{ $totalEquipos }}</span>
                 <span class="card-label">Total Equipos</span>
             </div>
         </div>
         <div class="card card-disponible">
             <div class="card-icon"><i data-lucide="check-circle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'Disponible')->count() }}</span>
+                <span class="card-value">{{ $equiposDisponible }}</span>
                 <span class="card-label">Disponibles</span>
             </div>
         </div>
         <div class="card card-reparacion">
             <div class="card-icon"><i data-lucide="settings"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'En Reparación')->count() }}</span>
+                <span class="card-value">{{ $equiposReparacion }}</span>
                 <span class="card-label">En Reparación</span>
             </div>
         </div>
         <div class="card card-danada">
             <div class="card-icon"><i data-lucide="alert-triangle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'Dañada')->count() }}</span>
+                <span class="card-value">{{ $equiposDanada }}</span>
                 <span class="card-label">Dañadas</span>
             </div>
         </div>
     </div>
 
     @if(session('success'))
-        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #badbcc;">
-            {{ session('success') }}
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon">
+                <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="alert-message">
+                {{ session('success') }}
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()">
+                <i data-lucide="x"></i>
+            </button>
         </div>
+
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     @if(session('error'))
-        <div style="background-color: #f8d7da; color: #842029; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c2c7;">
-            {{ session('error') }}
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon">
+                <i data-lucide="circle-x"></i>
+            </div>
+            <div class="alert-message">
+                {{ session('error') }}
+            </div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()">
+                <i data-lucide="x"></i>
+            </button>
         </div>
+
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     <div class="table-section">
@@ -111,6 +141,42 @@
                 @endforeach
             </tbody>
         </table>
+
+        @php
+            $paginator = $equipos->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 </div>
 
