@@ -50,6 +50,15 @@ class EntradaController extends Controller
             $query->where('detalle_factura_entrada.id_material', $request->input('id_material'));
         }
 
+        // Búsqueda libre (por nombre de material o número de documento)
+        $buscar = $request->input('search');
+        if ($request->filled('search')) {
+            $query->where(function($q) use ($buscar) {
+                $q->where('materias_primas.nombre_material', 'like', "%{$buscar}%")
+                  ->orWhere('facturas_entrada.codigo_factura', 'like', "%{$buscar}%");
+            });
+        }
+
         $entradas = $query->orderBy('facturas_entrada.fecha_ingreso', 'desc')
             ->orderBy('facturas_entrada.id_factura', 'desc')
             ->paginate(10);
@@ -59,7 +68,7 @@ class EntradaController extends Controller
             ->orderBy('nombre_material', 'asc')
             ->get();
 
-        return view('admin.entradas', compact('entradas', 'materiasPrimas', 'entradasHoy', 'entradasMes', 'materialesFiltro'));
+        return view('admin.entradas', compact('entradas', 'materiasPrimas', 'entradasHoy', 'entradasMes', 'materialesFiltro', 'buscar'));
     }
 
     public function store(Request $request)

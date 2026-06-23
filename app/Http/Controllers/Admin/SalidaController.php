@@ -12,32 +12,65 @@ class SalidaController extends Controller
     /**
      * Muestra la lista de salidas de insumos y datos de producción.
      */
-    public function index()
+    public function index(Request $request)
     {
         // Obtener el historial de consumos con sus respectivas relaciones
-        $salidas = DB::table('consumo_insumos_produccion')
+        $query = DB::table('consumo_insumos_produccion')
             ->join('materias_primas', 'consumo_insumos_produccion.id_material', '=', 'materias_primas.id_material')
             ->join('ordenes_produccion', 'consumo_insumos_produccion.id_orden', '=', 'ordenes_produccion.id_orden')
             ->select(
                 'consumo_insumos_produccion.id_consumo',
                 'consumo_insumos_produccion.cantidad_descontada',
                 'consumo_insumos_produccion.id_orden',
+                'consumo_insumos_produccion.id_material',
                 'materias_primas.nombre_material',
                 'ordenes_produccion.especificaciones_mueble',
                 'ordenes_produccion.estado_pedido'
-            )
-            ->orderBy('consumo_insumos_produccion.id_consumo', 'desc')
-            ->get();
+            );
+
+        if ($request->filled('id_material')) {
+            $query->where('consumo_insumos_produccion.id_material', $request->input('id_material'));
+        }
+
+        if ($request->filled('id_orden')) {
+            $query->where('consumo_insumos_produccion.id_orden', $request->input('id_orden'));
+        }
+
+        // Búsqueda libre
+        $buscar = $request->input('search');
+        if ($request->filled('search')) {
+            $query->where(function($q) use ($buscar) {
+                $q->where('materias_primas.nombre_material', 'like', "%{$buscar}%")
+                  ->orWhere('consumo_insumos_produccion.id_consumo', 'like', "%{$buscar}%")
+                  ->orWhere('consumo_insumos_produccion.id_orden', 'like', "%{$buscar}%");
+            });
+        }
+
+        $salidas = $query->orderBy('consumo_insumos_produccion.id_consumo', 'desc')
+            ->paginate(10);
 
         // Cargar materias primas para el formulario
         $materiasPrimas = DB::table('materias_primas')
             ->select('id_material', 'nombre_material', 'stock_actual', 'unidad_medida')
+            ->orderBy('nombre_material', 'asc')
+            ->get();
+
+        // Lista para el dropdown de filtro (solo id y nombre)
+        $materialesFiltro = DB::table('materias_primas')
+            ->select('id_material', 'nombre_material')
+            ->orderBy('nombre_material', 'asc')
             ->get();
 
         // Cargar órdenes activas
         $ordenesActivas = DB::table('ordenes_produccion')
             ->whereIn('estado_pedido', ['En Espera', 'En Fabricación'])
             ->select('id_orden', 'especificaciones_mueble')
+            ->orderBy('id_orden', 'desc')
+            ->get();
+
+        $ordenesFiltro = DB::table('ordenes_produccion')
+            ->select('id_orden')
+            ->orderBy('id_orden', 'desc')
             ->get();
 
         // Indicadores corregidos utilizando la fecha del comprobante digital asociado de manera directa
@@ -55,7 +88,10 @@ class SalidaController extends Controller
             'materiasPrimas',
             'ordenesActivas',
             'salidasHoy',
-            'salidasEsteMes'
+            'salidasEsteMes',
+            'materialesFiltro',
+            'ordenesFiltro',
+            'buscar'
         ));
     }
 

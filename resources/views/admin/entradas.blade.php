@@ -85,8 +85,22 @@
 
     {{-- CONTENEDOR PRINCIPAL HISTORIAL --}}
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <h2 style="font-size: 1.15rem; font-weight: 600; color: #5c4033; margin-top: 0; margin-bottom: 20px;">Historial de Entradas</h2>
-        
+        <div class="table-card-header" style="margin-bottom:14px;">
+            <h2>Historial de Entradas</h2>
+            <form action="{{ route('admin.entradas') }}" method="GET" class="table-controls-group">
+                <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" name="search" placeholder="Buscar por material o documento..." value="{{ $buscar ?? request('search') ?? '' }}">
+                </div>
+
+                @if(request('search') || request('id_material'))
+                    <a href="{{ route('admin.entradas') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
+        </div>
+
         <table class="custom-table">
             <thead>
                 <tr>

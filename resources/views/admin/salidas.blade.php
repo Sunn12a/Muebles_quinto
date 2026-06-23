@@ -74,16 +74,64 @@
 
     {{-- CONTENEDOR PRINCIPAL HISTORIAL --}}
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin-top: 0; margin-bottom: 20px;">Historial de Salidas</h2>
-        
+        <div class="table-card-header" style="margin-bottom:14px;">
+            <h2>Historial de Salidas</h2>
+            <form action="{{ route('admin.salidas.index') }}" method="GET" class="table-controls-group">
+                <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" name="search" placeholder="Buscar por material, orden o ID..." value="{{ $buscar ?? request('search') ?? '' }}">
+                </div>
+
+                @if(request('search') || request('id_material') || request('id_orden'))
+                    <a href="{{ route('admin.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
+        </div>
+
         <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">ID Consumo</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 30%;">Material / Insumo</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">Cantidad Salida</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 25%;">Vínculo de Operación</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%; text-align: center;">Especificaciones</th>
+                <tr>
+                    <th>ID Consumo</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownMaterial', event)">
+                        <div class="header-filter-trigger">
+                            <span>Material / Insumo</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_material') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownMaterial" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_material' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('id_material') ? 'selected' : '' }}">
+                               ⏳ Todos los materiales
+                            </a>
+                            @foreach($materialesFiltro ?? $materiasPrimas ?? [] as $mat)
+                               <a href="{{ request()->fullUrlWithQuery(['id_material' => $mat->id_material, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('id_material') == $mat->id_material ? 'selected' : '' }}">
+                                  📦 {{ $mat->nombre_material }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th>Cantidad Salida</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownOperacion', event)">
+                        <div class="header-filter-trigger">
+                            <span>Vínculo de Operación</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_orden') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownOperacion" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_orden' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('id_orden') ? 'selected' : '' }}">
+                               ⏳ Todas las operaciones
+                            </a>
+                            @foreach($ordenesFiltro ?? $ordenesActivas ?? [] as $ord)
+                               <a href="{{ request()->fullUrlWithQuery(['id_orden' => $ord->id_orden, 'page' => 1]) }}" 
+                                  class="filter-dropdown-item {{ request('id_orden') == $ord->id_orden ? 'selected' : '' }}">
+                                  🔗 Orden #{{ $ord->id_orden }}
+                               </a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th>Especificaciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -124,6 +172,35 @@
                 @endforelse
             </tbody>
         </table>
+        @php $paginator = $salidas; @endphp
+        <div class="custom-pagination-container" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> salidas registradas
+            </div>
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list" style="display:flex; gap:6px; list-style:none; padding:0; margin:0;">
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    @foreach ($paginator->appends(request()->query())->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- MODAL 1: REGISTRAR NUEVA SALIDA --}}
@@ -227,8 +304,38 @@
         });
     </script>
 
+    <script>
+        // --- Control de Menús Flotantes de Filtro (Embudo) ---
+        function toggleFilterMenu(id, event) {
+            if (event) event.stopPropagation();
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                if (menu.id !== id) menu.classList.remove('show');
+            });
+            const menuActual = document.getElementById(id);
+            if (menuActual) menuActual.classList.toggle('show');
+        }
+
+        // Cerrar menús al hacer clic afuera
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
+    </script>
+
     {{-- ESTILOS CSS REUTILIZABLES PARA LOS MODALES DE SISTEMA --}}
     <style>
+        /* Filtros en cabecera */
+        .filterable-th { position: relative; cursor: pointer; }
+        .header-filter-trigger { display: inline-flex; align-items: center; gap: 8px; }
+        .filter-icon-indicator { color: #9ca3af; width: 16px; height: 16px; }
+        .filter-icon-indicator.active-filter { color: #2563eb; }
+        .filter-dropdown-container { display: none; position: absolute; top: 36px; left: 0; background: white; border: 1px solid #e5e7eb; border-radius: 8px; min-width: 220px; box-shadow: 0 6px 20px rgba(2,6,23,0.08); z-index: 9999; padding: 8px 0; }
+        .filter-dropdown-container.show { display: block; }
+        .filter-dropdown-item { display: block; padding: 8px 12px; color: #374151; text-decoration: none; font-size: 14px; }
+        .filter-dropdown-item:hover { background: #f8fafc; }
+        .filter-dropdown-item.selected { background: #eef2ff; font-weight: 700; }
+
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .modal-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
         .modal-container { background: white; border-radius: 12px; width: 100%; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
