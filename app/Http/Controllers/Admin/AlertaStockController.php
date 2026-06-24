@@ -12,19 +12,25 @@ class AlertaStockController extends Controller
      */
     public function index()
     {
-        // 1. Obtener todos los materiales cuyo stock es menor o igual al mínimo establecido
+        // 1. Obtener el total real de alertas (sin paginar) para las KPI cards
+        $totalAlertas = DB::table('materias_primas')
+            ->whereRaw('stock_actual <= stock_minimo')
+            ->count();
+
+        // 2. Contar cuántos materiales están en stock cero absoluto
+        $enStockCero = DB::table('materias_primas')
+            ->whereRaw('stock_actual <= stock_minimo')
+            ->where('stock_actual', 0)
+            ->count();
+
+        // 3. Obtener los materiales paginados (10 por página), igual que EntradaController
         $materialesBajoStock = DB::table('materias_primas')
             ->whereRaw('stock_actual <= stock_minimo')
             ->select('nombre_material', 'unidad_medida', 'stock_actual', 'stock_minimo')
-            ->get();
+            ->orderBy('stock_actual', 'asc')
+            ->paginate(10);
 
-        // 2. El total de alertas es la cantidad de registros que cumplen la condición anterior
-        $totalAlertas = $materialesBajoStock->count();
-
-        // 3. Contar de manera específica cuántos de estos materiales están en stock cero absoluto
-        $enStockCero = $materialesBajoStock->where('stock_actual', 0)->count();
-
-        // 4. Retornar la vista 'admin.alertas_stock' inyectando los datos procesados
+        // 4. Retornar la vista inyectando los datos procesados
         return view('admin.alertas_stock', compact(
             'materialesBajoStock',
             'totalAlertas',

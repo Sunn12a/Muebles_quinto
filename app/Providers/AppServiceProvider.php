@@ -141,14 +141,18 @@ class AppServiceProvider extends ServiceProvider
                             return $fechaEntrega->isPast() || now()->startOfDay()->diffInDays($fechaEntrega, false) <= 3;
                         })
                         ->map(function ($item) {
-                            $fechaEntrega = Carbon::parse($item->fecha_entrega);
-                            $esVencido = $fechaEntrega->isPast();
+                            $fechaEntrega = Carbon::parse($item->fecha_entrega)->startOfDay();
+                            $hoy = now()->startOfDay();
+                            $esVencido = $fechaEntrega->lt($hoy);
+                            $esHoy     = $fechaEntrega->eq($hoy);
                             return [
                                 'tipo'  => $esVencido ? 'critica' : 'advertencia',
-                                'texto' => $esVencido 
+                                'texto' => $esVencido
                                     ? "La Orden #" . $item->id_orden . " está vencida desde el " . $fechaEntrega->format('d/m/Y')
-                                    : "La Orden #" . $item->id_orden . " vence pronto (" . $fechaEntrega->format('d/m/Y') . ")",
-                                'icono' => $esVencido ? 'calendar-x' : 'calendar-clock'
+                                    : ($esHoy
+                                        ? "La Orden #" . $item->id_orden . " vence HOY (" . $fechaEntrega->format('d/m/Y') . ")"
+                                        : "La Orden #" . $item->id_orden . " vence pronto (" . $fechaEntrega->format('d/m/Y') . ")"),
+                                'icono' => ($esVencido || $esHoy) ? 'calendar-x' : 'calendar-clock'
                             ];
                         });
                     $notificaciones = $notificaciones->concat($notifOrdenes);
@@ -158,6 +162,7 @@ class AppServiceProvider extends ServiceProvider
                 if ($user && $user->rol === 'Administrador') {
                     if (DB::getSchemaBuilder()->hasTable('herramientas_maquinaria')) {
                         $notifHerramientas = DB::table('herramientas_maquinaria')
+                            ->where('categoria', 'Maquinaria')
                             ->where('estado_operativo', 'Dañada')
                             ->whereNotExists(function ($query) {
                                 $query->select(DB::raw(1))

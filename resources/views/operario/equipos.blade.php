@@ -14,50 +14,65 @@
             <h2>Gestión de Herramientas y Maquinaria</h2>
             <p class="subtitle">Control del estado de herramientas y maquinaria del taller</p>
         </div>
-        {{-- Botón de nuevo equipo eliminado --}}
     </div>
 
     <div class="cards-grid">
         <div class="card card-total">
             <div class="card-icon"><i data-lucide="wrench"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->count() }}</span>
+                <span class="card-value">{{ $equipos->total() }}</span>
                 <span class="card-label">Total Equipos</span>
             </div>
         </div>
         <div class="card card-disponible">
             <div class="card-icon"><i data-lucide="check-circle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'Disponible')->count() }}</span>
+                <span class="card-value">{{ $equipos->getCollection()->where('estado_operativo', 'Disponible')->count() }}</span>
                 <span class="card-label">Disponibles</span>
             </div>
         </div>
         <div class="card card-reparacion">
             <div class="card-icon"><i data-lucide="settings"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'En Reparación')->count() }}</span>
+                <span class="card-value">{{ $equipos->getCollection()->where('estado_operativo', 'En Reparación')->count() }}</span>
                 <span class="card-label">En Reparación</span>
             </div>
         </div>
         <div class="card card-danada">
             <div class="card-icon"><i data-lucide="alert-triangle"></i></div>
             <div class="card-info">
-                <span class="card-value">{{ $equipos->where('estado_operativo', 'Dañada')->count() }}</span>
+                <span class="card-value">{{ $equipos->getCollection()->where('estado_operativo', 'Dañada')->count() }}</span>
                 <span class="card-label">Dañadas</span>
             </div>
         </div>
     </div>
 
     @if(session('success'))
-        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #badbcc;">
-            {{ session('success') }}
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('success') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     @if(session('error'))
-        <div style="background-color: #f8d7da; color: #842029; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c2c7;">
-            {{ session('error') }}
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     <div class="table-section">
@@ -98,7 +113,6 @@
                     <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
                     <td>
                         <div class="actions-cell">
-                            {{-- Pasamos solo ID, Nombre y Estado al modal --}}
                             <button class="action-square-btn" 
                                     onclick="openOperarioModal('{{ $equipo->id_equipo }}', '{{ addslashes($equipo->nombre) }}', '{{ $equipo->estado_operativo }}')" 
                                     title="Actualizar Estado">
@@ -110,39 +124,38 @@
                 @endforeach
             </tbody>
         </table>
-        </table> {{-- Cierre de tu tabla actual --}}
 
-        {{-- SECCIÓN DE PAGINACIÓN PERSONALIZADA --}}
+        {{-- PAGINACIÓN (mismo patrón que el resto del proyecto) --}}
+        @php $paginator = $equipos; @endphp
         <div class="custom-pagination-container">
-            <div class="pagination-info">
-                Mostrando del <strong>{{ $equipos->firstItem() ?? 0 }}</strong> al <strong>{{ $equipos->lastItem() ?? 0 }}</strong> de <strong>{{ $equipos->total() }}</strong> entradas registradas
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> entradas registradas
             </div>
-            
-            <div class="pagination-buttons">
-                {{-- Botón Anterior --}}
-                @if ($equipos->onFirstPage())
-                    <span class="page-btn disabled">Anterior</span>
-                @else
-                    <a href="{{ $equipos->previousPageUrl() }}" class="page-btn active-arrow">Anterior</a>
-                @endif
-
-                {{-- Páginas Numeradas --}}
-                @foreach ($equipos->getUrlRange(1, $equipos->lastPage()) as $page => $url)
-                    @if ($page == $equipos->currentPage())
-                        <span class="page-btn page-number current">{{ $page }}</span>
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
                     @else
-                        <a href="{{ $url }}" class="page-btn page-number">{{ $page }}</a>
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->previousPageUrl() }}">Anterior</a></li>
                     @endif
-                @endforeach
 
-                {{-- Botón Siguiente --}}
-                @if ($equipos->hasMorePages())
-                    <a href="{{ $equipos->nextPageUrl() }}" class="page-btn active-arrow">Siguiente</a>
-                @else
-                    <span class="page-btn disabled">Siguiente</span>
-                @endif
-            </div>
+                    @foreach ($paginator->appends(request()->query())->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
         </div>
+
     </div>
 </div>
 
@@ -153,7 +166,6 @@
             <h3>Actualizar Estado del Equipo</h3>
             <button class="btn-close-modal" onclick="closeModal('modalEstadoOperario')">&times;</button>
         </div>
-        {{-- La ruta del Form se actualizará dinámicamente con JavaScript --}}
         <form action="#" method="POST" id="formEstadoOperario">
             @csrf
             @method('PUT')
@@ -192,15 +204,11 @@
     }
 
     function openOperarioModal(id, nombre, estado) {
-        // Asignar el nombre estático (Readonly)
         document.getElementById('op_nombre_equipo').value = nombre;
-        
-        // Seleccionar el estado actual del equipo en el select
         document.getElementById('op_estado_operativo').value = estado;
         
-        // Cambiar dinámicamente la URL del formulario de envío
         const form = document.getElementById('formEstadoOperario');
-        form.action = `/operario/equipos/${id}/estado`; {{-- Ajusta esta URL según tu archivo de rutas --}}
+        form.action = `/operario/equipos/${id}/estado`;
         
         openModal('modalEstadoOperario');
     }

@@ -76,10 +76,12 @@
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
         <div class="table-card-header" style="margin-bottom:14px;">
             <h2>Historial de Salidas</h2>
-            <form action="{{ route('admin.salidas.index') }}" method="GET" class="table-controls-group">
-                <div class="table-search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" name="search" placeholder="Buscar por material, orden o ID..." value="{{ $buscar ?? request('search') ?? '' }}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 360px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por material o especificaciones..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                           value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
 
                 @if(request('search') || request('id_orden'))
@@ -87,7 +89,7 @@
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
-            </form>
+            </div>
         </div>
 
         <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
@@ -119,13 +121,13 @@
             </thead>
             <tbody>
                 @forelse($salidas ?? [] as $salida)
-                    <tr style="border-bottom: 1px solid #f9fafb;">
+                    <tr class="salida-row" style="border-bottom: 1px solid #f9fafb;">
                         <td style="padding: 14px 10px;">
                             <span style="background: white; border: 1px solid #d1d5db; color: #374151; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; font-weight: 500;">
                                 #{{ $salida->id_consumo }}
                             </span>
                         </td>
-                        <td >
+                        <td class="search-material">
                             {{ $salida->nombre_material }}
                         </td>
                         <td>
@@ -136,6 +138,7 @@
                             <small style="color: #6b7280; display: block; font-size: 11px;">Status: {{ $salida->estado_pedido ?? 'Activo' }}</small>
                         </td>
                         <td style="padding: 14px 10px; text-align: center;">
+                            <span class="search-especs" style="display:none;">{{ $salida->especificaciones_mueble }}</span>
                             <button type="button" class="btn-view-notes" 
                                     data-id="{{ $salida->id_orden }}"
                                     data-notes="{{ $salida->especificaciones_mueble }}"
@@ -280,6 +283,26 @@
                     modalNotas.classList.add('show');
                 });
             });
+
+            // Buscador dinámico en tiempo real (material y especificaciones) siguiendo patrón de `ordenes.blade.php`
+            (function() {
+                const searchInput = document.getElementById('tableSearch');
+                const rows = document.querySelectorAll('.salida-row');
+                if (!searchInput) return;
+
+                searchInput.addEventListener('input', function() {
+                    const q = this.value.toLowerCase().trim();
+                    rows.forEach(row => {
+                        const material = (row.querySelector('.search-material')?.textContent || '').toLowerCase();
+                        const especs = (row.querySelector('.search-especs')?.textContent || '').toLowerCase();
+                        if (material.includes(q) || especs.includes(q)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            })();
 
             // Cerrar modales limpiamente usando las clases correspondientes
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {

@@ -29,13 +29,12 @@
                 <i data-lucide="hammer"></i>
             </div>
         </div>
-
     </div>
 
     <div class="dashboard-main-content">
         
         <div class="panel-card table-panel">
-            <h2 class="panel-title">Órdenes a realizar</h2>
+            <h2 class="panel-title">Órdenes a realizar <span style="font-size: 13px; font-weight: 400; color: #9ca3af;">(5 más próximas)</span></h2>
             <div class="table-responsive">
                 <table class="operario-table">
                     <thead>
@@ -50,7 +49,9 @@
                         @forelse($ordenesARealizar as $orden)
                             <tr>
                                 <td>{{ $orden->id_orden }}</td>
-                                <td title="{{ $orden->especificaciones_mueble }}">{{ $orden->especificaciones_mueble }}</td>
+                                <td title="{{ $orden->especificaciones_mueble }}">
+                                    {{ Str::limit($orden->especificaciones_mueble, 50, '...') }}
+                                </td>
                                 <td>{{ \Carbon\Carbon::parse($orden->fecha_entrega)->format('d M, Y') }}</td>
                                 <td>
                                     <span class="badge badge-{{ Str::slug($orden->estado_pedido) }}">
@@ -66,42 +67,6 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="pagination-container">
-                <div class="pagination-info">
-                    Mostrando del <strong>{{ $ordenesARealizar->firstItem() ?? 0 }}</strong> 
-                    al <strong>{{ $ordenesARealizar->lastItem() ?? 0 }}</strong> 
-                    de <strong>{{ $ordenesARealizar->total() }}</strong> entradas registradas
-                </div>
-
-                @if ($ordenesARealizar->hasPages())
-                    <ul class="custom-pagination">
-                        {{-- Botón Anterior --}}
-                        @if ($ordenesARealizar->onFirstPage())
-                            <li class="disabled"><span>Anterior</span></li>
-                        @else
-                            <li><a href="{{ $ordenesARealizar->previousPageUrl() }}" rel="prev">Anterior</a></li>
-                        @endif
-
-                        {{-- Números de Página --}}
-                        @foreach ($ordenesARealizar->getUrlRange(1, $ordenesARealizar->lastPage()) as $page => $url)
-                            @if ($page == $ordenesARealizar->currentPage())
-                                <li class="active"><span>{{ $page }}</span></li>
-                            @else
-                                <li><a href="{{ $url }}">{{ $page }}</a></li>
-                            @endif
-                        @endforeach
-
-                        {{-- Botón Siguiente --}}
-                        @if ($ordenesARealizar->hasMorePages())
-                            <li><a href="{{ $ordenesARealizar->nextPageUrl() }}" rel="next">Siguiente</a></li>
-                        @else
-                            <li class="disabled"><span>Siguiente</span></li>
-                        @endif
-                    </ul>
-                @endif
-            </div>
-
         </div>
 
         <div class="side-panels">
@@ -120,7 +85,7 @@
                         </div>
                     @empty
                         <p class="empty-alerts">No hay órdenes próximas a vencer (3 días límite).</p>
-                    @endif
+                    @endforelse
                 </div>
             </div>
 

@@ -494,3 +494,48 @@ a.page-btn:hover {
     color: #ffffff;
     font-weight: bold;
 }
+
+.pagination-info span {
+    font-weight: 700;
+    color: #111827;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination-buttons li a, 
+.pagination-buttons li span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    color: #4b5563;
+    text-decoration: none;
+    font-weight: 500;
+    background: #ffffff;
+    transition: all 0.2s;
+}
+
+.pagination-buttons li a:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.pagination-buttons li.active span {
+    background: #8c624e; /* Café característico */
+    color: white;
+    border-color: #8c624e;
+}
+
+.pagination-buttons li.disabled span {
+    color: #d1d5db;
+    background: #f9fafb;
+    cursor: not-allowed;
+}

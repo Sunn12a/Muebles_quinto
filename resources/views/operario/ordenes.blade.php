@@ -1,21 +1,9 @@
-@extends('layouts.operario') {{-- Ajusta si usas otra plantilla base para operarios --}}
+@extends('layouts.operario')
 
 @section('title', 'Órdenes de Trabajo - Muebles Quinto')
 
-{{-- AGREGADO: Se restauró la sección de estilos que se había perdido --}}
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/ordenes_operario.css') }}">
-    <style>
-        /* Estilos interactivos para los botones de la paginación */
-        .pagination-buttons a.page-btn:hover {
-            background-color: #f9fafb !important;
-            border-color: #9ca3af !important;
-            color: #111827 !important;
-        }
-        .pagination-buttons span.page-btn.active {
-            box-shadow: 0 2px 4px rgba(140, 98, 78, 0.2);
-        }
-    </style>
 @endsection
 
 @section('content')
@@ -30,7 +18,6 @@
 
     {{-- SECCIÓN DE TARJETAS KPI --}}
     <div class="cards-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
-        {{-- ÓRDENES A REALIZAR --}}
         <div class="stat-card">
             <div class="icon-container primary-icon">
                 <i data-lucide="clipboard-list" style="width: 22px; height: 22px;"></i>
@@ -41,7 +28,6 @@
             </div>
         </div>
         
-        {{-- EN ESPERA --}}
         <div class="stat-card">
             <div class="icon-container info-icon">
                 <i data-lucide="clock" style="width: 22px; height: 22px;"></i>
@@ -52,7 +38,6 @@
             </div>
         </div>
         
-        {{-- EN FABRICACIÓN --}}
         <div class="stat-card">
             <div class="icon-container warning-icon">
                 <i data-lucide="hammer" style="width: 22px; height: 22px;"></i>
@@ -67,7 +52,7 @@
     {{-- CONTENEDOR PRINCIPAL - LISTADO FILTRADO --}}
     <div class="table-card-container">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Tareas Asignadas</h2>
+            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Órdenes</h2>
             
             <div style="position: relative; width: 320px;">
                 <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
@@ -92,7 +77,6 @@
                             #{{ $orden->id_orden }}
                         </td>
                         <td style="padding: 14px 10px; display: flex; align-items: center; gap: 12px;">
-                            {{-- Icono para ver detalles --}}
                             <button type="button" class="btn-view-specs" 
                                     data-specs="{{ $orden->especificaciones_mueble }}"
                                     data-id="{{ $orden->id_orden }}"
@@ -125,46 +109,38 @@
             </tbody>
         </table>
 
-        {{-- SECCIÓN DE PAGINACIÓN PERSONALIZADA --}}
-        @if($ordenes->hasPages() || $ordenes->total() > 0)
-            <div class="pagination-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #f3f4f6;">
-                {{-- Texto informativo de la izquierda --}}
-                <div class="pagination-info" style="color: #4b5563; font-size: 14px;">
-                    Mostrando del <span style="font-weight: 600; color: #111827;">{{ $ordenes->firstItem() ?? 0 }}</span> 
-                    al <span style="font-weight: 600; color: #111827;">{{ $ordenes->lastItem() ?? 0 }}</span> 
-                    de <span style="font-weight: 600; color: #111827;">{{ $ordenes->total() }}</span> entradas registradas
-                </div>
-
-                {{-- Bloque de botones de la derecha --}}
-                <div class="pagination-buttons" style="display: flex; gap: 4px; align-items: center;">
-                    {{-- Botón Anterior --}}
-                    @if($ordenes->onFirstPage())
-                        <span class="page-btn disabled" style="color: #9ca3af; background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: not-allowed;">Anterior</span>
+        {{-- PAGINACIÓN (mismo patrón que el resto del proyecto) --}}
+        @php $paginator = $ordenes; @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> entradas registradas
+            </div>
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
                     @else
-                        <a href="{{ $ordenes->previousPageUrl() }}" class="page-btn" style="color: #4b5563; background: #ffffff; border: 1px solid #d1d5db; padding: 8px 14px; border-radius: 6px; font-size: 14px; text-decoration: none; transition: background-color 0.2s;">Anterior</a>
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->previousPageUrl() }}">Anterior</a></li>
                     @endif
 
-                    {{-- Elementos de las Páginas Numéricas --}}
-                    @foreach($ordenes->getUrlRange(1, $ordenes->lastPage()) as $page => $url)
-                        @if($page == $ordenes->currentPage())
-                            {{-- Página Activa con el color Marrón de Muebles Quinto --}}
-                            <span class="page-btn active" style="background: #8c624e; color: #ffffff; border: 1px solid #8c624e; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600;">{{ $page }}</span>
+                    @foreach ($paginator->appends(request()->query())->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
                         @else
-                            {{-- Páginas Secundarias --}}
-                            <a href="{{ $url }}" class="page-btn" style="color: #4b5563; background: #ffffff; border: 1px solid #d1d5db; padding: 8px 14px; border-radius: 6px; font-size: 14px; text-decoration: none; transition: background-color 0.2s;">{{ $page }}</a>
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
                         @endif
                     @endforeach
 
-                    {{-- Botón Siguiente --}}
-                    @if($ordenes->hasMorePages())
-                        <a href="{{ $ordenes->nextPageUrl() }}" class="page-btn" style="color: #4b5563; background: #ffffff; border: 1px solid #d1d5db; padding: 8px 14px; border-radius: 6px; font-size: 14px; text-decoration: none; transition: background-color 0.2s;">Siguiente</a>
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->nextPageUrl() }}">Siguiente</a></li>
                     @else
-                        <span class="page-btn disabled" style="color: #9ca3af; background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: not-allowed;">Siguiente</span>
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
                     @endif
-                </div>
-            </div>
-        @endif
-    </div> {{-- Cierre de .table-card-container --}}
+                </ul>
+            @endif
+        </div>
+
+    </div>
 
     {{-- MODAL INTERACTIVO: VER NOTAS TÉCNICAS --}}
     <div class="modal-overlay" id="modalVerSpecs">
@@ -216,11 +192,7 @@
                 rows.forEach(row => {
                     const id = row.querySelector('.search-id').textContent.toLowerCase();
                     const especs = row.querySelector('.search-especs').textContent.toLowerCase();
-                    if (id.includes(query) || especs.includes(query)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
+                    row.style.display = (id.includes(query) || especs.includes(query)) ? '' : 'none';
                 });
             });
 
