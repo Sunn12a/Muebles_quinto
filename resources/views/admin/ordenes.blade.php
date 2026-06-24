@@ -36,8 +36,8 @@
     {{-- ENCABEZADO --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
         <div class="view-title">
-            <h1 style="font-size: 28px; font-weight: 700; color: #4a332d; margin: 0;">Órdenes de Producción</h1>
-            <p style="color: #6b7280; margin: 5px 0 0 0; font-size: 14px;">Gestión y seguimiento de órdenes</p>
+            <h1>Órdenes de Producción</h1>
+            <p>Gestión y seguimiento de órdenes</p>
         </div>
         <button type="button" id="btnOpenModal" class="btn-new-material" 
                 style="background-color: #8c624e; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; transition: background-color 0.2s;"
@@ -89,27 +89,59 @@
     </div>
 
     {{-- CONTENEDOR PRINCIPAL - LISTADO --}}
-    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Órdenes</h2>
-            
-            <div style="position: relative; width: 320px;">
-                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                <input type="text" id="tableSearch" placeholder="Buscar por cliente o especificaciones..." 
-                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
-            </div>
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Listado de Órdenes</h2>
+
+            <form action="{{ route('admin.ordenes') }}" method="GET" class="table-controls-group" id="filterForm" style="display:flex; gap:12px; align-items:center;">
+                <div class="table-search-box" style="width:320px; position: relative;">
+                    <i data-lucide="search" class="search-icon" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por cliente o especificaciones..." 
+                           value="{{ $buscar ?? request('search') ?? '' }}"
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+                </div>
+
+                @if(request('search') || request('id_cliente') || request('estado'))
+                    <a href="{{ route('admin.ordenes') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
         </div>
-        
+
+        <div class="table-responsive">
         <table class="custom-table" id="ordenesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%;">ID</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 22%;">Cliente</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 34%;">Especificaciones del Mueble</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Fecha Entrega</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Valor Cotizado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 14%;">Estado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%; text-align: center;">Acciones</th>
+                <tr>
+                    <th>ID</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownCliente', event)">
+                        <div class="header-filter-trigger">
+                            <span>Cliente</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_cliente') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownCliente" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['id_cliente' => null, 'page' => 1]) }}" class="filter-dropdown-item {{ !request('id_cliente') ? 'selected' : '' }}">⏳ Todos los clientes</a>
+                            @foreach($clientes as $c)
+                                <a href="{{ request()->fullUrlWithQuery(['id_cliente' => $c->id_cliente, 'page' => 1]) }}" class="filter-dropdown-item {{ request('id_cliente') == $c->id_cliente ? 'selected' : '' }}">{{ $c->nombre_completo }}</a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th>Especificaciones del Mueble</th>
+                    <th>Fecha Entrega</th>
+                    <th>Valor Cotizado</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstado', event)">
+                        <div class="header-filter-trigger">
+                            <span>Estado</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownEstado" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['estado' => null, 'page' => 1]) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">⏳ Todos los estados</a>
+                            @foreach($estadosDisponibles as $estado)
+                                <a href="{{ request()->fullUrlWithQuery(['estado' => $estado, 'page' => 1]) }}" class="filter-dropdown-item {{ request('estado') === $estado ? 'selected' : '' }}">{{ $estado }}</a>
+                            @endforeach
+                        </div>
+                    </th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -200,6 +232,41 @@
             @endif
         </div>
     </div>
+        @php
+            $paginator = $ordenes->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
 
     {{-- MODAL 1: NUEVA ÓRDEN DE PRODUCCIÓN --}}
     <div class="modal-overlay" id="modalNuevaOrden">
@@ -343,6 +410,25 @@
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+
+    <script>
+        function toggleFilterMenu(menuId, event) {
+            event.stopPropagation();
+            const menu = document.getElementById(menuId);
+            if (!menu) return;
+
+            // Cerrar otros dropdowns
+            document.querySelectorAll('.filter-dropdown-container').forEach(el => {
+                if (el.id !== menuId) el.style.display = 'none';
+            });
+
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.filter-dropdown-container').forEach(el => el.style.display = 'none');
         });
     </script>
 
