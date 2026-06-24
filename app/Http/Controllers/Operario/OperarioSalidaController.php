@@ -40,14 +40,18 @@ class OperarioSalidaController extends Controller
             ->select('id_orden', 'especificaciones_mueble')
             ->get();
 
-        // Indicadores KPI de Comprobantes
-        $salidasHoy = DB::table('comprobantes_salida')
-            ->whereDate('fecha_emision', Carbon::today())
+        // Indicadores KPI por bitácora (cuenta cada salida individual de cualquier usuario)
+        $salidasHoy = DB::table('bitacora_auditoria')
+            ->where('tabla_afectada', 'consumo_insumos_produccion')
+            ->where('tipo_accion', 'INSERT')
+            ->whereDate('fecha', Carbon::today())
             ->count();
 
-        $salidasEsteMes = DB::table('comprobantes_salida')
-            ->whereMonth('fecha_emision', Carbon::now()->month)
-            ->whereYear('fecha_emision', Carbon::now()->year)
+        $salidasEsteMes = DB::table('bitacora_auditoria')
+            ->where('tabla_afectada', 'consumo_insumos_produccion')
+            ->where('tipo_accion', 'INSERT')
+            ->whereMonth('fecha', Carbon::now()->month)
+            ->whereYear('fecha', Carbon::now()->year)
             ->count();
 
         // 🌟 Retorna la vista correspondiente al módulo de operarios
@@ -96,7 +100,17 @@ class OperarioSalidaController extends Controller
                 'cantidad_descontada' => $request->cantidad_descontada
             ]);
 
-            // 3. Generar comprobante si es la primera salida de la orden
+            // 3. Registrar en bitácora para que los KPIs cuenten correctamente
+            DB::table('bitacora_auditoria')->insert([
+                'fecha'            => Carbon::now()->toDateString(),
+                'hora'             => Carbon::now()->toTimeString(),
+                'id_usuario'       => auth()->id(),
+                'tipo_accion'      => 'INSERT',
+                'tabla_afectada'   => 'consumo_insumos_produccion',
+                'accion_realizada' => 'Se registró salida de ' . $request->cantidad_descontada . ' unidades de ' . $material->nombre_material . ' para la Orden #' . $request->id_orden,
+            ]);
+
+            // 4. Generar comprobante si es la primera salida de la orden
             $existeComprobante = DB::table('comprobantes_salida')
                 ->where('id_orden', $request->id_orden)
                 ->exists();

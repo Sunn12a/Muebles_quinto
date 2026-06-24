@@ -73,14 +73,20 @@ class SalidaController extends Controller
             ->orderBy('id_orden', 'desc')
             ->get();
 
-        // Indicadores corregidos utilizando la fecha del comprobante digital asociado de manera directa
-        $salidasHoy = DB::table('comprobantes_salida')
-            ->whereDate('fecha_emision', Carbon::today())
+        // Indicadores: se cuenta cada INSERT en consumo_insumos_produccion
+        // registrado en la bitácora de auditoría, que guarda la fecha real
+        // de cualquier usuario (admin u operario) sin depender de comprobantes
+        $salidasHoy = DB::table('bitacora_auditoria')
+            ->where('tabla_afectada', 'consumo_insumos_produccion')
+            ->where('tipo_accion', 'INSERT')
+            ->whereDate('fecha', Carbon::today())
             ->count();
 
-        $salidasEsteMes = DB::table('comprobantes_salida')
-            ->whereMonth('fecha_emision', Carbon::now()->month)
-            ->whereYear('fecha_emision', Carbon::now()->year)
+        $salidasEsteMes = DB::table('bitacora_auditoria')
+            ->where('tabla_afectada', 'consumo_insumos_produccion')
+            ->where('tipo_accion', 'INSERT')
+            ->whereMonth('fecha', Carbon::now()->month)
+            ->whereYear('fecha', Carbon::now()->year)
             ->count();
 
         return view('admin.salidas', compact(
@@ -131,7 +137,17 @@ class SalidaController extends Controller
                 'cantidad_descontada' => $request->cantidad_descontada
             ]);
 
-            // 3. Generar comprobante si es la primera salida de la orden
+            // 3. Registrar en bitacora para que los KPIs de hoy/mes cuenten correctamente
+            DB::table('bitacora_auditoria')->insert([
+                'fecha'            => Carbon::now()->toDateString(),
+                'hora'             => Carbon::now()->toTimeString(),
+                'id_usuario'       => auth()->id(),
+                'tipo_accion'      => 'INSERT',
+                'tabla_afectada'   => 'consumo_insumos_produccion',
+                'accion_realizada' => 'Se registró salida de ' . $request->cantidad_descontada . ' unidades de ' . $material->nombre_material . ' para la Orden #' . $request->id_orden,
+            ]);
+
+            // 4. Generar comprobante si es la primera salida de la orden
             $existeComprobante = DB::table('comprobantes_salida')
                 ->where('id_orden', $request->id_orden)
                 ->exists();

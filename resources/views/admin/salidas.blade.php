@@ -208,10 +208,13 @@
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Seleccionar Insumo de Inventario</label>
-                        <select name="id_material" required class="form-modal-control">
+                        <select name="id_material" id="selectMaterial" required class="form-modal-control">
                             <option value="">-- Elegir material disponible --</option>
                             @foreach($materiasPrimas ?? [] as $material)
-                                <option value="{{ $material->id_material }}" {{ old('id_material') == $material->id_material ? 'selected' : '' }}>
+                                <option value="{{ $material->id_material }}"
+                                        data-stock="{{ $material->stock_actual }}"
+                                        data-nombre="{{ $material->nombre_material }}"
+                                        {{ old('id_material') == $material->id_material ? 'selected' : '' }}>
                                     {{ $material->nombre_material }} (Disponibles: {{ $material->stock_actual }} {{ $material->unidad_medida ?? '' }})
                                 </option>
                             @endforeach
@@ -232,7 +235,7 @@
 
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad a Descontar</label>
-                        <input type="number" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control" value="{{ old('cantidad_descontada') }}">
+                        <input type="number" id="inputCantidad" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control" value="{{ old('cantidad_descontada') }}">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -303,6 +306,46 @@
                     });
                 });
             })();
+
+            // Validación de stock en tiempo real (tooltip nativo tipo campo requerido)
+            const selectMaterial = document.getElementById('selectMaterial');
+            const inputCantidad  = document.getElementById('inputCantidad');
+
+            function actualizarValidacionStock() {
+                const opcion    = selectMaterial.options[selectMaterial.selectedIndex];
+                const sinElegir = !opcion || opcion.value === '';
+                const stock     = sinElegir ? null : parseFloat(opcion.dataset.stock ?? 0);
+                const nombre    = sinElegir ? 'este material' : (opcion.dataset.nombre ?? 'este material');
+                const cant      = parseFloat(inputCantidad.value) || 0;
+
+                if (stock === null) {
+                    // Sin material elegido: sin restricción
+                    inputCantidad.removeAttribute('max');
+                    inputCantidad.setCustomValidity('');
+                    return;
+                }
+
+                if (stock === 0) {
+                    // Sin stock en absoluto: bloquear cualquier valor
+                    inputCantidad.max = 0;
+                    inputCantidad.setCustomValidity('No hay stock de ' + nombre + ' ahora mismo (disponible: 0).');
+                } else if (inputCantidad.value !== '' && cant > stock) {
+                    // Stock insuficiente para la cantidad pedida
+                    inputCantidad.max = stock;
+                    inputCantidad.setCustomValidity('No hay tanto stock de ' + nombre + ' ahora mismo (disponible: ' + stock + ').');
+                } else {
+                    inputCantidad.max = stock;
+                    inputCantidad.setCustomValidity('');
+                }
+            }
+
+            selectMaterial.addEventListener('change', function() {
+                inputCantidad.value = '';
+                inputCantidad.setCustomValidity('');
+                actualizarValidacionStock();
+            });
+
+            inputCantidad.addEventListener('input', actualizarValidacionStock);
 
             // Cerrar modales limpiamente usando las clases correspondientes
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {

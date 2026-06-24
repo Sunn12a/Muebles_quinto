@@ -101,38 +101,41 @@
             </tbody>
         </table>
 
-        {{-- 🌟 NUEVA COMPONENTE DE PAGINACIÓN MANUAL ADAPTADA AL DISEÑO --}}
-        @if($salidas->hasPages())
-            <div class="custom-pagination-container">
-                <div class="pagination-info">
-                    Mostrando del <span>{{ $salidas->firstItem() }}</span> al <span>{{ $salidas->lastItem() }}</span> de <span>{{ $salidas->total() }}</span> entradas registradas
-                </div>
-                <ul class="pagination-buttons">
+        @php
+            $paginator = $salidas->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
                     {{-- Botón Anterior --}}
-                    @if ($salidas->onFirstPage())
-                        <li class="disabled"><span>Anterior</span></li>
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
                     @else
-                        <li><a href="{{ $salidas->previousPageUrl() }}" rel="prev">Anterior</a></li>
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
                     @endif
 
-                    {{-- Elementos de Páginas Numéricas --}}
-                    @foreach ($salidas->getUrlRange(1, $salidas->lastPage()) as $page => $url)
-                        @if ($page == $salidas->currentPage())
-                            <li class="active"><span>{{ $page }}</span></li>
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
                         @else
-                            <li><a href="{{ $url }}">{{ $page }}</a></li>
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
                         @endif
                     @endforeach
 
                     {{-- Botón Siguiente --}}
-                    @if ($salidas->hasMorePages())
-                        <li><a href="{{ $salidas->nextPageUrl() }}" rel="next">Siguiente</a></li>
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
                     @else
-                        <li class="disabled"><span>Siguiente</span></li>
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
                     @endif
                 </ul>
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
 
     {{-- MODAL 1: REGISTRAR NUEVA SALIDA --}}
@@ -147,10 +150,12 @@
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Seleccionar Insumo de Inventario</label>
-                        <select name="id_material" required class="form-modal-control">
+                        <select name="id_material" id="selectMaterial" required class="form-modal-control">
                             <option value="">-- Elegir material disponible --</option>
                             @foreach($materiasPrimas ?? [] as $material)
-                                <option value="{{ $material->id_material }}">
+                                <option value="{{ $material->id_material }}"
+                                        data-stock="{{ $material->stock_actual }}"
+                                        data-nombre="{{ $material->nombre_material }}">
                                     {{ $material->nombre_material }} (Disponibles: {{ $material->stock_actual }} {{ $material->unidad_medida ?? '' }})
                                 </option>
                             @endforeach
@@ -171,7 +176,7 @@
 
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad a Descontar</label>
-                        <input type="number" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control">
+                        <input type="number" id="inputCantidad" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -222,6 +227,43 @@
                     modalNotas.classList.add('show');
                 });
             });
+
+            // Validación de stock en tiempo real (tooltip nativo tipo campo requerido)
+            const selectMaterial = document.getElementById('selectMaterial');
+            const inputCantidad  = document.getElementById('inputCantidad');
+
+            function actualizarValidacionStock() {
+                const opcion    = selectMaterial.options[selectMaterial.selectedIndex];
+                const sinElegir = !opcion || opcion.value === '';
+                const stock     = sinElegir ? null : parseFloat(opcion.dataset.stock ?? 0);
+                const nombre    = sinElegir ? 'este material' : (opcion.dataset.nombre ?? 'este material');
+                const cant      = parseFloat(inputCantidad.value) || 0;
+
+                if (stock === null) {
+                    inputCantidad.removeAttribute('max');
+                    inputCantidad.setCustomValidity('');
+                    return;
+                }
+
+                if (stock === 0) {
+                    inputCantidad.max = 0;
+                    inputCantidad.setCustomValidity('No hay stock de ' + nombre + ' ahora mismo (disponible: 0).');
+                } else if (inputCantidad.value !== '' && cant > stock) {
+                    inputCantidad.max = stock;
+                    inputCantidad.setCustomValidity('No hay tanto stock de ' + nombre + ' ahora mismo (disponible: ' + stock + ').');
+                } else {
+                    inputCantidad.max = stock;
+                    inputCantidad.setCustomValidity('');
+                }
+            }
+
+            selectMaterial.addEventListener('change', function() {
+                inputCantidad.value = '';
+                inputCantidad.setCustomValidity('');
+                actualizarValidacionStock();
+            });
+
+            inputCantidad.addEventListener('input', actualizarValidacionStock);
 
             // Cerrar cualquier modal abierto
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
