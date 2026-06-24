@@ -187,26 +187,26 @@
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Cédula o NIT</label>
+                        <label class="form-modal-label">Cédula o NIT*</label>
                         <input type="text" name="cedula_nit" required 
                                pattern="(?:\d+|\d{4,10}-\d)" 
                                title="Ingrese solo números o un formato NIT válido (Ej: 900123456-1)" 
                                placeholder="Ej: 1023456 o 900123456-1" class="form-modal-control" value="{{ old('cedula_nit') }}">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Nombre Completo o Razón Social</label>
+                        <label class="form-modal-label">Nombre Completo o Razón Social*</label>
                         <input type="text" name="nombre_completo" required placeholder="Ej: Juan Pérez" class="form-modal-control" value="{{ old('nombre_completo') }}">
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 24px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Teléfono de Contacto</label>
+                            <label class="form-modal-label">Teléfono de Contacto*</label>
                             <input type="text" name="telefono" required 
                                    pattern="\+?\d{7,14}" 
                                    title="Ingrese solo números entre 7 y 14 dígitos" 
                                    placeholder="Ej: 3157654321" class="form-modal-control" value="{{ old('telefono') }}">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Correo Electrónico</label>
+                            <label class="form-modal-label">Correo Electrónico*</label>
                             <input type="email" name="correo_electronico" required placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
                         </div>
                     </div>
@@ -232,24 +232,24 @@
                 @method('PUT')
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Cédula o NIT</label>
+                        <label class="form-modal-label">Cédula o NIT*</label>
                         <input type="text" name="cedula_nit" id="edit_cedula_nit" required 
                                pattern="(?:\d+|\d{4,10}-\d)" 
                                title="Ingrese solo números o un formato NIT válido (Ej: 900123456-1)" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Nombre Completo o Razón Social</label>
+                        <label class="form-modal-label">Nombre Completo o Razón Social*</label>
                         <input type="text" name="nombre_completo" id="edit_nombre_completo" required class="form-modal-control">
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 24px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Teléfono de Contacto</label>
+                            <label class="form-modal-label">Teléfono de Contacto*</label>
                             <input type="text" name="telefono" id="edit_telefono" required 
                                    pattern="\+?\d{7,14}" 
                                    title="Ingrese solo números entre 7 y 14 dígitos" class="form-modal-control">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Correo Electrónico</label>
+                            <label class="form-modal-label">Correo Electrónico*</label>
                             <input type="email" name="correo_electronico" id="edit_correo_electronico" required class="form-modal-control">
                         </div>
                     </div>

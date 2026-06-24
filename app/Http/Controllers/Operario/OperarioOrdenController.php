@@ -11,14 +11,22 @@ class OperarioOrdenController extends Controller
     /**
      * Muestra el listado de órdenes asignadas al operario con paginación
      */
-    public function index()
+    public function index(Request $request)
     {
         // 1. Reemplazamos ->get() por ->paginate(10) para limitar a 10 registros por página
-        $ordenes = DB::table('ordenes_produccion')
+        $query = DB::table('ordenes_produccion')
             ->select('id_orden', 'especificaciones_mueble', 'fecha_entrega', 'estado_pedido')
-            ->whereIn('estado_pedido', ['En Espera', 'En Fabricación'])
-            ->orderBy('id_orden', 'asc')
-            ->paginate(10); // <-- Cambiado aquí
+            ->orderBy('id_orden', 'asc');
+
+        // Aplicar filtro por estado si se recibe por query string
+        if ($request->filled('estado')) {
+            $query->where('estado_pedido', $request->input('estado'));
+        } else {
+            // Por defecto, mostrar los estados relevantes para operario
+            $query->whereIn('estado_pedido', ['En Espera', 'En Fabricación']);
+        }
+
+        $ordenes = $query->paginate(10);
 
         // 2. Los KPIs siguen contando el total general de la base de datos
         $enEspera = DB::table('ordenes_produccion')->where('estado_pedido', 'En Espera')->count();

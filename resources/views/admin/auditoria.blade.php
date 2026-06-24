@@ -57,13 +57,14 @@
 
     <div class="auditoria-table-container">
         
-        <form action="{{ route('admin.auditoria') }}" method="GET" class="table-actions-bar">
-            <div class="search-box-wrapper">
-                <i data-lucide="search" class="search-icon"></i>
-                <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Buscar por usuario o acción..." class="search-input" onchange="this.form.submit()">
+        <div class="table-actions-bar" style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <div style="position: relative; flex: 1; max-width: 400px;">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                <input type="text" id="tableSearch" placeholder="Buscar por usuario o tipo de acción..." 
+                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
             </div>
-            <div class="filter-dropdown-wrapper">
-                <select name="tabla" class="filter-select" onchange="this.form.submit()">
+            <form action="{{ route('admin.auditoria') }}" method="GET" style="display: flex; align-items: center;">
+                <select name="tabla" class="filter-select" onchange="this.form.submit()" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; background-color: white;">
                     <option value="">Todas las tablas</option>
                     <option value="clientes" {{ $tablaFiltro == 'clientes' ? 'selected' : '' }}>clientes</option>
                     <option value="herramientas_maquinaria" {{ $tablaFiltro == 'herramientas_maquinaria' ? 'selected' : '' }}>herramientas_maquinaria</option>
@@ -74,8 +75,8 @@
                     <option value="transacciones_abonos" {{ $tablaFiltro == 'transacciones_abonos' ? 'selected' : '' }}>transacciones_abonos</option>
                     <option value="usuarios" {{ $tablaFiltro == 'usuarios' ? 'selected' : '' }}>usuarios</option>
                 </select>
-            </div>
-        </form>
+            </form>
+        </div>
 
         <div class="responsive-table-wrapper">
             <table class="auditoria-table">
@@ -91,12 +92,12 @@
                 </thead>
                 <tbody>
                     @forelse($registros as $reg)
-                        <tr>
+                        <tr class="auditoria-row">
                             <td class="text-muted">{{ $reg->fecha }}</td>
                             <td class="text-muted">{{ $reg->hora }}</td>
-                            <td class="font-medium">{{ $reg->nombre_usuario }}</td>
+                            <td class="font-medium search-usuario">{{ $reg->nombre_usuario }}</td>
                             <td>
-                                <span class="badge badge-{{ strtolower($reg->tipo_accion) }}">
+                                <span class="badge badge-{{ strtolower($reg->tipo_accion) }} search-tipo-accion" style="display: inline-block;">
                                     {{ $reg->tipo_accion }}
                                 </span>
                             </td>
@@ -152,4 +153,26 @@
 </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('tableSearch');
+        const rows = document.querySelectorAll('.auditoria-row');
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            rows.forEach(row => {
+                const usuario = row.querySelector('.search-usuario').textContent.toLowerCase();
+                const tipoAccion = row.querySelector('.search-tipo-accion').textContent.toLowerCase();
+                if (usuario.includes(query) || tipoAccion.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+</script>
 @endsection

@@ -341,18 +341,16 @@
                 </div>
                 <div class="footer-right">
                     <div class="total-box">
-                        <span class="total-label">Total Financiado</span>
+                        <span class="total-label">Valor Total del Mueble</span>
                         <span class="total-val">${{ number_format($comprobante->valor_total_cotizado, 2) }}</span>
                     </div>
                 </div>
             </div>
 
-            <div class="signatures-container">
-                <div class="signature-line">
-                    <span>Entregado por (Muebles Quinto)</span>
-                </div>
-                <div class="signature-line">
-                    <span>Recibido Conforme (Cliente)</span>
+            <div class="signatures-container" style="margin-top:40px; text-align: center;">
+                <div style="display:inline-flex; flex-direction:column; align-items:center; gap:8px;">
+                    <img src="{{ asset('img/firma.png') }}" alt="Firma" style="max-width:220px; height:auto; display:block;">
+                    <span style="border-top:1px solid #A0AEC0; padding-top:8px; width:220px; display:block; text-align:center; color:#718096;">Entregado por (Muebles Quinto)</span>
                 </div>
             </div>
 

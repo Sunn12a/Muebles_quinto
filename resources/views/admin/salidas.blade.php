@@ -207,7 +207,7 @@
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Seleccionar Insumo de Inventario</label>
+                        <label class="form-modal-label">Seleccionar Insumo de Inventario*</label>
                         <select name="id_material" id="selectMaterial" required class="form-modal-control">
                             <option value="">-- Elegir material disponible --</option>
                             @foreach($materiasPrimas ?? [] as $material)
@@ -222,7 +222,7 @@
                     </div>
 
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Vincular a Orden de Producción Destino</label>
+                        <label class="form-modal-label">Vincular a Orden de Producción Destino*</label>
                         <select name="id_orden" required class="form-modal-control">
                             <option value="">-- Elegir la orden de fabricación --</option>
                             @foreach($ordenesActivas ?? [] as $orden)
@@ -234,7 +234,7 @@
                     </div>
 
                     <div style="margin-bottom: 24px;">
-                        <label class="form-modal-label">Cantidad a Descontar</label>
+                        <label class="form-modal-label">Cantidad a Descontar*</label>
                         <input type="number" id="inputCantidad" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control" value="{{ old('cantidad_descontada') }}">
                     </div>
                 </div>

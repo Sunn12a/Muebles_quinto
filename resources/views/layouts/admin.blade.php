@@ -47,88 +47,101 @@
                     </a>
                 </li>
                 
-                <li class="{{ (request()->routeIs('admin.inventario.index') || request()->routeIs('admin.inventario.create') || request()->routeIs('admin.inventario.edit') || request()->routeIs('admin.inventario.show')) ? 'active' : '' }}">
-                    <a href="{{ route('admin.inventario.index') }}">
-                        <i data-lucide="package"></i>
-                        <span class="menu-text">Materias Primas</span>
-                    </a>
-                </li>
-                
                 <li class="{{ request()->routeIs('admin.proveedores*') ? 'active' : '' }}">
                     <a href="{{ route('admin.proveedores') }}">
                         <i data-lucide="handshake"></i>
                         <span class="menu-text">Proveedores</span>
                     </a>
                 </li>
+
+                <li class="{{ (request()->routeIs('admin.inventario.index') || request()->routeIs('admin.inventario.create') || request()->routeIs('admin.inventario.edit') || request()->routeIs('admin.inventario.show')) ? 'active' : '' }}">
+                    <a href="{{ route('admin.inventario.index') }}">
+                        <i data-lucide="package"></i>
+                        <span class="menu-text">Materias Primas</span>
+                    </a>
+                </li>
+
                 <li class="{{ request()->routeIs('admin.entradas*') ? 'active' : '' }}">
                     <a href="{{ route('admin.entradas') }}">
                         <i data-lucide="trending-up"></i>
                         <span class="menu-text">Entradas Inventario</span>
                     </a>
                 </li>
-                <li class="{{ request()->routeIs('admin.salidas.index*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.salidas.index') }}">
-                        <i data-lucide="trending-down"></i>
-                        <span class="menu-text">Salidas Inventario</span>
-                    </a>
-                </li>
+
                 <li class="{{ request()->routeIs('admin.inventario.alertas') ? 'active' : '' }}">
                     <a href="{{ route('admin.inventario.alertas') }}">
                         <i data-lucide="triangle-alert"></i>
                         <span class="menu-text">Alertas de Stock</span>
                     </a>
                 </li>
+
                 <li class="{{ request()->routeIs('admin.equipos.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.equipos.index') }}">
                         <i data-lucide="wrench"></i>
                         <span class="menu-text">Equipos</span>
                     </a>
                 </li>
+
                 <li class="{{ request()->routeIs('admin.mantenimientos.index') ? 'active' : '' }}">
                     <a href="{{ route('admin.mantenimientos.index') }}" class="sidebar-link">
                         <i data-lucide="settings"></i>
                         <span class="menu-text">Mantenimientos</span>
                     </a>
                 </li>
+
                 <li class="{{ request()->routeIs('admin.clientes*') ? 'active' : '' }}">
                     <a href="{{ route('admin.clientes') }}">
                         <i data-lucide="users"></i>
                         <span class="menu-text">Clientes</span>
                     </a>
                 </li>
+
                 <li class="{{ request()->routeIs('admin.ordenes*') ? 'active' : '' }}">
                     <a href="{{ route('admin.ordenes') }}">
                         <i data-lucide="clipboard-list"></i>
                         <span class="menu-text">Órdenes Producción</span>
                     </a>
                 </li>
+
+                <li class="{{ request()->routeIs('admin.salidas.index*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.salidas.index') }}">
+                        <i data-lucide="trending-down"></i>
+                        <span class="menu-text">Salidas Inventario</span>
+                    </a>
+                </li>
+
                 <li class="{{ request()->routeIs('admin.abonos*') ? 'active' : '' }}">
                     <a href="{{ route('admin.abonos') }}">
                         <i data-lucide="dollar-sign"></i>
                         <span class="menu-text">Pagos y Abonos</span>
                     </a>
                 </li>
+
                 <li class="{{ request()->routeIs('admin.comprobantes*') ? 'active' : '' }}">
                     <a href="{{ route('admin.comprobantes') }}">
                         <i data-lucide="file-check"></i>
                         <span class="menu-text">Comprobantes</span>
                     </a>
                 </li>
+
+                <li class="{{ request()->routeIs('admin.reportes*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.reportes.index') }}">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span class="menu-text">Reportes</span>
+                    </a>
+                </li>
+
                 <li class="{{ request()->routeIs('admin.auditoria') ? 'active' : '' }}">
                     <a href="{{ route('admin.auditoria') }}">
                         <i data-lucide="history"></i>
                         <span class="menu-text">Auditoría</span>
                     </a>
                 </li>
+                
                 <li class="{{ request()->routeIs('admin.usuarios*') ? 'active' : '' }}">
                     <a href="{{ route('admin.usuarios.index') }}">
                         <i data-lucide="user-cog"></i>
                         <span class="menu-text">Usuarios</span>
-                    </a>
-                <li class="{{ request()->routeIs('admin.reportes*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.reportes.index') }}">
-                        <i data-lucide="bar-chart-3"></i>
-                        <span class="menu-text">Reportes</span>
                     </a>
                 </li>
             </ul>

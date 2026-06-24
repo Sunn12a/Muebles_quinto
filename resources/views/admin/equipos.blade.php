@@ -260,11 +260,11 @@
             <div class="modal-body">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="codigo_interno">Código Interno</label>
+                        <label for="codigo_interno">Código Interno*</label>
                         <input type="text" name="codigo_interno" id="codigo_interno" required placeholder="Ej: EQ-001">
                     </div>
                     <div class="form-group">
-                        <label for="nombre">Nombre del Equipo</label>
+                        <label for="nombre">Nombre del Equipo*</label>
                         <input type="text" name="nombre" id="nombre" required placeholder="Ej: Sierra Circular">
                     </div>
                     <div class="form-group">
@@ -272,7 +272,7 @@
                         <input type="text" name="marca" id="marca" placeholder="Bosch, Makita...">
                     </div>
                     <div class="form-group">
-                        <label for="categoria">Categoría</label>
+                        <label for="categoria">Categoría*</label>
                         <select name="categoria" id="categoria" required>
                             <option value="" disabled selected>Seleccionar</option>
                             <option value="Herramienta">Herramienta</option>
@@ -284,7 +284,7 @@
                         <input type="date" name="fecha_adquisicion" id="fecha_adquisicion">
                     </div>
                     <div class="form-group">
-                        <label for="estado_operativo">Estado Operativo</label>
+                        <label for="estado_operativo">Estado Operativo*</label>
                         <select name="estado_operativo" id="estado_operativo" required>
                             <option value="" disabled selected>Seleccionar</option>
                             <option value="Disponible">Disponible</option>
@@ -294,7 +294,7 @@
                     </div>
                 </div>
                 <div class="form-group full-width">
-                    <label for="id_proveedor">Proveedor</label>
+                    <label for="id_proveedor">Proveedor*</label>
                     <select name="id_proveedor" id="id_proveedor" required>
                         <option value="" disabled selected>Seleccionar proveedor</option>
                         @foreach($proveedores as $proveedor)
@@ -324,11 +324,11 @@
             <div class="modal-body">
                 <div class="form-grid" style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
                     <div class="form-group">
-                        <label for="edit_codigo_interno">Código Interno</label>
+                        <label for="edit_codigo_interno">Código Interno*</label>
                         <input type="text" id="edit_codigo_interno" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
                     </div>
                     <div class="form-group">
-                        <label for="edit_nombre">Nombre del Equipo</label>
+                        <label for="edit_nombre">Nombre del Equipo*</label>
                         <input type="text" id="edit_nombre" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
                     </div>
                 </div>
@@ -339,7 +339,7 @@
                         <input type="text" name="marca" id="edit_marca" placeholder="Bosch, Makita...">
                     </div>
                     <div class="form-group">
-                        <label for="edit_categoria">Categoría</label>
+                        <label for="edit_categoria">Categoría*</label>
                         <select name="categoria" id="edit_categoria" required>
                             <option value="Herramienta">Herramienta</option>
                             <option value="Maquinaria">Maquinaria</option>
@@ -350,7 +350,7 @@
                         <input type="date" name="fecha_adquisicion" id="edit_fecha_adquisicion">
                     </div>
                     <div class="form-group">
-                        <label for="edit_estado_operativo">Estado Operativo</label>
+                        <label for="edit_estado_operativo">Estado Operativo*</label>
                         <select name="estado_operativo" id="edit_estado_operativo" required>
                             <option value="Disponible">Disponible</option>
                             <option value="En Reparación">En Reparación</option>
@@ -360,7 +360,7 @@
                 </div>
 
                 <div class="form-group full-width">
-                    <label for="edit_id_proveedor">Proveedor</label>
+                    <label for="edit_id_proveedor">Proveedor*</label>
                     <select name="id_proveedor" id="edit_id_proveedor" required>
                         @foreach($proveedores as $proveedor)
                             <option value="{{ $proveedor->id_proveedor }}">{{ $proveedor->nombre_proveedor }}</option>

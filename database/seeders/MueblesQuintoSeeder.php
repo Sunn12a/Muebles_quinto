@@ -42,6 +42,8 @@ class MueblesQuintoSeeder extends Seeder
             'estado' => 'Activo',
         ]);
 
+        
+
         // 3. REACTIVAR las restricciones de llaves foráneas para devolver el comportamiento normal de MySQL
         DB::statement('SET FOREIGN_KEY_CHECKS = 1;');
     }

@@ -203,16 +203,16 @@
                 <div class="modal-body">
                     <div style="display: flex; gap: 16px; margin-bottom: 16px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Número de Documento (Factura)</label>
+                            <label class="form-modal-label">Número de Documento (Factura)*</label>
                             <input type="text" name="numero_documento" required placeholder="FAC-1234" class="form-modal-control">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha de Ingreso</label>
+                            <label class="form-modal-label">Fecha de Ingreso*</label>
                             <input type="date" name="fecha_ingreso" value="{{ date('Y-m-d') }}" required class="form-modal-control">
                         </div>
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Material</label>
+                        <label class="form-modal-label">Material*</label>
                         <select name="id_material" required class="form-modal-control">
                             <option value="">Seleccionar material</option>
                             @foreach($materiasPrimas ?? [] as $material)
@@ -221,11 +221,11 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 24px;">
-                        <label class="form-modal-label">Cantidad Ingresada</label>
+                        <label class="form-modal-label">Cantidad Ingresada*</label>
                         <input type="number" name="cantidad_ingresada" min="1" step="any" required placeholder="0" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Precio Unitario ($)</label>
+                        <label class="form-modal-label">Precio Unitario ($)*</label>
                         <input type="number" name="precio_unitario" id="precio_unitario" step="0.01" min="0" required placeholder="0.00" class="form-modal-control" oninput="calcularSubtotalCrear()">
                     </div>
                     <div style="margin-bottom: 16px;">
@@ -256,16 +256,16 @@
                 <div class="modal-body">
                     <div style="display: flex; gap: 16px; margin-bottom: 16px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Número de Documento (Factura)</label>
+                            <label class="form-modal-label">Número de Documento (Factura)*</label>
                             <input type="text" name="numero_documento" id="edit_numero_documento" required class="form-modal-control">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha de Ingreso</label>
+                            <label class="form-modal-label">Fecha de Ingreso*</label>
                             <input type="date" name="fecha_ingreso" id="edit_fecha_ingreso" required class="form-modal-control">
                         </div>
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Material</label>
+                        <label class="form-modal-label">Material*</label>
                         <select name="id_material" id="edit_id_material" required class="form-modal-control">
                             @foreach($materiasPrimas ?? [] as $material)
                                 <option value="{{ $material->id_material }}">{{ $material->nombre_material }}</option>
@@ -273,11 +273,11 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 24px;">
-                        <label class="form-modal-label">Cantidad Ingresada</label>
+                        <label class="form-modal-label">Cantidad Ingresada*</label>
                         <input type="number" name="cantidad_ingresada" id="edit_cantidad_ingresada" min="1" step="any" required class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Precio Unitario ($)</label>
+                        <label class="form-modal-label">Precio Unitario ($)*</label>
                         <input type="number" name="precio_unitario" id="edit_precio_unitario" step="0.01" min="0" required class="form-modal-control" oninput="calcularSubtotalEditar()">
                     </div>
                     <div style="margin-bottom: 16px;">

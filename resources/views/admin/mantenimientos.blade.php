@@ -190,7 +190,7 @@
             @csrf
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="id_equipo">Equipo</label>
+                    <label for="id_equipo">Equipo*</label>
                     <select name="id_equipo" id="id_equipo" required>
                         <option value="" disabled selected>Seleccionar equipo</option>
                         @if(isset($equipos))
@@ -202,12 +202,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="fecha_programada">Fecha Programada</label>
+                    <label for="fecha_programada">Fecha Programada*</label>
                     <input type="date" name="fecha_programada" id="fecha_programada" min="{{ date('Y-m-d') }}" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="costo">Costo Estimado</label>
+                    <label for="costo">Costo Estimado*</label>
                     <input type="number" name="costo" id="costo" placeholder="Ej: 120000" min="0" required>
                 </div>
 
@@ -277,13 +277,13 @@
             @method('PUT')
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="edit_equipo_nombre">Equipo</label>
+                    <label for="edit_equipo_nombre">Equipo*</label>
                     <input type="text" id="edit_equipo_nombre" class="input-readonly" readonly>
                     <input type="hidden" name="id_equipo" id="edit_id_equipo_hidden">
                 </div>
 
                 <div class="form-group">
-                    <label for="edit_fecha_programada">Fecha Programada</label>
+                    <label for="edit_fecha_programada">Fecha Programada*</label>
                     <input type="date" name="fecha_programada" id="edit_fecha_programada" min="{{ date('Y-m-d') }}" required>
                 </div>
 
@@ -293,7 +293,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="edit_costo">Costo</label>
+                    <label for="edit_costo">Costo*</label>
                     <input type="number" name="costo" id="edit_costo" min="0" required>
                 </div>
 

@@ -296,11 +296,11 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Monto del Abono ($)</label>
+                        <label class="form-modal-label">Monto del Abono ($)*</label>
                         <input type="number" name="monto_abonado" step="any" min="1" required placeholder="Ej: 1500000" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 20px;">
-                        <label class="form-modal-label">Fecha del Pago</label>
+                        <label class="form-modal-label">Fecha del Pago*</label>
                         <input type="date" name="fecha_pago" value="{{ date('Y-m-d') }}" required class="form-modal-control">
                     </div>
                 </div>

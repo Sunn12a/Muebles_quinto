@@ -150,8 +150,11 @@
                         <td class="search-cliente">
                             {{ $orden->nombre_cliente }}
                         </td>
-                        <td class="search-especs" style="padding: 14px 10px; color: #4b5563; font-size: 13px; line-height: 1.4; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $orden->especificaciones_mueble }}">
-                            {{ $orden->especificaciones_mueble }}
+                        <td style="padding: 14px 10px; text-align: center;">
+                            <span class="search-especs" style="display: none;">{{ $orden->especificaciones_mueble }}</span>
+                            <button type="button" class="btn-specs-viewer" title="Ver Especificaciones" onclick="abrirModalEspecificaciones('{{ addslashes($orden->especificaciones_mueble) }}')" style="background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">
+                                <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            </button>
                         </td>
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
                             {{ $orden->fecha_entrega }} {{-- Adaptado --}}
@@ -396,8 +399,54 @@
                     event.stopPropagation();
                 });
             });
+
+            // Función para abrir modal de especificaciones
+            window.abrirModalEspecificaciones = function(textoEspecificaciones) {
+                const contenedorEspecificaciones = document.getElementById('textEspecificaciones');
+                const modal = document.getElementById('modalEspecificaciones');
+                
+                if (textoEspecificaciones && textoEspecificaciones.trim() !== '') {
+                    contenedorEspecificaciones.textContent = textoEspecificaciones;
+                    contenedorEspecificaciones.style.fontStyle = 'normal';
+                    contenedorEspecificaciones.style.color = '#495057';
+                } else {
+                    contenedorEspecificaciones.textContent = 'Sin especificaciones registradas para esta orden.';
+                    contenedorEspecificaciones.style.fontStyle = 'italic';
+                    contenedorEspecificaciones.style.color = '#9ca3af';
+                }
+                
+                modal.classList.add('show');
+            };
+
+            // Cerrar modal de especificaciones
+            const modalEspecificaciones = document.getElementById('modalEspecificaciones');
+            if (modalEspecificaciones) {
+                document.querySelectorAll('#modalEspecificaciones .btnCloseModalGeneric, #modalEspecificaciones .btnCancelModalGeneric').forEach(button => {
+                    button.addEventListener('click', () => modalEspecificaciones.classList.remove('show'));
+                });
+            }
         });
     </script>
+
+    {{-- MODAL: VER ESPECIFICACIONES DEL MUEBLE --}}
+    <div class="modal-overlay" id="modalEspecificaciones">
+        <div class="modal-container" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Especificaciones del Mueble</h2>
+                <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 16px;">
+                    <label style="font-weight: 600; margin-bottom: 10px; display: block; color: #4b5563; font-size: 14px;">Detalles y especificaciones completas:</label>
+                    <div id="textEspecificaciones" style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 14px; font-size: 14px; color: #495057; line-height: 1.6; white-space: pre-wrap; min-height: 150px; max-height: 400px; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btnCancelModalGeneric">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
     {{-- ESTILOS CSS --}}
     <style>
@@ -427,5 +476,8 @@
         .filter-dropdown-item { display: block; padding: 10px 14px; font-size: 13px; color: #374151; text-decoration: none; }
         .filter-dropdown-item:hover { background: #f8fafc; }
         .filter-dropdown-item.selected { background: #f1f5f9; font-weight: 700; color: #111827; }
+        
+        .btn-specs-viewer { background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s; }
+        .btn-specs-viewer:hover { background-color: #f3f4f6; color: #8c624e; }
     </style>
 @endsection
