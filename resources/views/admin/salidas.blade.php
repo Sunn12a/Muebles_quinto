@@ -172,7 +172,6 @@
                 @endforelse
             </tbody>
         </table>
-<<<<<<< HEAD
 
         @php
             $paginator = $salidas->appends(request()->query());
@@ -193,22 +192,6 @@
 
                     {{-- Iteración de Páginas Numéricas --}}
                     @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
-=======
-        @php $paginator = $salidas; @endphp
-        <div class="custom-pagination-container" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
-            <div class="pagination-info-text">
-                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> salidas registradas
-            </div>
-            @if ($paginator->hasPages())
-                <ul class="custom-pagination-list" style="display:flex; gap:6px; list-style:none; padding:0; margin:0;">
-                    @if ($paginator->onFirstPage())
-                        <li class="pagination-node disabled"><span>Anterior</span></li>
-                    @else
-                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->previousPageUrl() }}">Anterior</a></li>
-                    @endif
-
-                    @foreach ($paginator->appends(request()->query())->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
->>>>>>> 2526f2a4408c271cbdc7db8a0bd8d33a12df4416
                         @if ($page == $paginator->currentPage())
                             <li class="pagination-node active"><span>{{ $page }}</span></li>
                         @else
@@ -216,14 +199,9 @@
                         @endif
                     @endforeach
 
-<<<<<<< HEAD
                     {{-- Botón Siguiente --}}
                     @if ($paginator->hasMorePages())
                         <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
-=======
-                    @if ($paginator->hasMorePages())
-                        <li class="pagination-node"><a href="{{ $paginator->appends(request()->query())->nextPageUrl() }}">Siguiente</a></li>
->>>>>>> 2526f2a4408c271cbdc7db8a0bd8d33a12df4416
                     @else
                         <li class="pagination-node disabled"><span>Siguiente</span></li>
                     @endif
