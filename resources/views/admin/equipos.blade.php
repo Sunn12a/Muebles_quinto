@@ -96,14 +96,12 @@
         <div class="table-card-header">
             <h2>Listado de Equipos</h2>
             
-            <form action="{{ route('admin.equipos.index') }}" method="GET" class="table-controls-group" id="filterForm">
-                <div class="table-search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input 
-                        type="text" 
-                        name="search" 
-                        placeholder="Buscar por nombre o código..." 
-                        value="{{ $buscar ?? request('search') ?? '' }}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 360px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por código, nombre, estado o proveedor..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                           value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
 
                 @if(request('search') || request('marca') || request('categoria') || request('estado_operativo') || request('id_proveedor'))
@@ -111,7 +109,7 @@
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
-            </form>
+            </div>
         </div>
 
         <table class="custom-table">
@@ -174,41 +172,24 @@
                             @endforeach
                         </div>
                     </th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownProveedor', event)">
-                        <div class="header-filter-trigger">
-                            <span>Proveedor</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_proveedor') ? 'active-filter' : '' }}"></i>
-                        </div>
-                        <div id="dropdownProveedor" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => null, 'page' => 1]) }}" 
-                               class="filter-dropdown-item {{ !request('id_proveedor') ? 'selected' : '' }}">
-                               ⏳ Todos los proveedores
-                            </a>
-                            @foreach($proveedores as $prov)
-                               <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => $prov->id_proveedor, 'page' => 1]) }}" 
-                                  class="filter-dropdown-item {{ request('id_proveedor') == $prov->id_proveedor ? 'selected' : '' }}">
-                                  {{ $prov->nombre_proveedor }}
-                               </a>
-                            @endforeach
-                        </div>
-                    </th>
+                    <th>Proveedor</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($equipos as $equipo)
-                <tr id="row-{{ $equipo->id_equipo }}">
-                    <td>{{ $equipo->codigo_interno }}</td>
-                    <td>{{ $equipo->nombre }}</td>
+                <tr id="row-{{ $equipo->id_equipo }}" class="equipo-row">
+                    <td class="search-codigo">{{ $equipo->codigo_interno }}</td>
+                    <td class="search-nombre">{{ $equipo->nombre }}</td>
                     <td>{{ $equipo->marca ?? 'N/A' }}</td>
                     <td><span class="badge badge-categoria">{{ $equipo->categoria }}</span></td>
                     <td>{{ $equipo->fecha_adquisicion ?? 'N/A' }}</td>
-                    <td>
+                    <td class="search-estado">
                         <span class="badge status-{{ Str::slug($equipo->estado_operativo, '-') }}">
                             {{ $equipo->estado_operativo }}
                         </span>
                     </td>
-                    <td>{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
+                    <td class="search-proveedor">{{ $equipo->nombre_proveedor ?? 'N/A' }}</td>
                     <td>
                         <div class="actions-cell">
                             <button class="action-square-btn" 
@@ -436,6 +417,28 @@
     document.addEventListener('click', function() {
         document.querySelectorAll('.filter-dropdown-container').forEach(el => {
             el.style.display = 'none';
+        });
+    });
+
+    // Búsqueda en vivo para equipos (código, nombre, estado operativo, proveedor)
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('tableSearch');
+        const rows = document.querySelectorAll('.equipo-row');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            const q = this.value.toLowerCase().trim();
+            rows.forEach(row => {
+                const codigo = (row.querySelector('.search-codigo')?.textContent || '').toLowerCase();
+                const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
+                const estado = (row.querySelector('.search-estado')?.textContent || '').toLowerCase();
+                const proveedor = (row.querySelector('.search-proveedor')?.textContent || '').toLowerCase();
+                if (codigo.includes(q) || nombre.includes(q) || estado.includes(q) || proveedor.includes(q)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
         });
     });
 </script>

@@ -1,0 +1,1 @@
+Patch will modify 'mantenimientos.blade.php' to add search input and client-side filtering by codigo_interno, equipo, notas_tecnicas.

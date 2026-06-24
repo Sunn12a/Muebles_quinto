@@ -75,6 +75,14 @@
     <div class="table-card-wrapper">
         <div class="table-card-header">
             <h2>Programación de Mantenimientos</h2>
+            <div style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+                <div style="position: relative; width: 360px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por código interno, equipo o notas..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                           value="{{ $buscar ?? request('search') ?? '' }}">
+                </div>
+            </div>
         </div>
 
         <div class="table-responsive">
@@ -93,12 +101,14 @@
                 <tbody>
                     @if(isset($mantenimientos) && count($mantenimientos) > 0)
                         @foreach($mantenimientos as $mant)
-                            <tr>
-                                <td>{{ $mant->codigo_interno }}</td>
-                                <td>{{ $mant->equipo_nombre }}</td>
+                            <tr class="mantenimiento-row">
+                                <td class="search-codigo">{{ $mant->codigo_interno }}</td>
+                                <td class="search-equipo">{{ $mant->equipo_nombre }}</td>
                                 <td>{{ $mant->fecha_programada }}</td>
-                                <td>{{ $mant->fecha_finalizacion ?? 'Pendiente' }}</td> <td>${{ number_format($mant->costo, 2) }}</td>
+                                <td>{{ $mant->fecha_finalizacion ?? 'Pendiente' }}</td>
+                                <td>${{ number_format($mant->costo, 2) }}</td>
                                 <td>
+                                    <span class="search-notas" style="display:none;">{{ $mant->notas_tecnicas }}</span>
                                     <button class="btn-table-icon btn-note" 
                                             title="Ver Notas Técnicas"
                                             onclick="abrirModalNotas('{{ addslashes($mant->notas_tecnicas) }}')">
@@ -323,6 +333,27 @@
                 }
             });
         });
+
+        // Búsqueda dinámica en tiempo real (código interno, equipo, notas técnicas)
+        (function() {
+            const searchInput = document.getElementById('tableSearch');
+            const rows = document.querySelectorAll('.mantenimiento-row');
+            if (!searchInput) return;
+
+            searchInput.addEventListener('input', function() {
+                const q = this.value.toLowerCase().trim();
+                rows.forEach(row => {
+                    const codigo = (row.querySelector('.search-codigo')?.textContent || '').toLowerCase();
+                    const equipo = (row.querySelector('.search-equipo')?.textContent || '').toLowerCase();
+                    const notas = (row.querySelector('.search-notas')?.textContent || '').toLowerCase();
+                    if (codigo.includes(q) || equipo.includes(q) || notas.includes(q)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        })();
     });
 
     function cerrarModal(idModal) {

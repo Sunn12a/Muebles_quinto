@@ -103,16 +103,14 @@
         <div class="table-card-header">
             <h2>Listado de Proveedores Registrados</h2>
             
-            <form action="{{ route('admin.proveedores') }}" method="GET" class="table-controls-group">
-                <div class="table-search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input 
-                        type="text" 
-                        name="search" 
-                        placeholder="Buscar por nombre o identificación..." 
-                        value="{{ $buscar ?? request('search') ?? '' }}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 360px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre, NIT/RUT, teléfono o correo..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                           value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
-            </form>
+            </div>
         </div>
 
         <table class="custom-table">
@@ -128,11 +126,11 @@
             </thead>
             <tbody>
                 @forelse($proveedores as $prov)
-                    <tr>
-                        <td>{{ $prov->nombre_proveedor }}</td>
-                        <td>{{ $prov->nit_cc ?? 'N/A' }}</td>
-                        <td>{{ $prov->telefono ?? 'N/A' }}</td>
-                        <td>{{ $prov->correo ?? 'N/A' }}</td>
+                    <tr class="proveedor-row">
+                        <td class="search-nombre">{{ $prov->nombre_proveedor }}</td>
+                        <td class="search-nit">{{ $prov->nit_cc ?? 'N/A' }}</td>
+                        <td class="search-telefono">{{ $prov->telefono ?? 'N/A' }}</td>
+                        <td class="search-correo">{{ $prov->correo ?? 'N/A' }}</td>
                         <td>{{ $prov->direccion ?? 'N/A' }}</td>
                         <td>
                             <div class="actions-container">
@@ -304,6 +302,28 @@
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
+
+            // Buscador dinámico en tiempo real (nombre, NIT/RUT, teléfono, correo)
+            (function() {
+                const searchInput = document.getElementById('tableSearch');
+                const rows = document.querySelectorAll('.proveedor-row');
+                if (!searchInput) return;
+
+                searchInput.addEventListener('input', function() {
+                    const q = this.value.toLowerCase().trim();
+                    rows.forEach(row => {
+                        const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
+                        const nit = (row.querySelector('.search-nit')?.textContent || '').toLowerCase();
+                        const tel = (row.querySelector('.search-telefono')?.textContent || '').toLowerCase();
+                        const correo = (row.querySelector('.search-correo')?.textContent || '').toLowerCase();
+                        if (nombre.includes(q) || nit.includes(q) || tel.includes(q) || correo.includes(q)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            })();
 
             // --- Control Modal Registrar ---
             const btnOpenModal = document.getElementById('btnOpenModal');

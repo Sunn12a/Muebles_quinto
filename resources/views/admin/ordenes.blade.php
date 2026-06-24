@@ -241,7 +241,7 @@
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Seleccionar Cliente</label>
+                        <label class="form-modal-label">Seleccionar Cliente*</label>
                         <select name="id_cliente" required class="form-modal-control" style="background-color: #fff;">
                             <option value="">-- Elige un cliente --</option>
                             @foreach($clientes ?? [] as $c)
@@ -250,16 +250,16 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Especificaciones del Mueble (Medidas, Materiales, etc)</label>
+                        <label class="form-modal-label">Especificaciones del Mueble (Medidas, Materiales, etc)*</label>
                         <textarea name="especificaciones_mueble" required placeholder="Ej: Juego de 50 sillas para comedor. Estructura en madera de roble..." class="form-modal-control" style="height: 100px; resize: none; font-family: inherit;"></textarea>
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 20px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha de Entrega</label>
+                            <label class="form-modal-label">Fecha de Entrega*</label>
                             <input type="date" name="fecha_entrega" min="{{ date('Y-m-d') }}" required class="form-modal-control"> {{-- Adaptado name --}}
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Valor Cotizado ($)</label>
+                            <label class="form-modal-label">Valor Cotizado ($)*</label>
                             <input type="number" name="valor_total_cotizado" required placeholder="Ej: 5200000" class="form-modal-control">
                         </div>
                     </div>
@@ -284,7 +284,7 @@
                 @method('PUT')
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Estado de la Producción</label>
+                        <label class="form-modal-label">Estado de la Producción*</label>
                         <select name="estado_pedido" id="edit_estado" required class="form-modal-control" style="background-color: #fff; font-weight: 600;">
                             <option value="En Espera">En Espera</option>
                             <option value="En Fabricación">En Fabricación</option>
@@ -293,16 +293,16 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Especificaciones Actualizadas</label>
+                        <label class="form-modal-label">Especificaciones Actualizadas*</label>
                         <textarea name="especificaciones_mueble" id="edit_especs" required class="form-modal-control" style="height: 100px; resize: none; font-family: inherit;"></textarea>
                     </div>
                     <div style="display: flex; gap: 16px; margin-bottom: 20px;">
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Fecha Entrega</label>
+                            <label class="form-modal-label">Fecha Entrega*</label>
                             <input type="date" name="fecha_entrega" id="edit_fecha" min="{{ date('Y-m-d') }}" required class="form-modal-control"> {{-- Adaptado name e id --}}
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Valor Cotizado ($)</label>
+                            <label class="form-modal-label">Valor Cotizado ($)*</label>
                             <input type="text" name="valor_total_cotizado" id="edit_valor" required class="form-modal-control">
                         </div>
                     </div>

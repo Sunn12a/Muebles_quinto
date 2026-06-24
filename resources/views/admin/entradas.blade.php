@@ -87,10 +87,12 @@
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
         <div class="table-card-header" style="margin-bottom:14px;">
             <h2>Historial de Entradas</h2>
-            <form action="{{ route('admin.entradas') }}" method="GET" class="table-controls-group">
-                <div class="table-search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" name="search" placeholder="Buscar por material o documento..." value="{{ $buscar ?? request('search') ?? '' }}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 360px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por N° documento o material..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                           value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
 
                 @if(request('search'))
@@ -98,7 +100,7 @@
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
-            </form>
+            </div>
         </div>
 
         <table class="custom-table">
@@ -115,25 +117,25 @@
             </thead>
             <tbody>
                 @forelse($entradas ?? [] as $entrada)
-                    <tr>
+                    <tr class="entrada-row">
                         <td>
-                            <span style="background: white; border: 1px solid #d1d5db; color: #374151; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; font-weight: 500;">
+                            <span class="search-numdoc" style="background: white; border: 1px solid #d1d5db; color: #374151; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; font-weight: 500;">
                                 {{ $entrada->numero_documento }}
                             </span>
                         </td>
                         <td>
                             {{ \Carbon\Carbon::parse($entrada->fecha_ingreso)->format('Y-m-d') }}
                         </td>
-                        <td>
+                        <td class="search-material">
                             {{ $entrada->nombre_material }}
                         </td>
                         <td>
                             {{ number_format($entrada->cantidad_ingresada, 2) }}
                         </td>
-                        
+
                         <td>${{ number_format($entrada->precio_unitario, 2) }}</td>
                         <td>${{ number_format($entrada->subtotal, 2) }}</td>
-                        
+
                         <td>
                             <button type="button" class="btn-edit-entrada" 
                                     data-id="{{ $entrada->id_factura }}"
@@ -364,6 +366,26 @@
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            // Buscador dinámico en tiempo real (N° documento y Material) — sigue patrón de `ordenes.blade.php`
+            (function() {
+                const searchInput = document.getElementById('tableSearch');
+                const rows = document.querySelectorAll('.entrada-row');
+                if (!searchInput) return;
+
+                searchInput.addEventListener('input', function() {
+                    const q = this.value.toLowerCase().trim();
+                    rows.forEach(row => {
+                        const numdoc = (row.querySelector('.search-numdoc')?.textContent || '').toLowerCase();
+                        const material = (row.querySelector('.search-material')?.textContent || '').toLowerCase();
+                        if (numdoc.includes(q) || material.includes(q)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            })();
         });
     </script>
 
