@@ -94,7 +94,7 @@
                     @if(isset($mantenimientos) && count($mantenimientos) > 0)
                         @foreach($mantenimientos as $mant)
                             <tr>
-                                <td><strong>{{ $mant->codigo_interno }}</strong></td>
+                                <td>{{ $mant->codigo_interno }}</td>
                                 <td>{{ $mant->equipo_nombre }}</td>
                                 <td>{{ $mant->fecha_programada }}</td>
                                 <td>{{ $mant->fecha_finalizacion ?? 'Pendiente' }}</td> <td>${{ number_format($mant->costo, 2) }}</td>

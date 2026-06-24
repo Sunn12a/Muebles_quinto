@@ -89,36 +89,65 @@
     </div>
 
     {{-- CONTENEDOR PRINCIPAL - LISTADO --}}
-    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Órdenes</h2>
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Listado de Órdenes</h2>
             
-            <div style="position: relative; width: 320px;">
-                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                <input type="text" id="tableSearch" placeholder="Buscar por cliente o especificaciones..." 
-                       style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 320px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="tableSearch" placeholder="Buscar por cliente o especificaciones..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+                </div>
+
+                @if(request('estado'))
+                    <a href="{{ route('admin.ordenes') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar filtros
+                    </a>
+                @endif
             </div>
         </div>
         
         <table class="custom-table" id="ordenesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%;">ID</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 22%;">Cliente</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 34%;">Especificaciones del Mueble</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Fecha Entrega</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 12%;">Valor Cotizado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 14%;">Estado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 6%; text-align: center;">Acciones</th>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Especificaciones del Mueble</th>
+                    <th>Fecha Entrega</th>
+                    <th>Valor Cotizado</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstado', event)">
+                        <div class="header-filter-trigger">
+                            <span>Estado</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}"></i>
+                        </div>
+                        <div id="dropdownEstado" class="filter-dropdown-container">
+                            @php
+                                $baseParams = request()->except(['estado','page']);
+                            @endphp
+                            <a href="{{ route('admin.ordenes') . '?' . http_build_query(array_merge($baseParams, ['page' => 1])) }}" 
+                               class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">
+                               ⏳ Todos los estados
+                            </a>
+                                     @foreach(['En Espera', 'En Fabricación', 'Terminado', 'Cancelado'] as $estado)
+                                        @php $params = array_merge($baseParams, ['estado' => $estado, 'page' => 1]); @endphp
+                                         <a href="{{ route('admin.ordenes') . '?' . http_build_query($params) }}" 
+                                             class="filter-dropdown-item {{ request('estado') === $estado ? 'selected' : '' }}">
+                                             {{ $estado }}
+                                         </a>
+                                     @endforeach
+                        </div>
+                    </th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($ordenes ?? [] as $orden)
                     <tr class="orden-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td style="padding: 14px 10px; color: #6b7280; font-size: 14px;">
+                        <td>
                             #{{ $orden->id_orden }}
                         </td>
-                        <td class="search-cliente" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">
+                        <td class="search-cliente">
                             {{ $orden->nombre_cliente }}
                         </td>
                         <td class="search-especs" style="padding: 14px 10px; color: #4b5563; font-size: 13px; line-height: 1.4; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $orden->especificaciones_mueble }}">
@@ -260,6 +289,7 @@
                             <option value="En Espera">En Espera</option>
                             <option value="En Fabricación">En Fabricación</option>
                             <option value="Terminado">Terminado</option>
+                            <option value="Cancelado">Cancelado</option>
                         </select>
                     </div>
                     <div style="margin-bottom: 16px;">
@@ -343,6 +373,29 @@
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            window.toggleFilterMenu = function(menuId, event) {
+                event.stopPropagation();
+                document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                    if (menu.id !== menuId) {
+                        menu.classList.remove('show');
+                    }
+                });
+                const menu = document.getElementById(menuId);
+                if (menu) {
+                    menu.classList.toggle('show');
+                }
+            }
+
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.filter-dropdown-container').forEach(menu => menu.classList.remove('show'));
+            });
+
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                menu.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                });
+            });
         });
     </script>
 
@@ -364,5 +417,15 @@
         .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
         .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
         .btn-submit-modal { background: #8c624e; border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+        .filterable-th { position: relative; cursor: pointer; }
+        .header-filter-trigger { display: inline-flex; align-items: center; gap: 8px; }
+        .filter-icon-indicator { width: 16px; height: 16px; color: #9ca3af; transition: color 0.2s ease; }
+        .filter-icon-indicator.active-filter { color: #8c624e; }
+        .filter-dropdown-container { display: none; position: absolute; top: 40px; left: 0; background: white; border: 1px solid #e5e7eb; border-radius: 10px; min-width: 220px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12); z-index: 9999; padding: 8px 0; }
+        .filter-dropdown-container.show { display: block; }
+        .filter-dropdown-item { display: block; padding: 10px 14px; font-size: 13px; color: #374151; text-decoration: none; }
+        .filter-dropdown-item:hover { background: #f8fafc; }
+        .filter-dropdown-item.selected { background: #f1f5f9; font-weight: 700; color: #111827; }
     </style>
 @endsection

@@ -61,7 +61,7 @@
                                 $diferencia = $material->stock_actual - $material->stock_minimo;
                             @endphp
                             <tr>
-                                <td><strong>{{ $material->nombre_material }}</strong></td>
+                                <td>{{ $material->nombre_material }}</td>
                                 <td>{{ $material->unidad_medida }}</td>
                                 <td class="text-danger font-semibold">{{ number_format($material->stock_actual, 0) }}</td>
                                 <td>{{ number_format($material->stock_minimo, 0) }}</td>

@@ -93,7 +93,7 @@
                     <input type="text" name="search" placeholder="Buscar por material o documento..." value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
 
-                @if(request('search') || request('id_material'))
+                @if(request('search'))
                     <a href="{{ route('admin.entradas') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
@@ -107,24 +107,7 @@
                     <th>N° Documento</th>
                     <th>Fecha de Ingreso</th>
                     
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownMaterial', event)">
-                        <div class="header-filter-trigger">
-                            <span>Material</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_material') ? 'active-filter' : '' }}"></i>
-                        </div>
-                        <div id="dropdownMaterial" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_material' => null, 'page' => 1]) }}" 
-                               class="filter-dropdown-item {{ !request('id_material') ? 'selected' : '' }}">
-                               ⏳ Todos los materiales
-                            </a>
-                            @foreach($materialesFiltro ?? [] as $mat)
-                               <a href="{{ request()->fullUrlWithQuery(['id_material' => $mat->id_material, 'page' => 1]) }}" 
-                                  class="filter-dropdown-item {{ request('id_material') == $mat->id_material ? 'selected' : '' }}">
-                                  📦 {{ $mat->nombre_material }}
-                               </a>
-                            @endforeach
-                        </div>
-                    </th>
+                    <th>Material</th>
                     
                     <th>Cantidad</th>
                     <th>Precio Unitario</th> <th>Subtotal</th>        <th>Acciones</th>
@@ -149,7 +132,7 @@
                         </td>
                         
                         <td>${{ number_format($entrada->precio_unitario, 2) }}</td>
-                        <td><strong>${{ number_format($entrada->subtotal, 2) }}</strong></td>
+                        <td>${{ number_format($entrada->subtotal, 2) }}</td>
                         
                         <td>
                             <button type="button" class="btn-edit-entrada" 

@@ -77,67 +77,65 @@
             <h2>Directorio de Clientes</h2>
 
             <form action="{{ route('admin.clientes') }}" method="GET" class="table-controls-group">
-                <div class="table-search-box" style="width:300px; position: relative;">
-                    <i data-lucide="search" class="search-icon" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre o cédula/NIT..." 
-                           value="{{ request('search') ?? '' }}"
-                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
+                <div class="table-search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre o cédula/NIT..."
+                           value="{{ request('search') ?? '' }}">
                 </div>
             </form>
+        </div>
 
-        <table class="custom-table" id="clientesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-                <tr>
-                    <th>Cédula / NIT</th>
-                    <th>Nombre Completo</th>
-                    <th>Teléfono</th>
-                    <th>Correo Electrónico</th>
-                    <th style="text-align: center;">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($clientes ?? [] as $cliente)
-                    <tr class="client-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td class="search-nit" style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
-                            {{ $cliente->cedula_nit }}
-                        </td>
-                        <td class="search-name" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">
-                            {{ $cliente->nombre_completo }}
-                        </td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
-                            <span style="display: inline-flex; align-items: center; gap: 4px;">
-                                <i data-lucide="phone" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->telefono }}
-                            </span>
-                        </td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
-                            <span style="display: inline-flex; align-items: center; gap: 4px;">
-                                <i data-lucide="mail" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->correo_electronico }}
-                            </span>
-                        </td>
-                        <td style="padding: 14px 10px; text-align: center; display: flex; justify-content: center;">
-                            {{-- Botón Editar Únicamente --}}
-                            <button type="button" class="btn-edit-cliente" 
-                                    data-id="{{ $cliente->id_cliente }}"
-                                    data-nit="{{ $cliente->cedula_nit }}"
-                                    data-nombre="{{ $cliente->nombre_completo }}"
-                                    data-telefono="{{ $cliente->telefono }}"
-                                    data-correo="{{ $cliente->correo_electronico }}"
-                                    title="Editar Cliente"
-                                    style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-                                <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
-                            </button>
-                        </td>
-                    </tr>
-                @empty
+        <div class="table-responsive">
+            <table class="custom-table" id="clientesTable">
+                <thead>
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
-                            <i data-lucide="users-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
-                            <p style="margin: 0; font-size: 14px;">No hay clientes registrados en el sistema.</p>
-                        </td>
+                        <th>Cédula / NIT</th>
+                        <th>Nombre Completo</th>
+                        <th>Teléfono</th>
+                        <th>Correo Electrónico</th>
+                        <th style="text-align: center;">Acciones</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse($clientes ?? [] as $cliente)
+                        <tr class="client-row">
+                            <td class="search-nit">{{ $cliente->cedula_nit }}</td>
+                            <td class="search-name">{{ $cliente->nombre_completo }}</td>
+                            <td>
+                                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <i data-lucide="phone" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->telefono }}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <i data-lucide="mail" style="width: 14px; height: 14px; color: #9ca3af;"></i> {{ $cliente->correo_electronico }}
+                                </span>
+                            </td>
+                            <td style="text-align:center;">
+                                <div class="actions-container" style="justify-content:center;">
+                                    <button type="button" class="btn-edit-cliente action-square-btn"
+                                            data-id="{{ $cliente->id_cliente }}"
+                                            data-nit="{{ $cliente->cedula_nit }}"
+                                            data-nombre="{{ $cliente->nombre_completo }}"
+                                            data-telefono="{{ $cliente->telefono }}"
+                                            data-correo="{{ $cliente->correo_electronico }}"
+                                            title="Editar Cliente">
+                                        <i data-lucide="pencil"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                                <i data-lucide="users-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
+                                <p style="margin: 0; font-size: 14px;">No hay clientes registrados en el sistema.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         @php
             $paginator = $clientes->appends(request()->query());

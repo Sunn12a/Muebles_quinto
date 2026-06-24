@@ -11,19 +11,42 @@ class AbonoController extends Controller
     /**
      * Muestra el panel de Pagos y Abonos con KPIs e Historiales
      */
-    public function index()
+    public function index(Request $request)
     {
         // 1. Obtener el estado de pago consolidado por cada orden de producción (paginado, 5 por página)
-        $ordenes = DB::table('ordenes_produccion')
+        $ordenesQuery = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select(
                 'ordenes_produccion.id_orden', 
+                'clientes.id_cliente as id_cliente',
                 'clientes.nombre_completo as nombre_cliente', 
                 'ordenes_produccion.valor_total_cotizado',
                 DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')
             )
-            ->orderBy('ordenes_produccion.id_orden', 'desc')
-            ->paginate(5, ['*'], 'ordenes_page'); // 🌟 pageName propio para no chocar con el de historialAbonos
+            ->orderBy('ordenes_produccion.id_orden', 'desc');
+
+        // Filtros: búsqueda (por cliente o id_orden) y estado de pago (Pagado, Parcial, Pendiente)
+        if ($request->filled('search')) {
+            $s = $request->get('search');
+            $ordenesQuery->where(function($q) use ($s) {
+                $q->where('clientes.nombre_completo', 'like', "%{$s}%")
+                  ->orWhere('ordenes_produccion.id_orden', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->has('estado') && $request->get('estado') !== null && $request->get('estado') !== '') {
+            $estado = $request->get('estado');
+            if ($estado === 'Pagado') {
+                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) >= ordenes_produccion.valor_total_cotizado");
+            } elseif ($estado === 'Parcial') {
+                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) > 0");
+                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) < ordenes_produccion.valor_total_cotizado");
+            } elseif ($estado === 'Pendiente') {
+                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) = 0");
+            }
+        }
+
+        $ordenes = $ordenesQuery->paginate(5, ['*'], 'ordenes_page'); // 🌟 pageName propio para no chocar con el de historialAbonos
 
         // Calculamos saldos y estados dinámicamente para cada fila de órdenes (solo la página actual)
         foreach ($ordenes as $orden) {
@@ -69,6 +92,7 @@ class AbonoController extends Controller
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select(
                 'ordenes_produccion.id_orden',
+                'clientes.id_cliente as id_cliente',
                 'clientes.nombre_completo as nombre_cliente',
                 'ordenes_produccion.valor_total_cotizado',
                 DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')

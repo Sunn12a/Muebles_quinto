@@ -82,7 +82,7 @@
                     <input type="text" name="search" placeholder="Buscar por material, orden o ID..." value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
 
-                @if(request('search') || request('id_material') || request('id_orden'))
+                @if(request('search') || request('id_orden'))
                     <a href="{{ route('admin.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
@@ -94,24 +94,7 @@
             <thead>
                 <tr>
                     <th>ID Consumo</th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownMaterial', event)">
-                        <div class="header-filter-trigger">
-                            <span>Material / Insumo</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_material') ? 'active-filter' : '' }}"></i>
-                        </div>
-                        <div id="dropdownMaterial" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_material' => null, 'page' => 1]) }}" 
-                               class="filter-dropdown-item {{ !request('id_material') ? 'selected' : '' }}">
-                               ⏳ Todos los materiales
-                            </a>
-                            @foreach($materialesFiltro ?? $materiasPrimas ?? [] as $mat)
-                               <a href="{{ request()->fullUrlWithQuery(['id_material' => $mat->id_material, 'page' => 1]) }}" 
-                                  class="filter-dropdown-item {{ request('id_material') == $mat->id_material ? 'selected' : '' }}">
-                                  📦 {{ $mat->nombre_material }}
-                               </a>
-                            @endforeach
-                        </div>
-                    </th>
+                    <th>Material / Insumo</th>
                     <th>Cantidad Salida</th>
                     <th class="filterable-th" onclick="toggleFilterMenu('dropdownOperacion', event)">
                         <div class="header-filter-trigger">
@@ -142,10 +125,10 @@
                                 #{{ $salida->id_consumo }}
                             </span>
                         </td>
-                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 500;">
+                        <td >
                             {{ $salida->nombre_material }}
                         </td>
-                        <td style="padding: 14px 10px; color: #111827; font-weight: 700; font-size: 14px;">
+                        <td>
                             - {{ $salida->cantidad_descontada }}
                         </td>
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">

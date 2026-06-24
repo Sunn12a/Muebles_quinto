@@ -4,34 +4,46 @@
 
 @section('content')
     
-    {{-- ALERTAS FLOTANTES DE SISTEMA --}}
-    @if(session('exito'))
-        <div class="custom-alert-success" id="successAlert">
-            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
-            <div class="alert-message">{{ session('exito') }}</div>
-            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
-        </div>
-        <script>
-            setTimeout(() => {
-                const el = document.getElementById('successAlert');
-                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
-            }, 5000);
-        </script>
-    @endif
+    {{-- CONTENEDOR DE ALERTAS FLOTANTES --}}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
+        @if($errors->any())
+            <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div style="color: #dc2626; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="alert-circle" style="width: 20px; height: 20px;"></i></div>
+                <div style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #dc2626;">Atención</p>
+                    <ul style="margin: 0; padding-left: 16px; color: #4b5563; font-size: 13px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('errorAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 6000);
+            </script>
+        @endif
 
-    @if(session('error'))
-        <div class="custom-alert-error" id="errorAlert">
-            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
-            <div class="alert-message">{{ session('error') }}</div>
-            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
-        </div>
-        <script>
-            setTimeout(() => {
-                const el = document.getElementById('errorAlert');
-                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
-            }, 5000);
-        </script>
-    @endif
+        @if(session('exito'))
+            <div class="custom-alert-success" id="successAlert" style="background: white; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
+                <div style="color: #16a34a; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i></div>
+                <div style="color: #374151; font-size: 14px; flex: 1;">
+                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #16a34a;">¡Operación Exitosa!</p>
+                    <span style="color: #4b5563; font-size: 13px;">{{ session('exito') }}</span>
+                </div>
+                <button type="button" onclick="document.getElementById('successAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('successAlert');
+                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
+                }, 4000);
+            </script>
+        @endif
+    </div>
 
     {{-- ENCABEZADO --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
@@ -80,51 +92,38 @@
     </div>
 
     {{-- TABLA 1: ESTADO DE PAGO POR ORDEN --}}
-    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); margin-bottom: 30px;">
-        <div class="table-card-header" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Estado de Pago por Orden</h2>
+    <div class="table-card-wrapper" style="margin-bottom: 30px;">
+        <div class="table-card-header">
+            <h2>Estado de Pago por Orden</h2>
 
-            <form action="{{ route('admin.abonos') }}" method="GET" class="table-controls-group">
-                <div class="table-search-box" style="width:220px;">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" name="search" placeholder="Buscar por orden o cliente..." value="{{ request('search') ?? '' }}">
+            <div style="display:flex; gap:12px; align-items:center;">
+                <div style="position: relative; width: 260px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" id="ordenesSearch" placeholder="Buscar por cliente u orden..." 
+                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
                 </div>
-
-                <div style="display:flex; gap:10px; align-items:center;">
-                    <a href="{{ request()->url() }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">Limpiar Filtros</a>
-                </div>
-            </form>
+            </div>
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%;">Orden</th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownClienteAbonos', event)" style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 25%;">
-                        <div class="header-filter-trigger">
-                            <span>Cliente</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_cliente') ? 'active-filter' : '' }}"></i>
-                        </div>
-                        <div id="dropdownClienteAbonos" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_cliente' => null, 'page' => 1]) }}" class="filter-dropdown-item {{ !request('id_cliente') ? 'selected' : '' }}">⏳ Todos los clientes</a>
-                            @foreach($ordenes->unique('id_cliente') as $c)
-                                <a href="{{ request()->fullUrlWithQuery(['id_cliente' => $c->id_cliente, 'page' => 1]) }}" class="filter-dropdown-item {{ request('id_cliente') == $c->id_cliente ? 'selected' : '' }}">{{ $c->nombre_cliente }}</a>
-                            @endforeach
-                        </div>
-                    </th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Valor Total Cotizado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 18%;">Total Abonado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 17%;">Saldo Pendiente</th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstadoAbonos', event)" style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%;">
-                        <div class="header-filter-trigger">
+                    <th>Orden</th>
+                    <th>Cliente</th>
+                    <th>Valor Total Cotizado</th>
+                    <th>Total Abonado</th>
+                    <th>Saldo Pendiente</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstadoPago', event)">
+                        <div class="header-filter-trigger" style="display:inline-flex;align-items:center;gap:8px;">
                             <span>Estado</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}"></i>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}" style="width:16px;height:16px;color:#9ca3af"></i>
                         </div>
-                        <div id="dropdownEstadoAbonos" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['estado' => null, 'page' => 1]) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">⏳ Todos los estados</a>
-                            @php $estados = isset($estadosDisponibles) ? $estadosDisponibles : ['Pagado','Parcial','Pendiente']; @endphp
-                            @foreach($estados as $estado)
-                                <a href="{{ request()->fullUrlWithQuery(['estado' => $estado, 'page' => 1]) }}" class="filter-dropdown-item {{ request('estado') === $estado ? 'selected' : '' }}">{{ $estado }}</a>
+                        <div id="dropdownEstadoPago" class="filter-dropdown-container">
+                            @php $baseParamsAbonos = request()->except(['estado','ordenes_page']); @endphp
+                            <a href="{{ route('admin.abonos') . '?' . http_build_query(array_merge($baseParamsAbonos, ['ordenes_page' => 1])) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">⏳ Todos los estados</a>
+                            @foreach(['Pagado','Parcial','Pendiente'] as $est)
+                                @php $p = array_merge($baseParamsAbonos, ['estado' => $est, 'ordenes_page' => 1]); @endphp
+                                <a href="{{ route('admin.abonos') . '?' . http_build_query($p) }}" class="filter-dropdown-item {{ request('estado') === $est ? 'selected' : '' }}">{{ $est }}</a>
                             @endforeach
                         </div>
                     </th>
@@ -132,23 +131,23 @@
             </thead>
             <tbody>
                 @forelse($ordenes as $orden)
-                    <tr style="border-bottom: 1px solid #f9fafb;">
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; font-weight: 500;">#{{ $orden->id_orden }}</td>
-                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">{{ $orden->nombre_cliente }}</td>
-                        <td style="padding: 14px 10px; color: #111827; font-size: 14px;">${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}</td>
-                        <td style="padding: 14px 10px; color: #16a34a; font-size: 14px; font-weight: 600;">${{ number_format($orden->total_abonado, 0, ',', '.') }}</td>
+                    <tr class="orden-status-row" style="border-bottom: 1px solid #f9fafb;">
+                        <td>#{{ $orden->id_orden }}</td>
+                        <td>{{ $orden->nombre_cliente }}</td>
+                        <td>${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}</td>
+                        <td>${{ number_format($orden->total_abonado, 0, ',', '.') }}</td>
                         <td style="padding: 14px 10px; font-size: 14px; font-weight: 600; color: {{ $orden->saldo_pendiente > 0 ? '#ef4444' : '#6b7280' }};">
                             ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }}
                         </td>
-                        <td style="padding: 14px 10px;">
-                            @if($orden->estado_pago === 'Pagado')
-                                <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pagado</span>
-                            @elseif($orden->estado_pago === 'Parcial')
-                                <span style="background-color: #fef9c3; color: #ca8a04; border: 1px solid #fef08a; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Parcial</span>
-                            @else
-                                <span style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pendiente</span>
-                            @endif
-                        </td>
+                        <th style="padding: 14px 10px;">
+                                @if($orden->estado_pago === 'Pagado')
+                                    <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pagado</span>
+                                @elseif($orden->estado_pago === 'Parcial')
+                                    <span style="background-color: #fef9c3; color: #ca8a04; border: 1px solid #fef08a; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Parcial</span>
+                                @else
+                                    <span style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pendiente</span>
+                                @endif
+                            </td>
                     </tr>
                 @empty
                     <tr>
@@ -157,74 +156,37 @@
                 @endforelse
             </tbody>
         </table>
-
-        @php
-            $paginatorOrdenes = $ordenes->appends(request()->except('ordenes_page'));
-        @endphp
-        <div class="custom-pagination-container">
-            <div class="pagination-info-text">
-                Mostrando del <b>{{ $paginatorOrdenes->firstItem() ?? 0 }}</b> al <b>{{ $paginatorOrdenes->lastItem() ?? 0 }}</b> de <b>{{ $paginatorOrdenes->total() }}</b> órdenes
-            </div>
-
-            @if ($paginatorOrdenes->hasPages())
-                <ul class="custom-pagination-list">
-                    {{-- Botón Anterior --}}
-                    @if ($paginatorOrdenes->onFirstPage())
-                        <li class="pagination-node disabled"><span>Anterior</span></li>
-                    @else
-                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->previousPageUrl() }}">Anterior</a></li>
-                    @endif
-
-                    {{-- Iteración de Páginas Numéricas --}}
-                    @foreach ($paginatorOrdenes->getUrlRange(max(1, $paginatorOrdenes->currentPage() - 2), min($paginatorOrdenes->lastPage(), $paginatorOrdenes->currentPage() + 2)) as $page => $url)
-                        @if ($page == $paginatorOrdenes->currentPage())
-                            <li class="pagination-node active"><span>{{ $page }}</span></li>
-                        @else
-                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
-                        @endif
-                    @endforeach
-
-                    {{-- Botón Siguiente --}}
-                    @if ($paginatorOrdenes->hasMorePages())
-                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->nextPageUrl() }}">Siguiente</a></li>
-                    @else
-                        <li class="pagination-node disabled"><span>Siguiente</span></li>
-                    @endif
-                </ul>
-            @endif
-        </div>
     </div>
 
     {{-- TABLA 2: HISTORIAL DE ABONOS --}}
-    <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Historial de Abonos</h2>
-            
+    <div class="table-card-wrapper">
+        <div class="table-card-header">
+            <h2>Historial de Abonos</h2>
             <div style="position: relative; width: 300px;">
                 <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                <input type="text" id="tableSearch" placeholder="Buscar por cliente..." 
+                <input type="text" id="historialSearch" placeholder="Buscar por cliente..." 
                        style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
             </div>
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">ID Transacción</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 15%;">Orden</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 30%;">Cliente</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Monto Abonado</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Fecha de Pago</th>
+                    <th>ID Transacción</th>
+                    <th>Orden</th>
+                    <th>Cliente</th>
+                    <th>Monto Abonado</th>
+                    <th>Fecha de Pago</th>
                 </tr>
             </thead>
             <tbody id="historialBody">
                 @forelse($historialAbonos as $abono)
                     <tr class="abono-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td style="padding: 14px 10px; color: #6b7280; font-size: 14px;">#{{ $abono->id_transaccion }}</td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; font-weight: 500;">#{{ $abono->id_orden }}</td>
-                        <td class="search-cliente" style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">{{ $abono->nombre_cliente }}</td>
-                        <td style="padding: 14px 10px; color: #111827; font-size: 14px; font-weight: 600;">${{ number_format($abono->monto_abonado, 0, ',', '.') }}</td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">{{ \Carbon\Carbon::parse($abono->fecha_pago)->format('d/m/Y') }}</td>
+                        <td>#{{ $abono->id_transaccion }}</td>
+                        <td>#{{ $abono->id_orden }}</td>
+                        <td class="search-cliente">{{ $abono->nombre_cliente }}</td>
+                        <td>${{ number_format($abono->monto_abonado, 0, ',', '.') }}</td>
+                        <td>{{ \Carbon\Carbon::parse($abono->fecha_pago)->format('d/m/Y') }}</td>
                     </tr>
                 @empty
                     <tr>
@@ -236,42 +198,6 @@
                 @endforelse
             </tbody>
         </table>
-
-        @php
-            $paginatorAbonos = $historialAbonos->appends(request()->except('abonos_page'));
-        @endphp
-        <div class="custom-pagination-container">
-            <div class="pagination-info-text">
-                Mostrando del <b>{{ $paginatorAbonos->firstItem() ?? 0 }}</b> al <b>{{ $paginatorAbonos->lastItem() ?? 0 }}</b> de <b>{{ $paginatorAbonos->total() }}</b> abonos registrados
-            </div>
-
-            @if ($paginatorAbonos->hasPages())
-                <ul class="custom-pagination-list">
-                    {{-- Botón Anterior --}}
-                    @if ($paginatorAbonos->onFirstPage())
-                        <li class="pagination-node disabled"><span>Anterior</span></li>
-                    @else
-                        <li class="pagination-node"><a href="{{ $paginatorAbonos->previousPageUrl() }}">Anterior</a></li>
-                    @endif
-
-                    {{-- Iteración de Páginas Numéricas --}}
-                    @foreach ($paginatorAbonos->getUrlRange(max(1, $paginatorAbonos->currentPage() - 2), min($paginatorAbonos->lastPage(), $paginatorAbonos->currentPage() + 2)) as $page => $url)
-                        @if ($page == $paginatorAbonos->currentPage())
-                            <li class="pagination-node active"><span>{{ $page }}</span></li>
-                        @else
-                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
-                        @endif
-                    @endforeach
-
-                    {{-- Botón Siguiente --}}
-                    @if ($paginatorAbonos->hasMorePages())
-                        <li class="pagination-node"><a href="{{ $paginatorAbonos->nextPageUrl() }}">Siguiente</a></li>
-                    @else
-                        <li class="pagination-node disabled"><span>Siguiente</span></li>
-                    @endif
-                </ul>
-            @endif
-        </div>
     </div>
 
     {{-- MODAL: REGISTRAR ABONO --}}
@@ -288,10 +214,12 @@
                         <label class="form-modal-label">Seleccionar Orden Pendiente</label>
                         <select name="id_orden" required class="form-modal-control" style="background-color: #fff;">
                             <option value="">-- Selecciona una orden --</option>
-                            @foreach($ordenesConSaldo as $orden)
-                                <option value="{{ $orden->id_orden }}">
-                                    Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
-                                </option>
+                            @foreach($ordenes as $orden)
+                                @if($orden->saldo_pendiente > 0)
+                                    <option value="{{ $orden->id_orden }}">
+                                        Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
+                                    </option>
+                                @endif
                             @endforeach
                         </select>
                     </div>
@@ -326,12 +254,12 @@
             });
 
             // Buscador en Tiempo Real para el Historial de Abonos
-            const searchInput = document.getElementById('tableSearch');
-            const rows = document.querySelectorAll('.abono-row');
+            const historialInput = document.getElementById('historialSearch');
+            const historialRows = document.querySelectorAll('.abono-row');
 
-            searchInput.addEventListener('input', function() {
+            historialInput.addEventListener('input', function() {
                 const query = this.value.toLowerCase().trim();
-                rows.forEach(row => {
+                historialRows.forEach(row => {
                     const cliente = row.querySelector('.search-cliente').textContent.toLowerCase();
                     if (cliente.includes(query)) {
                         row.style.display = '';
@@ -341,24 +269,47 @@
                 });
             });
 
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        });
+            // Buscador en Tiempo Real para Estado de Pago (tabla de órdenes)
+            const ordenesInput = document.getElementById('ordenesSearch');
+            const ordenRows = document.querySelectorAll('.orden-status-row');
 
-        // Filtrado desplegable (toggle) usado en otras vistas
-        function toggleFilterMenu(menuId, event) {
-            event.stopPropagation();
-            // Cerramos otros menús
-            document.querySelectorAll('.filter-dropdown-container').forEach(el => {
-                if (el.id !== menuId) el.classList.remove('show');
+            ordenesInput.addEventListener('input', function() {
+                const q = this.value.toLowerCase().trim();
+                ordenRows.forEach(row => {
+                    const cliente = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                    const idorden = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                    if (cliente.includes(q) || idorden.includes(q)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
             });
-            const el = document.getElementById(menuId);
-            if (!el) return;
-            el.classList.toggle('show');
-        }
 
-        // Cerrar dropdowns al hacer clic fuera
-        document.addEventListener('click', function(e) {
-            document.querySelectorAll('.filter-dropdown-container').forEach(menu => menu.classList.remove('show'));
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            window.toggleFilterMenu = function(menuId, event) {
+                event.stopPropagation();
+                document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                    if (menu.id !== menuId) {
+                        menu.classList.remove('show');
+                    }
+                });
+                const menu = document.getElementById(menuId);
+                if (menu) {
+                    menu.classList.toggle('show');
+                }
+            }
+
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.filter-dropdown-container').forEach(menu => menu.classList.remove('show'));
+            });
+
+            document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+                menu.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                });
+            });
         });
     </script>
 
@@ -380,15 +331,15 @@
         .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
         .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
         .btn-submit-modal { border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-        /* Dropdown filters (shared styles) */
+
         .filterable-th { position: relative; cursor: pointer; }
         .header-filter-trigger { display: inline-flex; align-items: center; gap: 8px; }
-        .filter-icon-indicator { color: #9ca3af; width: 16px; height: 16px; }
-        .filter-icon-indicator.active-filter { color: #2563eb; }
-        .filter-dropdown-container { display: none; position: absolute; top: 36px; left: 0; background: white; border: 1px solid #e5e7eb; border-radius: 8px; min-width: 220px; box-shadow: 0 6px 20px rgba(2,6,23,0.08); z-index: 9999; padding: 8px 0; }
+        .filter-icon-indicator { width: 16px; height: 16px; color: #9ca3af; transition: color 0.2s ease; }
+        .filter-icon-indicator.active-filter { color: #8c624e; }
+        .filter-dropdown-container { display: none; position: absolute; top: 40px; left: 0; background: white; border: 1px solid #e5e7eb; border-radius: 10px; min-width: 220px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12); z-index: 9999; padding: 8px 0; }
         .filter-dropdown-container.show { display: block; }
-        .filter-dropdown-item { display: block; padding: 8px 12px; color: #374151; text-decoration: none; font-size: 14px; }
+        .filter-dropdown-item { display: block; padding: 10px 14px; font-size: 13px; color: #374151; text-decoration: none; }
         .filter-dropdown-item:hover { background: #f8fafc; }
-        .filter-dropdown-item.selected { background: #eef2ff; font-weight: 700; }
+        .filter-dropdown-item.selected { background: #f1f5f9; font-weight: 700; color: #111827; }
     </style>
 @endsection
