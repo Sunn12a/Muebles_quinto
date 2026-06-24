@@ -13,7 +13,11 @@ class ComprobanteController extends Controller
      */
     public function index()
     {
-        // 1. Obtener el listado de comprobantes
+        // 1. Estadísticas calculadas sobre el TOTAL real (independiente de la paginación)
+        $totalComprobantes = DB::table('comprobantes_salida')->count();
+        $ordenesConComprobante = DB::table('comprobantes_salida')->distinct()->count('id_orden');
+
+        // 2. Listado paginado de 10 en 10, igual que el resto de tablas del sistema
         $comprobantes = DB::table('comprobantes_salida')
             ->join('ordenes_produccion', 'comprobantes_salida.id_orden', '=', 'ordenes_produccion.id_orden')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
@@ -26,10 +30,7 @@ class ComprobanteController extends Controller
                 'comprobantes_salida.fecha_emision'
             )
             ->orderBy('comprobantes_salida.id_comprobante', 'desc')
-            ->get();
-
-        $totalComprobantes = $comprobantes->count();
-        $ordenesConComprobante = $comprobantes->unique('id_orden')->count();
+            ->paginate(10);
 
         // 2. Órdenes elegibles (Terminadas y Pagadas) que no tengan comprobante
         $ordenesDisponibles = DB::table('ordenes_produccion')
@@ -80,25 +81,31 @@ class ComprobanteController extends Controller
      */
     public function store(Request $request)
     {
-        // Ya no validamos 'numero_comprobante_digital' desde el request porque lo creará el servidor
-        $request->validate([
-            'id_orden'      => 'required|integer',
-            'fecha_emision' => 'required',
-        ]);
+        try {
+            // Ya no validamos 'numero_comprobante_digital' desde el request porque lo creará el servidor
+            $request->validate([
+                'id_orden'      => 'required|integer',
+                'fecha_emision' => 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()
+                             ->withInput()
+                             ->with('error', collect($e->errors())->flatten()->first());
+        }
 
         try {
             $orden = DB::table('ordenes_produccion')->where('id_orden', $request->id_orden)->first();
             if (!$orden) {
-                return redirect()->back()->withErrors(['error' => 'La orden seleccionada no es válida.']);
+                return redirect()->back()->with('error', 'La orden seleccionada no es válida.')->withInput();
             }
 
             if ($orden->estado_pedido !== 'Terminado') {
-                return redirect()->back()->withErrors(['error' => 'La orden debe estar terminada.']);
+                return redirect()->back()->with('error', 'La orden debe estar terminada.')->withInput();
             }
 
             $totalAbonado = DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado');
             if ($totalAbonado < $orden->valor_total_cotizado) {
-                return redirect()->back()->withErrors(['error' => 'La orden presenta saldos pendientes.']);
+                return redirect()->back()->with('error', 'La orden presenta saldos pendientes.')->withInput();
             }
 
             /**
@@ -123,7 +130,8 @@ class ComprobanteController extends Controller
             return redirect()->route('admin.comprobantes')->with('exito', '¡Comprobante ' . $codigoComprobante . ' emitido con éxito!');
 
         } catch (\Exception $e) {
-            return redirect()->route('admin.comprobantes')->withErrors(['db_error' => 'Error al guardar: ' . $e->getMessage()]);
+            logger("Error al registrar comprobante de salida: " . $e->getMessage());
+            return redirect()->route('admin.comprobantes')->with('error', 'Ocurrió un error al guardar el comprobante. Intenta nuevamente.');
         }
     }
 
@@ -150,7 +158,7 @@ class ComprobanteController extends Controller
 
         // Si no se encuentra, regresar con un error
         if (!$comprobante) {
-            return redirect()->back()->withErrors(['error' => 'El comprobante solicitado no existe.']);
+            return redirect()->back()->with('error', 'El comprobante solicitado no existe.');
         }
 
         // Retornar la plantilla limpia especial para impresión

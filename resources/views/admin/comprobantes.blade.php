@@ -6,21 +6,31 @@
 <div class="container-fluid py-4">
     
     @if(session('exito'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 8px;">
-            {{ session('exito') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('exito') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
-    @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 8px;">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
         </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
     @endif
 
     <div class="d-flex justify-content-between align-items-center mb-4" style="display: flex !important; justify-content: space-between !important; align-items: center !important; margin-bottom: 24px; width: 100%;">
@@ -95,11 +105,8 @@
                             <td style="padding: 16px 8px; color: #4A5568;">{{ date('Y-m-d', strtotime($comp->fecha_emision)) }}</td>
                             <td style="padding: 16px 8px; text-align: center;">
                                 <div style="display: flex; justify-content: center; gap: 8px;">
-                                    <a href="{{ route('admin.comprobantes.imprimir', $comp->id_comprobante) }}" target="_blank" title="Imprimir Comprobante" style="text-decoration: none; background: none; border: 1px solid #E2E8F0; padding: 6px; border-radius: 6px; cursor: pointer; color: #4A5568; display: inline-flex; align-items: center; justify-content: center;">
+                                    <a href="{{ route('admin.comprobantes.imprimir', $comp->id_comprobante) }}" target="_blank" title="Ver / Imprimir Comprobante" style="text-decoration: none; background: none; border: 1px solid #E2E8F0; padding: 6px; border-radius: 6px; cursor: pointer; color: #4A5568; display: inline-flex; align-items: center; justify-content: center;">
                                         <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
-                                    </a>
-                                    <a href="{{ route('admin.comprobantes.imprimir', $comp->id_comprobante) }}" target="_blank" title="Descargar PDF" style="text-decoration: none; background: none; border: 1px solid #E2E8F0; padding: 6px; border-radius: 6px; cursor: pointer; color: #4A5568; display: inline-flex; align-items: center; justify-content: center;">
-                                        <i data-lucide="download" style="width: 16px; height: 16px;"></i>
                                     </a>
                                 </div>
                             </td>
@@ -114,6 +121,42 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        @php
+            $paginator = $comprobantes->appends(request()->query());
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+            </div>
+
+            @if ($paginator->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginator->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginator->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
         </div>
 
     </div>

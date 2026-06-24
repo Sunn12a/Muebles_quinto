@@ -115,8 +115,40 @@
             </table>
         </div>
 
-<div class="auditoria-pagination">
-    {{ $registros->links('pagination::bootstrap-4') }}
+@php
+    $paginator = $registros->appends(request()->query());
+@endphp
+<div class="custom-pagination-container">
+    <div class="pagination-info-text">
+        Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> registros
+    </div>
+
+    @if ($paginator->hasPages())
+        <ul class="custom-pagination-list">
+            {{-- Botón Anterior --}}
+            @if ($paginator->onFirstPage())
+                <li class="pagination-node disabled"><span>Anterior</span></li>
+            @else
+                <li class="pagination-node"><a href="{{ $paginator->previousPageUrl() }}">Anterior</a></li>
+            @endif
+
+            {{-- Iteración de Páginas Numéricas --}}
+            @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
+                @if ($page == $paginator->currentPage())
+                    <li class="pagination-node active"><span>{{ $page }}</span></li>
+                @else
+                    <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                @endif
+            @endforeach
+
+            {{-- Botón Siguiente --}}
+            @if ($paginator->hasMorePages())
+                <li class="pagination-node"><a href="{{ $paginator->nextPageUrl() }}">Siguiente</a></li>
+            @else
+                <li class="pagination-node disabled"><span>Siguiente</span></li>
+            @endif
+        </ul>
+    @endif
 </div>
     </div>
 </div>
