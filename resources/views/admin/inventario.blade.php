@@ -100,16 +100,26 @@
             <h2>Listado de Materias Primas</h2>
             
             <form action="{{ route('admin.inventario.index') }}" method="GET" class="table-controls-group" id="filterForm">
-                <div class="table-search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input 
-                        type="text" 
-                        name="search" 
-                        placeholder="Buscar por nombre..." 
-                        value="{{ $buscar ?? request('search') ?? '' }}">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="position: relative; width: 320px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre o proveedor..." 
+                               style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                               value="{{ $buscar ?? request('search') ?? '' }}">
+                    </div>
                 </div>
 
-                @if(request('search') || request('unidad_medida') || request('id_proveedor'))
+                @if(request('unidad_medida'))
+                    <input type="hidden" name="unidad_medida" value="{{ request('unidad_medida') }}">
+                @endif
+                @if(request('id_proveedor'))
+                    <input type="hidden" name="id_proveedor" value="{{ request('id_proveedor') }}">
+                @endif
+                @if(request('estado'))
+                    <input type="hidden" name="estado" value="{{ request('estado') }}">
+                @endif
+
+                @if(request('search') || request('unidad_medida') || request('id_proveedor') || request('estado'))
                     <a href="{{ route('admin.inventario.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
@@ -141,36 +151,38 @@
                     </th>
                     <th>Stock Actual</th>
                     <th>Stock Mínimo</th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownProveedor', event)">
+                    <th>Proveedor</th>
+                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstado', event)">
                         <div class="header-filter-trigger">
-                            <span>Proveedor</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_proveedor') ? 'active-filter' : '' }}"></i>
+                            <span>Estado</span>
+                            <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}"></i>
                         </div>
-                        <div id="dropdownProveedor" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => null, 'page' => 1]) }}" 
-                               class="filter-dropdown-item {{ !request('id_proveedor') ? 'selected' : '' }}">
-                               ⏳ Todos los proveedores
+                        <div id="dropdownEstado" class="filter-dropdown-container">
+                            <a href="{{ request()->fullUrlWithQuery(['estado' => null, 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">
+                               ⏳ Todos los estados
                             </a>
-                            @foreach($proveedores as $prov)
-                               <a href="{{ request()->fullUrlWithQuery(['id_proveedor' => $prov->id_proveedor, 'page' => 1]) }}" 
-                                  class="filter-dropdown-item {{ request('id_proveedor') == $prov->id_proveedor ? 'selected' : '' }}">
-                                  {{ $prov->nombre_proveedor }}
-                               </a>
-                            @endforeach
+                            <a href="{{ request()->fullUrlWithQuery(['estado' => 'normal', 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ request('estado') === 'normal' ? 'selected' : '' }}">
+                               Normal
+                            </a>
+                            <a href="{{ request()->fullUrlWithQuery(['estado' => 'bajo_minimo', 'page' => 1]) }}" 
+                               class="filter-dropdown-item {{ request('estado') === 'bajo_minimo' ? 'selected' : '' }}">
+                               Bajo mínimo
+                            </a>
                         </div>
                     </th>
-                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($materiales as $material)
-                    <tr>
-                        <td>{{ $material->nombre_material }}</td>
+                    <tr class="material-row">
+                        <td class="search-nombre">{{ $material->nombre_material }}</td>
                         <td>{{ $material->unidad_medida }}</td>
                         <td class="font-bold-stock">{{ number_format($material->stock_actual, 0, ',', '.') }}</td>
                         <td>{{ number_format($material->stock_minimo, 0, ',', '.') }}</td>
-                        <td>{{ $material->proveedor }}</td>
+                        <td class="search-proveedor">{{ $material->proveedor }}</td>
                         <td>
                             @if($material->stock_actual <= $material->stock_minimo)
                                 <span class="status-badge badge-critico">Bajo mínimo</span>
@@ -254,12 +266,12 @@
                 @csrf
                 <div class="modal-body-grid">
                     <div class="form-group span-2">
-                        <label for="nombre_material">Nombre del Material</label>
+                        <label for="nombre_material">Nombre del Material*</label>
                         <input type="text" id="nombre_material" name="nombre_material" placeholder="Nombre único del material" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="unidad_medida">Unidad de Medida</label>
+                        <label for="unidad_medida">Unidad de Medida*</label>
                         <select id="unidad_medida" name="unidad_medida" required>
                             <option value="" disabled selected>Seleccionar</option>
                             <option value="Unidades / Piezas">Unidades / Piezas</option>
@@ -281,7 +293,7 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="proveedor">Proveedor</label>
+                        <label for="proveedor">Proveedor*</label>
                         <select id="proveedor" name="id_proveedor" required>
                             <option value="" disabled selected>Seleccionar proveedor</option>
                             @foreach($proveedores as $prov)
@@ -291,7 +303,7 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="stock_minimo">Stock Mínimo</label>
+                        <label for="stock_minimo">Stock Mínimo*</label>
                         <input type="number" id="stock_minimo" name="stock_minimo" placeholder="0" min="0" step="any" required>
                     </div>
                 </div>
@@ -319,12 +331,12 @@
                 
                 <div class="modal-body-grid">
                     <div class="form-group span-2">
-                        <label for="edit_nombre_material">Nombre del Material</label>
+                        <label for="edit_nombre_material">Nombre del Material*</label>
                         <input type="text" id="edit_nombre_material" name="nombre_material" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_unidad_medida">Unidad de Medida</label>
+                        <label for="edit_unidad_medida">Unidad de Medida*</label>
                         <select id="edit_unidad_medida" name="unidad_medida" required>
                             <option value="Unidades / Piezas">Unidades / Piezas</option>
                             <option value="Pies tablares">Pies tablares</option>
@@ -345,7 +357,7 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_proveedor">Proveedor</label>
+                        <label for="edit_proveedor">Proveedor*</label>
                         <select id="edit_proveedor" name="id_proveedor" required>
                             @foreach($proveedores as $prov)
                                 <option value="{{ $prov->id_proveedor }}">{{ $prov->nombre_proveedor }}</option>
@@ -354,7 +366,7 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_stock_minimo">Stock Mínimo</label>
+                        <label for="edit_stock_minimo">Stock Mínimo*</label>
                         <input type="number" id="edit_stock_minimo" name="stock_minimo" min="0" step="any" required>
                     </div>
                 </div>
@@ -402,6 +414,26 @@
                 });
             }
         });
+
+                // --- Búsqueda en vivo (cliente) similar a `ordenes` ---
+                (function() {
+                    const searchInput = document.getElementById('tableSearch');
+                    const rows = document.querySelectorAll('.material-row');
+                    if (!searchInput) return;
+
+                    searchInput.addEventListener('input', function() {
+                        const q = this.value.toLowerCase().trim();
+                        rows.forEach(row => {
+                            const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
+                            const proveedor = (row.querySelector('.search-proveedor')?.textContent || '').toLowerCase();
+                            if (nombre.includes(q) || proveedor.includes(q)) {
+                                row.style.display = '';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+                    });
+                })();
 
         // --- Función Global para Abrir y Rellenar el Modal Editar ---
         function abrirModalEditar(btn) {

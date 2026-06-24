@@ -18,6 +18,7 @@ class InventarioController extends Controller
         $buscar = $request->input('search');
         // 🌟 NUEVO: Atrapamos los filtros enviados desde las cabeceras de la tabla
         $filtrarUnidad = $request->input('unidad_medida');
+        $filtrarEstado = $request->input('estado');
         $filtrarProveedor = $request->input('id_proveedor');
 
         // Consulta base con JOIN a la tabla de proveedores
@@ -25,14 +26,26 @@ class InventarioController extends Controller
             ->join('proveedores', 'materias_primas.id_proveedor', '=', 'proveedores.id_proveedor')
             ->select('materias_primas.*', 'proveedores.nombre_proveedor as proveedor');
 
-        // Filtro de búsqueda general por nombre
+        // Filtro de búsqueda general por nombre o proveedor
         if (!empty($buscar)) {
-            $query->where('materias_primas.nombre_material', 'LIKE', "%{$buscar}%");
+            $query->where(function ($subQuery) use ($buscar) {
+                $subQuery->where('materias_primas.nombre_material', 'LIKE', "%{$buscar}%")
+                    ->orWhere('proveedores.nombre_proveedor', 'LIKE', "%{$buscar}%");
+            });
         }
 
         // 🌟 NUEVO: Condicional para filtro por Unidad de Medida
         if (!empty($filtrarUnidad)) {
             $query->where('materias_primas.unidad_medida', $filtrarUnidad);
+        }
+
+        // 🌟 NUEVO: Filtrar por estado de stock calculado
+        if (!empty($filtrarEstado)) {
+            if ($filtrarEstado === 'bajo_minimo') {
+                $query->whereRaw('materias_primas.stock_actual <= materias_primas.stock_minimo');
+            } elseif ($filtrarEstado === 'normal') {
+                $query->whereRaw('materias_primas.stock_actual > materias_primas.stock_minimo');
+            }
         }
 
         // 🌟 NUEVO: Condicional para filtro por Proveedor
@@ -57,6 +70,7 @@ class InventarioController extends Controller
         return view('admin.inventario', compact(
             'materiales', 'totalMateriales', 'stockNormal', 'bajoMinimo', 'buscar', 
             'proveedores', 'unidadesDisponibles', 'filtrarUnidad', 'filtrarProveedor'
+            , 'filtrarEstado'
         ));
     }
 

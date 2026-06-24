@@ -97,9 +97,9 @@
             <h2>Estado de Pago por Orden</h2>
 
             <div style="display:flex; gap:12px; align-items:center;">
-                <div style="position: relative; width: 260px;">
+                <div style="position: relative; width: 340px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="ordenesSearch" placeholder="Buscar por cliente u orden..." 
+                    <input type="text" id="ordenesSearch" placeholder="Buscar por orden o cliente..." 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
                 </div>
             </div>
@@ -132,8 +132,8 @@
             <tbody>
                 @forelse($ordenes as $orden)
                     <tr class="orden-status-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td>#{{ $orden->id_orden }}</td>
-                        <td>{{ $orden->nombre_cliente }}</td>
+                        <td class="search-orden">#{{ $orden->id_orden }}</td>
+                        <td class="search-cliente">{{ $orden->nombre_cliente }}</td>
                         <td>${{ number_format($orden->valor_total_cotizado, 0, ',', '.') }}</td>
                         <td>${{ number_format($orden->total_abonado, 0, ',', '.') }}</td>
                         <td style="padding: 14px 10px; font-size: 14px; font-weight: 600; color: {{ $orden->saldo_pendiente > 0 ? '#ef4444' : '#6b7280' }};">
@@ -211,7 +211,7 @@
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Seleccionar Orden Pendiente</label>
+                        <label class="form-modal-label">Seleccionar Orden Pendiente*</label>
                         <select name="id_orden" required class="form-modal-control" style="background-color: #fff;">
                             <option value="">-- Selecciona una orden --</option>
                             @foreach($ordenes as $orden)
@@ -276,8 +276,8 @@
             ordenesInput.addEventListener('input', function() {
                 const q = this.value.toLowerCase().trim();
                 ordenRows.forEach(row => {
-                    const cliente = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
-                    const idorden = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                    const cliente = row.querySelector('.search-cliente').textContent.toLowerCase();
+                    const idorden = row.querySelector('.search-orden').textContent.toLowerCase();
                     if (cliente.includes(q) || idorden.includes(q)) {
                         row.style.display = '';
                     } else {
