@@ -156,6 +156,42 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php
+            $paginatorOrdenes = $ordenes->appends(request()->except('ordenes_page'));
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginatorOrdenes->firstItem() ?? 0 }}</b> al <b>{{ $paginatorOrdenes->lastItem() ?? 0 }}</b> de <b>{{ $paginatorOrdenes->total() }}</b> órdenes
+            </div>
+
+            @if ($paginatorOrdenes->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginatorOrdenes->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginatorOrdenes->getUrlRange(max(1, $paginatorOrdenes->currentPage() - 2), min($paginatorOrdenes->lastPage(), $paginatorOrdenes->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginatorOrdenes->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginatorOrdenes->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginatorOrdenes->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- TABLA 2: HISTORIAL DE ABONOS --}}
@@ -198,6 +234,42 @@
                 @endforelse
             </tbody>
         </table>
+
+        @php
+            $paginatorAbonos = $historialAbonos->appends(request()->except('abonos_page'));
+        @endphp
+        <div class="custom-pagination-container">
+            <div class="pagination-info-text">
+                Mostrando del <b>{{ $paginatorAbonos->firstItem() ?? 0 }}</b> al <b>{{ $paginatorAbonos->lastItem() ?? 0 }}</b> de <b>{{ $paginatorAbonos->total() }}</b> abonos registrados
+            </div>
+
+            @if ($paginatorAbonos->hasPages())
+                <ul class="custom-pagination-list">
+                    {{-- Botón Anterior --}}
+                    @if ($paginatorAbonos->onFirstPage())
+                        <li class="pagination-node disabled"><span>Anterior</span></li>
+                    @else
+                        <li class="pagination-node"><a href="{{ $paginatorAbonos->previousPageUrl() }}">Anterior</a></li>
+                    @endif
+
+                    {{-- Iteración de Páginas Numéricas --}}
+                    @foreach ($paginatorAbonos->getUrlRange(max(1, $paginatorAbonos->currentPage() - 2), min($paginatorAbonos->lastPage(), $paginatorAbonos->currentPage() + 2)) as $page => $url)
+                        @if ($page == $paginatorAbonos->currentPage())
+                            <li class="pagination-node active"><span>{{ $page }}</span></li>
+                        @else
+                            <li class="pagination-node"><a href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+
+                    {{-- Botón Siguiente --}}
+                    @if ($paginatorAbonos->hasMorePages())
+                        <li class="pagination-node"><a href="{{ $paginatorAbonos->nextPageUrl() }}">Siguiente</a></li>
+                    @else
+                        <li class="pagination-node disabled"><span>Siguiente</span></li>
+                    @endif
+                </ul>
+            @endif
+        </div>
     </div>
 
     {{-- MODAL: REGISTRAR ABONO --}}
