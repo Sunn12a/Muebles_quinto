@@ -153,16 +153,6 @@ class InventarioController extends Controller
         return redirect()->route('admin.inventario.index')->with('exito', 'Materia prima editada con éxito.');
     }
 
-    /**
-     * Elimina una materia prima de forma permanente.
-     */
-    public function destroy($id)
-    {
-        DB::table('materias_primas')->where('id_material', $id)->delete();
-        
-        // 🌟 MENSAJE DE ÉXITO PERSONALIZADO
-        return redirect()->route('admin.inventario.index')->with('exito', 'Materia prima eliminada con éxito.');
-    }
 
     public function create() { return abort(404); }
     public function edit($id) { return abort(404); }

@@ -57,7 +57,7 @@ Route::middleware(['auth'])->group(function () {
     /* ==========================================
        GRUPO ADMINISTRADOR
        ========================================== */
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('can:panel-admin')->group(function () {
         
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         
@@ -68,13 +68,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/inventario/alertas', [AlertaStockController::class, 'index'])->name('inventario.alertas');
         Route::get('/inventario/{id}/editar', [InventarioController::class, 'edit'])->name('inventario.edit');
         Route::put('/inventario/{id}', [InventarioController::class, 'update'])->name('inventario.update');
-        Route::delete('/inventario/{id}', [InventarioController::class, 'destroy'])->name('inventario.destroy');
 
         // Módulo Proveedores
         Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveedores');
         Route::post('/proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
         Route::put('/proveedores/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
-        Route::delete('/proveedores/{id}', [ProveedorController::class, 'destroy'])->name('proveedores.destroy');
 
         // Módulo Equipos (Maquinaria y Herramientas)
         Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
@@ -131,7 +129,7 @@ Route::middleware(['auth'])->group(function () {
         });
         
         
-        Route::middleware(['auth'])->prefix('operario')->name('operario.')->group(function () {
+        Route::middleware(['auth', 'can:panel-operario'])->prefix('operario')->name('operario.')->group(function () {
             // Asegúrate de que aquí diga OperarioDashboardController
             Route::get('/dashboard', [OperarioDashboardController::class, 'index'])->name('dashboard');
 

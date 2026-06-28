@@ -158,11 +158,4 @@ class EquipoController extends Controller
                              ->with('error', 'Ocurrió un error al actualizar el equipo. Intenta nuevamente.');
         }
     }
-
-    // Deshabilitado por requerimientos del sistema
-    public function destroy($id)
-    {
-        return redirect()->route('admin.equipos.index')
-                         ->with('error', 'La acción de eliminar equipos está deshabilitada en esta versión del sistema.');
-    }
 }

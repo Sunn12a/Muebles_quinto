@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 
 // Importación de Eventos Nativos de Sesión
@@ -24,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::define('panel-admin', function ($usuario) {
+            return $usuario->rol === 'Administrador';
+        });
+
+        Gate::define('panel-operario', function ($usuario) {
+            return $usuario->rol === 'Operario';
+        });
         // 1. REGISTRO DE LISTENERS DE SESIÓN (LOGIN Y LOGOUT)
         // Los listeners de Login/Logout se registran en EventServiceProvider
         // para evitar doble suscripción. Evitar duplicados aquí.
