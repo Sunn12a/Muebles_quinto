@@ -4,46 +4,33 @@
 
 @section('content')
     
-    {{-- CONTENEDOR DE ALERTAS FLOTANTES --}}
-    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 350px;">
-        @if($errors->any())
-            <div class="custom-alert-danger" id="errorAlert" style="background: white; border-left: 4px solid #dc2626; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
-                <div style="color: #dc2626; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="alert-circle" style="width: 20px; height: 20px;"></i></div>
-                <div style="color: #374151; font-size: 14px; flex: 1;">
-                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #dc2626;">Atención</p>
-                    <ul style="margin: 0; padding-left: 16px; color: #4b5563; font-size: 13px;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                <button type="button" onclick="document.getElementById('errorAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            <script>
-                setTimeout(() => {
-                    const el = document.getElementById('errorAlert');
-                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
-                }, 6000);
-            </script>
-        @endif
-
         @if(session('exito'))
-            <div class="custom-alert-success" id="successAlert" style="background: white; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
-                <div style="color: #16a34a; display: flex; align-items: center; margin-top: 2px;"><i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i></div>
-                <div style="color: #374151; font-size: 14px; flex: 1;">
-                    <p style="margin: 0 0 4px 0; font-weight: 700; color: #16a34a;">¡Operación Exitosa!</p>
-                    <span style="color: #4b5563; font-size: 13px;">{{ session('exito') }}</span>
-                </div>
-                <button type="button" onclick="document.getElementById('successAlert').remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; padding: 2px;"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            <script>
-                setTimeout(() => {
-                    const el = document.getElementById('successAlert');
-                    if(el) { el.style.transition = "opacity 0.5s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }
-                }, 4000);
-            </script>
-        @endif
-    </div>
+        <div class="custom-alert-success" id="successAlert">
+            <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="alert-message">{{ session('exito') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('successAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
+
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
 
     {{-- ENCABEZADO --}}
     <div class="view-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">

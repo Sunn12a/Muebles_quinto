@@ -55,15 +55,10 @@ class LoginController extends Controller
             return redirect('/');
         }
 
-        // 4. Si falla, verificar si el correo existe para personalizar la alerta
-        $usuarioExiste = Usuario::where('correo_electronico', $request->correo_electronico)->exists();
-        
-        $mensaje = $usuarioExiste 
-            ? 'Contraseña incorrecta.' 
-            : 'El correo electrónico no está registrado.';
-
+        // 4. Si falla, mostramos siempre el mismo mensaje genérico (sin revelar
+        // si el correo existe o no, para no facilitar enumeración de usuarios)
         return back()
-            ->withErrors(['correo_electronico' => $mensaje])
+            ->withErrors(['correo_electronico' => 'Correo electrónico o contraseña incorrectos.'])
             ->withInput($request->only('correo_electronico'));
     }
 

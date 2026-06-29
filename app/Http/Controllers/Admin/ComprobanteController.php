@@ -117,7 +117,12 @@ class ComprobanteController extends Controller
                 ->orderBy('id_comprobante', 'desc')
                 ->first();
 
-            $nuevoConsecutivo = $ultimoComprobante ? ((int) end(explode('-', $ultimoComprobante->numero_comprobante_digital))) + 1 : 1;
+            if ($ultimoComprobante) {
+                $partes = explode('-', $ultimoComprobante->numero_comprobante_digital);
+                $nuevoConsecutivo = (int) end($partes) + 1;
+            } else {
+                $nuevoConsecutivo = 1;
+            }
             $codigoComprobante = 'CS-' . $anioActual . '-' . str_pad($nuevoConsecutivo, 3, '0', STR_PAD_LEFT);
 
             // Insertar de forma segura

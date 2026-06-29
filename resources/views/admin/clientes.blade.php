@@ -206,8 +206,8 @@
                                    placeholder="Ej: 3157654321" class="form-modal-control" value="{{ old('telefono') }}">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Correo Electrónico*</label>
-                            <input type="email" name="correo_electronico" required placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
+                            <label class="form-modal-label">Correo Electrónico</label>
+                            <input type="email" name="correo_electronico" placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
                         </div>
                     </div>
                 </div>
@@ -249,14 +249,14 @@
                                    title="Ingrese solo números entre 7 y 14 dígitos" class="form-modal-control">
                         </div>
                         <div style="flex: 1;">
-                            <label class="form-modal-label">Correo Electrónico*</label>
-                            <input type="email" name="correo_electronico" id="edit_correo_electronico" required class="form-modal-control">
+                            <label class="form-modal-label">Correo Electrónico</label>
+                            <input type="email" name="correo_electronico" id="edit_correo_electronico" class="form-modal-control">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
-                    <button type="submit" class="btn-submit-modal" style="background: #2563eb;">Guardar Cambios</button>
+                    <button type="submit" class="btn-submit-modal">Guardar Cambios</button>
                 </div>
             </form>
         </div>

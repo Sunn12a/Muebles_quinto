@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class OrdenController extends Controller
 {
@@ -89,12 +90,13 @@ class OrdenController extends Controller
     {
         try {
             $request->validate([
-                'estado_pedido'           => 'required|string',
+                'estado_pedido' => ['required', Rule::in(['En Espera', 'En Fabricación', 'Terminado', 'Cancelado'])],
                 'especificaciones_mueble' => 'required|string',
                 'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
                 'valor_total_cotizado'    => 'required',
             ], [
                 'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
+                'estado_pedido.in' => 'El estado seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.ordenes')

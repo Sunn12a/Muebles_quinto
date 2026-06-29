@@ -120,6 +120,7 @@ class SalidaController extends Controller
                 ->first();
 
             if (!$material || $material->stock_actual < $request->cantidad_descontada) {
+                DB::rollBack();
                 return redirect()->back()
                     ->withErrors(['stock' => 'El stock disponible de ' . ($material->nombre_material ?? 'insumo') . ' es insuficiente.'])
                     ->withInput();
@@ -146,19 +147,6 @@ class SalidaController extends Controller
                 'tabla_afectada'   => 'consumo_insumos_produccion',
                 'accion_realizada' => 'Se registró salida de ' . $request->cantidad_descontada . ' unidades de ' . $material->nombre_material . ' para la Orden #' . $request->id_orden,
             ]);
-
-            // 4. Generar comprobante si es la primera salida de la orden
-            $existeComprobante = DB::table('comprobantes_salida')
-                ->where('id_orden', $request->id_orden)
-                ->exists();
-
-            if (!$existeComprobante) {
-                DB::table('comprobantes_salida')->insert([
-                    'id_orden' => $request->id_orden,
-                    'numero_comprobante_digital' => 'CS-' . Carbon::now()->year . '-' . str_pad($request->id_orden, 4, '0', STR_PAD_LEFT),
-                    'fecha_emision' => Carbon::now()
-                ]);
-            }
 
             DB::commit();
             return redirect()->route('admin.salidas.index')

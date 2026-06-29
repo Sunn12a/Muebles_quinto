@@ -208,19 +208,19 @@
                 @csrf
                 <div class="modal-body-grid">
                     <div class="form-group span-2">
-                        <label for="nombre_proveedor">Nombre Comercial / Razón Social</label>
+                        <label for="nombre_proveedor">Nombre Comercial / Razón Social*</label>
                         <input type="text" id="nombre_proveedor" name="nombre_proveedor" placeholder="Ej. Aserradero El Bosque" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="nit_cc">Identificación (NIT / RUT)</label>
+                        <label for="nit_cc">Identificación (NIT / RUT)*</label>
                         <input type="text" id="nit_cc" name="nit_cc" placeholder="Ej. 900123456-1" 
                                pattern="\d{4,10}-\d{1}" 
                                title="Debe tener entre 4 y 10 dígitos, un guion y un dígito verificador (Ej: 900123456-1)" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="telefono">Teléfono de Contacto</label>
+                        <label for="telefono">Teléfono de Contacto*</label>
                         <input type="text" id="telefono" name="telefono" placeholder="Ej. +573124567890" 
                                pattern="\+?\d{7,14}" 
                                title="Solo se permiten números (entre 7 y 14 dígitos). Puede iniciar opcionalmente con el símbolo +." required>
@@ -228,12 +228,12 @@
                     
                     <div class="form-group span-2">
                         <label for="correo">Correo Electrónico</label>
-                        <input type="email" id="correo" name="correo" placeholder="proveedor@empresa.com">
+                        <input type="email" id="correo" name="correo" placeholder="proveedor@empresa.com" required>
                     </div>
                     
                     <div class="form-group span-2">
                         <label for="direccion">Dirección Física</label>
-                        <input type="text" id="direccion" name="direccion" placeholder="Ej. Zona Industrial Calle 5 #10-20">
+                        <input type="text" id="direccion" name="direccion" placeholder="Ej. Zona Industrial Calle 5 #10-20" required>
                     </div>
                 </div>
                 
@@ -260,19 +260,19 @@
                 
                 <div class="modal-body-grid">
                     <div class="form-group span-2">
-                        <label for="edit_nombre_proveedor">Nombre Comercial / Razón Social</label>
+                        <label for="edit_nombre_proveedor">Nombre Comercial / Razón Social*</label>
                         <input type="text" id="edit_nombre_proveedor" name="nombre_proveedor" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_nit_cc">Identificación (NIT / RUT)</label>
+                        <label for="edit_nit_cc">Identificación (NIT / RUT)*</label>
                         <input type="text" id="edit_nit_cc" name="nit_cc" 
                                pattern="\d{4,10}-\d{1}" 
                                title="Debe tener entre 4 y 10 dígitos, un guion y un dígito verificador (Ej: 900123456-1)" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="edit_telefono">Teléfono de Contacto</label>
+                        <label for="edit_telefono">Teléfono de Contacto*</label>
                         <input type="text" id="edit_telefono" name="telefono" 
                                pattern="\+?\d{7,14}" 
                                title="Solo se permiten números (entre 7 y 14 dígitos). Puede iniciar opcionalmente con el símbolo +." required>
@@ -280,12 +280,12 @@
                     
                     <div class="form-group span-2">
                         <label for="edit_correo">Correo Electrónico</label>
-                        <input type="email" id="edit_correo" name="correo">
+                        <input type="email" id="edit_correo" name="correo" required>
                     </div>
                     
                     <div class="form-group span-2">
                         <label for="edit_direccion">Dirección Física</label>
-                        <input type="text" id="edit_direccion" name="direccion">
+                        <input type="text" id="edit_direccion" name="direccion" required>
                     </div>
                 </div>
                 
