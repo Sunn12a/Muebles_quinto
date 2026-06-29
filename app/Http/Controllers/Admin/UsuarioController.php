@@ -51,6 +51,9 @@ class UsuarioController extends Controller
                 'contrasena.min'          => 'La contraseña debe tener al menos 6 caracteres.',
                 'contrasena.confirmed'    => 'Las contraseñas no coinciden.',
                 'rol.required'            => 'Debe seleccionar un rol para el usuario.',
+                'nombre_usuario.max'      => 'El nombre de usuario no puede superar los 50 caracteres.',
+                'correo_electronico.max' => 'El correo no puede superar los 100 caracteres.',
+                'rol.in'                  => 'El rol seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Enrutamos el primer mensaje de validación (incluye duplicados de nombre/correo)
@@ -83,6 +86,10 @@ class UsuarioController extends Controller
                 'nombre_usuario.unique'   => 'Ya existe un usuario registrado con ese nombre de usuario.',
                 'correo_electronico.required' => 'El correo electrónico es requerido.',
                 'correo_electronico.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
+                'nombre_usuario.max'      => 'El nombre de usuario no puede superar los 50 caracteres.',
+                'correo_electronico.max' => 'El correo no puede superar los 100 caracteres.',
+                'estado.required'        => 'Debe seleccionar un estado.',
+                'estado.in'               => 'El estado seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.usuarios.index')

@@ -30,7 +30,8 @@ class OperarioEquiposController extends Controller
         $request->validate([
             'estado_operativo' => 'required|in:Disponible,En Reparación,Dañada',
         ], [
-            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.'
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'estado_operativo.required' => 'Debe seleccionar un estado operativo.',
         ]);
 
         try {

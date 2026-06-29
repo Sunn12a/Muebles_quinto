@@ -73,6 +73,11 @@ class OperarioSalidaController extends Controller
             'id_material' => 'required|integer',
             'id_orden' => 'required|integer',
             'cantidad_descontada' => 'required|numeric|min:0.01',
+        ], [
+            'id_material.required'         => 'Debe seleccionar un material.',
+            'id_orden.required'            => 'Debe seleccionar una orden.',
+            'cantidad_descontada.required' => 'La cantidad descontada es obligatoria.',
+            'cantidad_descontada.min'      => 'La cantidad descontada debe ser mayor a cero.',
         ]);
 
         DB::beginTransaction();

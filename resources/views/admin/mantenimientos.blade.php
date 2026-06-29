@@ -7,6 +7,14 @@
 @endsection
 
 @section('content')
+
+@php
+        // Formatea un número quitando ceros decimales sobrantes (30.00 -> 30, 30.50 -> 30.5)
+        $formatoDinamico = function ($valor) {
+            return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
+        };
+    @endphp
+
 <div class="mantenimientos-container">
     
     <div class="page-header">
@@ -106,7 +114,7 @@
                                 <td class="search-equipo">{{ $mant->equipo_nombre }}</td>
                                 <td>{{ $mant->fecha_programada }}</td>
                                 <td>{{ $mant->fecha_finalizacion ?? 'Pendiente' }}</td>
-                                <td>${{ number_format($mant->costo, 2) }}</td>
+                                <td>${{ $formatoDinamico($mant->costo) }}</td>
                                 <td>
                                     <span class="search-notas" style="display:none;">{{ $mant->notas_tecnicas }}</span>
                                     <button class="btn-table-icon btn-note" 

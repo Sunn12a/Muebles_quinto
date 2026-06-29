@@ -3,7 +3,14 @@
 @section('title', 'Entradas de Inventario - Muebles Quinto')
 
 @section('content')
-    
+
+    @php
+        // Formatea un número quitando ceros decimales sobrantes (30.00 -> 30, 30.50 -> 30.5)
+        $formatoDinamico = function ($valor) {
+            return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
+        };
+    @endphp
+
    {{-- ALERTAS FLOTANTES DE SISTEMA --}}
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert" style="margin-bottom: 20px;">
@@ -130,11 +137,11 @@
                             {{ $entrada->nombre_material }}
                         </td>
                         <td>
-                            {{ number_format($entrada->cantidad_ingresada, 2) }}
+                            {{ $formatoDinamico($entrada->cantidad_ingresada) }}
                         </td>
 
-                        <td>${{ number_format($entrada->precio_unitario, 2) }}</td>
-                        <td>${{ number_format($entrada->subtotal, 2) }}</td>
+                        <td>${{ $formatoDinamico($entrada->precio_unitario) }}</td>
+                        <td>${{ $formatoDinamico($entrada->subtotal) }}</td>
 
                         <td>
                             <button type="button" class="btn-edit-entrada" 
@@ -287,7 +294,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
-                    <button type="submit" class="btn-submit-modal" style="background: #2563eb;">Guardar Cambios</button>
+                    <button type="submit" class="btn-submit-modal">Guardar Cambios</button>
                 </div>
             </form>
         </div>
@@ -313,16 +320,21 @@
         });
 
         // --- Operaciones Dinámicas de Subtotales en Vivo ---
+        function formatoDinamicoJS(valor) {
+            // Igual que el helper de PHP: 30.00 -> "30", 30.50 -> "30.5"
+            return parseFloat(valor.toFixed(2)).toString();
+        }
+
         function calcularSubtotalCrear() {
             const cant = parseFloat(document.getElementsByName('cantidad_ingresada')[0].value) || 0;
             const precio = parseFloat(document.getElementById('precio_unitario').value) || 0;
-            document.getElementById('subtotal_crear').value = '$' + (cant * precio).toFixed(2);
+            document.getElementById('subtotal_crear').value = '$' + formatoDinamicoJS(cant * precio);
         }
 
         function calcularSubtotalEditar() {
             const cant = parseFloat(document.getElementById('edit_cantidad_ingresada').value) || 0;
             const precio = parseFloat(document.getElementById('edit_precio_unitario').value) || 0;
-            document.getElementById('edit_subtotal').value = '$' + (cant * precio).toFixed(2);
+            document.getElementById('edit_subtotal').value = '$' + formatoDinamicoJS(cant * precio);
         }
 
         document.addEventListener('DOMContentLoaded', function() {

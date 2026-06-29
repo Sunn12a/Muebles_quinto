@@ -120,7 +120,15 @@ class AbonoController extends Controller
                 'id_orden'      => 'required|integer',
                 'monto_abonado' => 'required|numeric|min:1',
                 'fecha_pago'    => 'required|date',
+            ], [
+                'id_orden.required'      => 'Debe seleccionar una orden.',
+                'monto_abonado.required' => 'El monto abonado es obligatorio.',
+                'monto_abonado.numeric'  => 'El monto abonado debe ser un número.',
+                'monto_abonado.min'      => 'El monto abonado debe ser mayor a cero.',
+                'fecha_pago.required'    => 'La fecha de pago es obligatoria.',
+                'fecha_pago.date'        => 'La fecha de pago no es válida.',
             ]);
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()
                              ->withInput()

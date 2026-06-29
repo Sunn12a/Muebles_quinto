@@ -97,6 +97,11 @@ class OrdenController extends Controller
             ], [
                 'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
                 'estado_pedido.in' => 'El estado seleccionado no es válido.',
+                'id_cliente.required'              => 'Debe seleccionar un cliente.',
+                'especificaciones_mueble.required' => 'Las especificaciones del mueble son obligatorias.',
+                'fecha_entrega.required'           => 'La fecha de entrega es obligatoria.',
+                'fecha_entrega.date'               => 'La fecha de entrega no es válida.',
+                'valor_total_cotizado.required'    => 'El valor cotizado es obligatorio.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.ordenes')

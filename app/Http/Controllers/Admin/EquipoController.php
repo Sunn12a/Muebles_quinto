@@ -87,7 +87,17 @@ class EquipoController extends Controller
                 'codigo_interno.unique' => 'Ya existe un equipo registrado con ese código interno.',
                 'categoria.in'          => 'La categoría seleccionada no es válida.',
                 'estado_operativo.in'   => 'El estado operativo seleccionado no es válida.',
-                'id_proveedor.exists'   => 'El proveedor seleccionado no existe.'
+                'id_proveedor.exists'   => 'El proveedor seleccionado no existe.',
+                'codigo_interno.required'    => 'El código interno es obligatorio.',
+                'codigo_interno.max'         => 'El código interno no puede superar los 30 caracteres.',
+                'nombre.required'            => 'El nombre del equipo es obligatorio.',
+                'nombre.max'                 => 'El nombre no puede superar los 100 caracteres.',
+                'marca.max'                  => 'La marca no puede superar los 50 caracteres.',
+                'fecha_adquisicion.date'     => 'La fecha de adquisición no es válida.',
+                'categoria.required'         => 'Debe seleccionar una categoría.',
+                'estado_operativo.required'  => 'Debe seleccionar un estado operativo.',
+                'id_proveedor.required'      => 'Debe seleccionar un proveedor.',
+                'id_proveedor.integer'       => 'El proveedor seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Tomamos el primer mensaje de validación (incluye el de código duplicado)
@@ -131,7 +141,13 @@ class EquipoController extends Controller
             ], [
                 'categoria.in'        => 'La categoría seleccionada no es válida.',
                 'estado_operativo.in' => 'El estado operativo seleccionado no es válida.',
-                'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.'
+                'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.',
+                'marca.max'                  => 'La marca no puede superar los 50 caracteres.',
+                'fecha_adquisicion.date'     => 'La fecha de adquisición no es válida.',
+                'categoria.required'         => 'Debe seleccionar una categoría.',
+                'estado_operativo.required'  => 'Debe seleccionar un estado operativo.',
+                'id_proveedor.required'      => 'Debe seleccionar un proveedor.',
+                'id_proveedor.integer'       => 'El proveedor seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.equipos.index')

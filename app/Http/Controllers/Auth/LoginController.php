@@ -20,6 +20,10 @@ class LoginController extends Controller
         $request->validate([
             'correo_electronico' => 'required|email',
             'contrasena'         => 'required|string',
+        ], [
+            'correo_electronico.required' => 'El correo electrónico es obligatorio.',
+            'correo_electronico.email'    => 'Ingresa un correo electrónico válido.',
+            'contrasena.required'         => 'La contraseña es obligatoria.',
         ]);
 
         // 2. Preparar las credenciales utilizando la columna 'correo_electronico'

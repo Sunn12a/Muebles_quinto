@@ -45,7 +45,7 @@ class ClienteController extends Controller
                 'cedula_nit' => [
                     'required',
                     'string',
-                    'max:20',
+                    'max:15',
                     'regex:/^(?:\d+|\d{4,10}-\d)$/', // Solo números O formato NIT
                     'unique:clientes,cedula_nit' // Validar que no exista en la tabla clientes
                 ],
@@ -59,6 +59,7 @@ class ClienteController extends Controller
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',
+                'cedula_nit.max' => 'La cédula o NIT no puede tener más de 15 caracteres.',
                 'cedula_nit.regex' => 'El formato del documento debe ser numérico o un NIT válido (ej: 900123456-1).',
                 'cedula_nit.unique' => 'La cédula o NIT ya se encuentra registrada en el sistema.',
                 'telefono.regex' => 'El teléfono debe contener únicamente números (entre 7 y 14 dígitos) y puede iniciar opcionalmente con +.',
@@ -91,7 +92,7 @@ class ClienteController extends Controller
                 'cedula_nit' => [
                     'required',
                     'string',
-                    'max:20',
+                    'max:15',
                     'regex:/^(?:\d+|\d{4,10}-\d)$/',
                     'unique:clientes,cedula_nit,' . $id . ',id_cliente' // Ignorar el ID actual para permitir guardar sin cambiar el NIT
                 ],

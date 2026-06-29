@@ -86,7 +86,12 @@ class ComprobanteController extends Controller
             $request->validate([
                 'id_orden'      => 'required|integer',
                 'fecha_emision' => 'required',
+            ], [
+                'id_orden.required'      => 'Debe seleccionar una orden.',
+                'id_orden.integer'       => 'La orden seleccionada no es válida.',
+                'fecha_emision.required' => 'La fecha de emisión es obligatoria.',
             ]);
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()
                              ->withInput()

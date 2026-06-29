@@ -54,6 +54,15 @@ class MantenimientoController extends Controller
             'fecha_programada' => 'required|date|after_or_equal:today',
             'costo' => 'required|numeric|min:0',
             'notas_tecnicas' => 'nullable|string'
+        ], [
+            'id_equipo.required' => 'Debe seleccionar un equipo.',
+            'id_equipo.exists'   => 'El equipo seleccionado no existe.',
+            'fecha_programada.required'      => 'La fecha programada es obligatoria.',
+            'fecha_programada.date'          => 'La fecha programada no es válida.',
+            'fecha_programada.after_or_equal'=> 'La fecha programada no puede ser anterior a hoy.',
+            'costo.required' => 'El costo es obligatorio.',
+            'costo.numeric'  => 'El costo debe ser un número.',
+            'costo.min'      => 'El costo no puede ser negativo.',
         ]);
 
         DB::table('mantenimientos_preventivos')->insert([
@@ -75,6 +84,8 @@ class MantenimientoController extends Controller
     {
         $request->validate([
             'notas_tecnicas' => 'required|string'
+        ], [
+            'notas_tecnicas.required' => 'Las notas técnicas no pueden quedar vacías.',
         ]);
 
         DB::table('mantenimientos_preventivos')
@@ -113,6 +124,13 @@ class MantenimientoController extends Controller
             'notas_tecnicas'     => 'nullable|string',
         ], [
             'fecha_finalizacion.after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a la :date.',
+            'id_equipo.required'        => 'Debe seleccionar un equipo.',
+            'id_equipo.exists'          => 'El equipo seleccionado no existe.',
+            'fecha_programada.required' => 'La fecha programada es obligatoria.',
+            'fecha_programada.date'     => 'La fecha programada no es válida.',
+            'costo.required'            => 'El costo es obligatorio.',
+            'costo.numeric'              => 'El costo debe ser un número.',
+            'costo.min'                  => 'El costo no puede ser negativo.',
         ], [
             'fecha_finalizacion' => 'fecha de finalización',
             'fecha_programada'   => 'fecha programada',

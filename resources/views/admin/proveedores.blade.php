@@ -227,12 +227,12 @@
                     </div>
                     
                     <div class="form-group span-2">
-                        <label for="correo">Correo Electrónico</label>
+                        <label for="correo">Correo Electrónico*</label>
                         <input type="email" id="correo" name="correo" placeholder="proveedor@empresa.com" required>
                     </div>
                     
                     <div class="form-group span-2">
-                        <label for="direccion">Dirección Física</label>
+                        <label for="direccion">Dirección Física*</label>
                         <input type="text" id="direccion" name="direccion" placeholder="Ej. Zona Industrial Calle 5 #10-20" required>
                     </div>
                 </div>
@@ -279,12 +279,12 @@
                     </div>
                     
                     <div class="form-group span-2">
-                        <label for="edit_correo">Correo Electrónico</label>
+                        <label for="edit_correo">Correo Electrónico*</label>
                         <input type="email" id="edit_correo" name="correo" required>
                     </div>
                     
                     <div class="form-group span-2">
-                        <label for="edit_direccion">Dirección Física</label>
+                        <label for="edit_direccion">Dirección Física*</label>
                         <input type="text" id="edit_direccion" name="direccion" required>
                     </div>
                 </div>

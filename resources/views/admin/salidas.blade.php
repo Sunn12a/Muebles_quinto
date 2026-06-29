@@ -4,6 +4,12 @@
 
 @section('content')
     
+    @php
+            $formatoDinamico = function ($valor) {
+                return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
+            };
+    @endphp
+
     {{-- ALERTAS FLOTANTES DE SISTEMA --}}
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert" style="margin-bottom: 20px;">
@@ -77,18 +83,21 @@
         <div class="table-card-header" style="margin-bottom:14px;">
             <h2>Historial de Salidas</h2>
             <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="position: relative; width: 360px;">
-                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por material o especificaciones..." 
-                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
-                           value="{{ $buscar ?? request('search') ?? '' }}">
-                </div>
+                <form method="GET" action="{{ route('admin.salidas.index') }}" style="display: flex; align-items: center; gap: 12px;">
+                    <div style="position: relative; width: 360px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" name="search"
+                            placeholder="Buscar por material, orden o ID..."
+                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                            value="{{ $buscar ?? request('search') ?? '' }}">
+                    </div>
 
-                @if(request('search') || request('id_orden'))
-                    <a href="{{ route('admin.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
-                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
-                    </a>
-                @endif
+                    @if(request('search') || request('id_orden'))
+                        <a href="{{ route('admin.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                        </a>
+                    @endif
+                </form>
             </div>
         </div>
 
@@ -98,24 +107,7 @@
                     <th>ID Consumo</th>
                     <th>Material / Insumo</th>
                     <th>Cantidad Salida</th>
-                    <th class="filterable-th" onclick="toggleFilterMenu('dropdownOperacion', event)">
-                        <div class="header-filter-trigger">
-                            <span>Vínculo de Operación</span>
-                            <i data-lucide="filter" class="filter-icon-indicator {{ request('id_orden') ? 'active-filter' : '' }}"></i>
-                        </div>
-                        <div id="dropdownOperacion" class="filter-dropdown-container">
-                            <a href="{{ request()->fullUrlWithQuery(['id_orden' => null, 'page' => 1]) }}" 
-                               class="filter-dropdown-item {{ !request('id_orden') ? 'selected' : '' }}">
-                               ⏳ Todas las operaciones
-                            </a>
-                            @foreach($ordenesFiltro ?? $ordenesActivas ?? [] as $ord)
-                               <a href="{{ request()->fullUrlWithQuery(['id_orden' => $ord->id_orden, 'page' => 1]) }}" 
-                                  class="filter-dropdown-item {{ request('id_orden') == $ord->id_orden ? 'selected' : '' }}">
-                                  🔗 Orden #{{ $ord->id_orden }}
-                               </a>
-                            @endforeach
-                        </div>
-                    </th>
+                    <th>Vínculo de Operación</th>
                     <th>Especificaciones</th>
                 </tr>
             </thead>
@@ -131,7 +123,7 @@
                             {{ $salida->nombre_material }}
                         </td>
                         <td>
-                            - {{ $salida->cantidad_descontada }}
+                            -{{ $formatoDinamico($salida->cantidad_descontada) }}
                         </td>
                         <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
                             <span style="font-weight: 500;">Orden #{{ $salida->id_orden }}</span>
@@ -286,26 +278,6 @@
                     modalNotas.classList.add('show');
                 });
             });
-
-            // Buscador dinámico en tiempo real (material y especificaciones) siguiendo patrón de `ordenes.blade.php`
-            (function() {
-                const searchInput = document.getElementById('tableSearch');
-                const rows = document.querySelectorAll('.salida-row');
-                if (!searchInput) return;
-
-                searchInput.addEventListener('input', function() {
-                    const q = this.value.toLowerCase().trim();
-                    rows.forEach(row => {
-                        const material = (row.querySelector('.search-material')?.textContent || '').toLowerCase();
-                        const especs = (row.querySelector('.search-especs')?.textContent || '').toLowerCase();
-                        if (material.includes(q) || especs.includes(q)) {
-                            row.style.display = '';
-                        } else {
-                            row.style.display = 'none';
-                        }
-                    });
-                });
-            })();
 
             // Validación de stock en tiempo real (tooltip nativo tipo campo requerido)
             const selectMaterial = document.getElementById('selectMaterial');

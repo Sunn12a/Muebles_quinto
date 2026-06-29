@@ -72,6 +72,8 @@ public function updatePassword(Request $request)
             'password.min'       => 'La contraseña debe tener al menos 8 caracteres.',
             'password.confirmed' => 'Las contraseñas de confirmación no coinciden.',
             'email.exists'       => 'Este correo electrónico no está registrado.',
+            'token.required'     => 'El token de restablecimiento es obligatorio.',
+            'email.required'     => 'El campo de correo electrónico es obligatorio.',
         ]);
 
         // 2. Credenciales limpias mapeadas a tus campos reales
