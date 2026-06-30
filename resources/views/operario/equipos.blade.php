@@ -78,9 +78,21 @@
     <div class="table-section">
         <div class="table-card-header">
             <h2>Listado de Equipos</h2>
-            <div class="search-box">
-                <i data-lucide="search" class="search-icon"></i>
-                <input type="text" id="searchTable" placeholder="Buscar equipo...">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <form method="GET" action="{{ route('operario.equipos.index') }}" style="display: flex; align-items: center; gap: 12px;">
+                    <div style="position: relative; width: 360px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" name="search"
+                            placeholder="Buscar por código, nombre, estado, categoría o proveedor..."
+                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                            value="{{ $buscar ?? '' }}">
+                    </div>
+                    @if($buscar ?? false)
+                        <a href="{{ route('operario.equipos.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1; white-space: nowrap;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar
+                        </a>
+                    @endif
+                </form>
             </div>
         </div>
 
@@ -212,15 +224,5 @@
         
         openModal('modalEstadoOperario');
     }
-
-    // Buscador en tiempo real
-    document.getElementById('searchTable').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('.custom-table tbody tr');
-        
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-        });
-    });
 </script>
 @endsection

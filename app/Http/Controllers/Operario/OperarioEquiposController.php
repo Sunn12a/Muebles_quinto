@@ -12,14 +12,29 @@ class OperarioEquiposController extends Controller
     /**
      * Muestra el listado de equipos para el rol de operario.
      */
-    public function index()
+    public function index(Request $request)
     {
-    $equipos = DB::table('herramientas_maquinaria')
-        ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
-        ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor')
-        ->paginate(10); // Cambiado para segmentar de 10 en 10
+        $query = DB::table('herramientas_maquinaria')
+            ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
+            ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor');
 
-    return view('operario.equipos', compact('equipos'));
+        // Búsqueda libre por los campos relevantes del operario
+        if ($request->filled('search')) {
+            $buscar = $request->input('search');
+            $query->where(function ($q) use ($buscar) {
+                $q->where('herramientas_maquinaria.codigo_interno', 'like', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.nombre', 'like', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.estado_operativo', 'like', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.categoria', 'like', "%{$buscar}%")
+                  ->orWhere('proveedores.nombre_proveedor', 'like', "%{$buscar}%");
+            });
+        }
+
+        $equipos = $query->paginate(10)->withQueryString();
+
+        $buscar = $request->input('search', '');
+
+        return view('operario.equipos', compact('equipos', 'buscar'));
     }
     /**
      * Actualiza EXCLUSIVAMENTE el estado operativo del equipo.

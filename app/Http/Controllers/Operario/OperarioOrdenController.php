@@ -13,7 +13,6 @@ class OperarioOrdenController extends Controller
      */
     public function index(Request $request)
     {
-        // 1. Reemplazamos ->get() por ->paginate(10) para limitar a 10 registros por página
         $query = DB::table('ordenes_produccion')
             ->select('id_orden', 'especificaciones_mueble', 'fecha_entrega', 'estado_pedido')
             ->orderBy('id_orden', 'asc');
@@ -26,9 +25,20 @@ class OperarioOrdenController extends Controller
             $query->whereIn('estado_pedido', ['En Espera', 'En Fabricación']);
         }
 
-        $ordenes = $query->paginate(10);
+        // Búsqueda libre por ID o por estado (texto parcial)
+        if ($request->filled('search')) {
+            $buscar = $request->input('search');
+            $query->where(function ($q) use ($buscar) {
+                $q->where('id_orden', 'like', "%{$buscar}%")
+                  ->orWhere('estado_pedido', 'like', "%{$buscar}%");
+            });
+        }
 
-        // 2. Los KPIs siguen contando el total general de la base de datos
+        $ordenes = $query->paginate(10)->withQueryString();
+
+        $buscar = $request->input('search', '');
+
+        // Los KPIs siguen contando el total general de la base de datos
         $enEspera = DB::table('ordenes_produccion')->where('estado_pedido', 'En Espera')->count();
         $enFabricacion = DB::table('ordenes_produccion')->where('estado_pedido', 'En Fabricación')->count();
 
@@ -38,6 +48,6 @@ class OperarioOrdenController extends Controller
             'fabricacion'        => $enFabricacion,
         ];
 
-        return view('operario.ordenes', compact('ordenes', 'kpi'));
+        return view('operario.ordenes', compact('ordenes', 'kpi', 'buscar'));
     }
 }

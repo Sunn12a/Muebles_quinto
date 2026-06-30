@@ -54,33 +54,45 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2 style="font-size: 16px; font-weight: 600; color: #5c4033; margin: 0;">Listado de Órdenes</h2>
             
-            @php $baseParams = request()->except(['estado','page']); @endphp
+            @php $baseParams = request()->except(['page']); @endphp
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="position: relative; width: 320px;">
-                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" placeholder="Buscar por especificaciones o ID..." 
-                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
-                </div>
-
+                <form method="GET" action="{{ route('operario.ordenes') }}" style="display: flex; align-items: center; gap: 12px;">
+                    {{-- Preservar el filtro de estado activo al buscar --}}
+                    @if(request('estado'))
+                        <input type="hidden" name="estado" value="{{ request('estado') }}">
+                    @endif
+                    <div style="position: relative; width: 320px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" name="search" id="tableSearch"
+                               placeholder="Buscar por ID u estado..."
+                               style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                               value="{{ $buscar ?? '' }}">
+                    </div>
+                    @if(($buscar ?? false) || request('estado'))
+                        <a href="{{ route('operario.ordenes') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1; white-space: nowrap;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar
+                        </a>
+                    @endif
+                </form>
                     <!-- estado filter moved to table header -->
             </div>
         </div>
         
-        <table class="custom-table" id="ordenesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+        <table class="custom-table" id="ordenesTable" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
             <thead>
                 <tr style="border-bottom: 1px solid #f3f4f6;">
                     <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 10%;">ID</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 55%;">Especificaciones del Mueble</th>
-                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 18%;">Fecha Entrega</th>
-                        <th class="filterable-th" style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 17%" onclick="toggleFilterMenu('dropdownEstado', event)">
-                            <div class="header-filter-trigger">
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 20%;">Especificaciones del Mueble</th>
+                    <th style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 35%; text-align: center;">Fecha Entrega</th>
+                        <th class="filterable-th" style="padding: 12px 10px; color: #4b5563; font-weight: 600; font-size: 14px; width: 35%; text-align: center;" onclick="toggleFilterMenu('dropdownEstado', event)">
+                            <div class="header-filter-trigger" style="justify-content: center;">
                                 <span>Estado</span>
                                 <i data-lucide="filter" class="filter-icon-indicator {{ request('estado') ? 'active-filter' : '' }}"></i>
                             </div>
                             <div id="dropdownEstado" class="filter-dropdown-container" style="position:absolute; top:36px; right:0; min-width:180px; z-index:9999;">
-                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge($baseParams, ['page' => 1])) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">Todos los estados</a>
-                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge($baseParams, ['estado' => 'En Espera', 'page' => 1])) }}" class="filter-dropdown-item {{ request('estado') === 'En Espera' ? 'selected' : '' }}">En Espera</a>
-                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge($baseParams, ['estado' => 'En Fabricación', 'page' => 1])) }}" class="filter-dropdown-item {{ request('estado') === 'En Fabricación' ? 'selected' : '' }}">En Fabricación</a>
+                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge(request()->except(['estado','page']), ['page' => 1])) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">Todos los estados</a>
+                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge(request()->except(['estado','page']), ['estado' => 'En Espera', 'page' => 1])) }}" class="filter-dropdown-item {{ request('estado') === 'En Espera' ? 'selected' : '' }}">En Espera</a>
+                                <a href="{{ route('operario.ordenes') . '?' . http_build_query(array_merge(request()->except(['estado','page']), ['estado' => 'En Fabricación', 'page' => 1])) }}" class="filter-dropdown-item {{ request('estado') === 'En Fabricación' ? 'selected' : '' }}">En Fabricación</a>
                             </div>
                         </th>
                 </tr>
@@ -91,7 +103,7 @@
                         <td class="search-id" style="padding: 14px 10px; color: #6b7280; font-size: 14px; font-weight: 600;">
                             #{{ $orden->id_orden }}
                         </td>
-                        <td style="padding: 14px 10px; display: flex; align-items: center; gap: 12px;">
+                        <td style="padding: 14px 10px; text-align: center;">
                             <button type="button" class="btn-view-specs" 
                                     data-specs="{{ $orden->especificaciones_mueble }}"
                                     data-id="{{ $orden->id_orden }}"
@@ -100,10 +112,10 @@
                             </button>
                             <span class="search-especs" style="display: none;">{{ $orden->especificaciones_mueble }}</span>
                         </td>
-                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px;">
+                        <td style="padding: 14px 10px; color: #4b5563; font-size: 14px; text-align: center;">
                             {{ $orden->fecha_entrega }}
                         </td>
-                        <td style="padding: 14px 10px;">
+                        <td style="padding: 14px 10px; text-align: center;">
                             @if($orden->estado_pedido === 'En Fabricación')
                                 <span style="background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">En Fabricación</span>
                             @else
@@ -198,16 +210,10 @@
             });
 
             const searchInput = document.getElementById('tableSearch');
-            const rows = document.querySelectorAll('.orden-row');
-
-            searchInput.addEventListener('input', function() {
-                const query = this.value.toLowerCase().trim();
-                rows.forEach(row => {
-                    const id = row.querySelector('.search-id').textContent.toLowerCase();
-                    const especs = row.querySelector('.search-especs').textContent.toLowerCase();
-                    row.style.display = (id.includes(query) || especs.includes(query)) ? '' : 'none';
-                });
-            });
+            if (searchInput) {
+                // El buscador envía el formulario al presionar Enter (comportamiento nativo del form GET)
+                // No se requiere lógica JS adicional para el filtrado
+            }
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
 
