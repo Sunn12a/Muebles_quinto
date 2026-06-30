@@ -47,13 +47,12 @@ class UsuarioController extends Controller
     {
         try {
             $request->validate([
-                'nombre_usuario' => 'required|string|max:50|unique:usuarios,nombre_usuario',
+                'nombre_usuario' => 'required|string|max:50',
                 'correo_electronico' => 'required|email|max:100|unique:usuarios,correo_electronico',
                 'contrasena' => 'required|string|min:8|confirmed',
                 'rol' => 'required|in:Administrador,Operario',
             ], [
                 'nombre_usuario.required' => 'El nombre de usuario es obligatorio.',
-                'nombre_usuario.unique'   => 'Ya existe un usuario registrado con ese nombre de usuario.',
                 'correo_electronico.required' => 'El correo electrónico es obligatorio.',
                 'correo_electronico.email' => 'Ingrese un formato de correo válido.',
                 'correo_electronico.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
@@ -88,12 +87,11 @@ class UsuarioController extends Controller
     {
         try {
             $request->validate([
-                'nombre_usuario' => 'required|string|max:50|unique:usuarios,nombre_usuario,' . $id . ',id_usuario',
+                'nombre_usuario' => 'required|string|max:50',
                 'correo_electronico' => 'required|email|max:100|unique:usuarios,correo_electronico,' . $id . ',id_usuario',
                 'estado' => 'required|in:Activo,Inactivo',
             ], [
                 'nombre_usuario.required' => 'El nombre de usuario no puede quedar vacío.',
-                'nombre_usuario.unique'   => 'Ya existe un usuario registrado con ese nombre de usuario.',
                 'correo_electronico.required' => 'El correo electrónico es requerido.',
                 'correo_electronico.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
                 'nombre_usuario.max'      => 'El nombre de usuario no puede superar los 50 caracteres.',

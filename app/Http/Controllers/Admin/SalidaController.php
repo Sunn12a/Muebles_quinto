@@ -138,6 +138,15 @@ class SalidaController extends Controller
                 'cantidad_descontada' => $request->cantidad_descontada
             ]);
 
+            // 2.1. Si la orden todavía está "En Espera", al registrar su primera salida
+            // pasa automáticamente a "En Fabricación". No afecta órdenes que ya estén
+            // en Fabricación, Terminadas o Canceladas (estas últimas dos, además,
+            // nunca deberían llegar aquí porque no aparecen en el selector del modal).
+            DB::table('ordenes_produccion')
+                ->where('id_orden', $request->id_orden)
+                ->where('estado_pedido', 'En Espera')
+                ->update(['estado_pedido' => 'En Fabricación']);
+
             // 3. Registrar en bitacora para que los KPIs de hoy/mes cuenten correctamente
             DB::table('bitacora_auditoria')->insert([
                 'fecha'            => Carbon::now()->toDateString(),

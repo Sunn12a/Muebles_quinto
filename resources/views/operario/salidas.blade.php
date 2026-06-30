@@ -4,7 +4,13 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/salidas.css') }}">
-    
+
+    @php
+        $formatoDinamico = function ($valor) {
+            return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
+        };
+    @endphp
+
     {{-- ALERTAS FLOTANTES DE SISTEMA --}}
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert" style="margin-bottom: 20px;">
@@ -57,8 +63,24 @@
 
     {{-- CONTENEDOR PRINCIPAL HISTORIAL --}}
     <div class="table-card-container">
-        <h2>Historial de Salidas</h2>
-        
+        <div class="table-card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h2>Historial de Salidas</h2>
+            <form method="GET" action="{{ route('operario.salidas.index') }}" style="display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; width: 320px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                    <input type="text" name="search"
+                        placeholder="Buscar por material, orden o ID..."
+                        style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                        value="{{ $buscar ?? request('search') ?? '' }}">
+                </div>
+                @if(request('search'))
+                    <a href="{{ route('operario.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar
+                    </a>
+                @endif
+            </form>
+        </div>
+
         <table class="custom-table">
             <thead>
                 <tr>
@@ -76,7 +98,7 @@
                             <span class="badge-id">#{{ $salida->id_consumo }}</span>
                         </td>
                         <td class="text-material">{{ $salida->nombre_material }}</td>
-                        <td class="text-cantidad">- {{ $salida->cantidad_descontada }}</td>
+                        <td class="text-cantidad">-{{ $formatoDinamico($salida->cantidad_descontada) }}</td>
                         <td class="vinculo-orden">
                             <span>Orden #{{ $salida->id_orden }}</span>
                             <small>Status: {{ $salida->estado_pedido ?? 'Activo' }}</small>
@@ -181,9 +203,33 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
-                    <button type="submit" class="btn-submit-modal">Descontar e Insertar</button>
+                    <button type="button" id="btnAbrirConfirmacionSalida" class="btn-submit-modal">Registrar Salida</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalConfirmarSalida">
+        <div class="modal-container modal-confirm-box">
+            <div class="modal-header">
+                <h2>Confirmar Registro de Salida</h2>
+                <button type="button" class="btnCloseModalGeneric" onclick="document.getElementById('modalConfirmarSalida').classList.remove('show')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body-confirm">
+                <div class="alert-icon-circle-confirm">
+                    <i data-lucide="check-circle-2"></i>
+                </div>
+                <p>Por favor revisa que los siguientes datos sean correctos antes de continuar:</p>
+                <div class="resumen-confirm-box">
+                    <p style="margin: 0 0 8px 0;"><strong>Material:</strong> <span id="confirmMaterial"></span></p>
+                    <p style="margin: 0 0 8px 0;"><strong>Orden de destino:</strong> #<span id="confirmOrden"></span></p>
+                    <p style="margin: 0;"><strong>Cantidad a descontar:</strong> <span id="confirmCantidad"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btnModificarDatosSalida" onclick="document.getElementById('modalConfirmarSalida').classList.remove('show'); document.getElementById('modalNuevaSalida').classList.add('show')">Modificar Datos</button>
+                <button type="button" id="btnConfirmarEnvioSalida" class="btn-confirmar-exito">Confirmar Salida</button>
+            </div>
         </div>
     </div>
 
@@ -271,6 +317,31 @@
                     modalNueva.classList.remove('show');
                     modalNotas.classList.remove('show');
                 });
+            });
+
+            // --- Modal de confirmación antes de registrar la salida ---
+            const formSalida = document.querySelector('#modalNuevaSalida form');
+            const modalConfirmar = document.getElementById('modalConfirmarSalida');
+
+            document.getElementById('btnAbrirConfirmacionSalida').addEventListener('click', function() {
+                if (!formSalida.reportValidity()) {
+                    return;
+                }
+
+                const opcionMaterial = selectMaterial.options[selectMaterial.selectedIndex];
+                const selectOrden    = formSalida.querySelector('select[name="id_orden"]');
+                const opcionOrden    = selectOrden.options[selectOrden.selectedIndex];
+
+                document.getElementById('confirmMaterial').innerText = opcionMaterial.dataset.nombre ?? opcionMaterial.text;
+                document.getElementById('confirmOrden').innerText    = opcionOrden.value;
+                document.getElementById('confirmCantidad').innerText = inputCantidad.value;
+
+                modalNueva.classList.remove('show');
+                modalConfirmar.classList.add('show');
+            });
+
+            document.getElementById('btnConfirmarEnvioSalida').addEventListener('click', function() {
+                formSalida.submit();
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();

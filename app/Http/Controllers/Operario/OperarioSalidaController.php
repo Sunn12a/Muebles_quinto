@@ -12,10 +12,10 @@ class OperarioSalidaController extends Controller
     /**
      * Muestra la lista de salidas de insumos con paginación para el operario.
      */
-    public function index()
+    public function index(Request $request)
     {
         // Obtener el historial de consumos paginado a 10 registros
-        $salidas = DB::table('consumo_insumos_produccion')
+        $query = DB::table('consumo_insumos_produccion')
             ->join('materias_primas', 'consumo_insumos_produccion.id_material', '=', 'materias_primas.id_material')
             ->join('ordenes_produccion', 'consumo_insumos_produccion.id_orden', '=', 'ordenes_produccion.id_orden')
             ->select(
@@ -25,9 +25,20 @@ class OperarioSalidaController extends Controller
                 'materias_primas.nombre_material',
                 'ordenes_produccion.especificaciones_mueble',
                 'ordenes_produccion.estado_pedido'
-            )
-            ->orderBy('consumo_insumos_produccion.id_consumo', 'desc')
-            ->paginate(10); // Gestión automática de 10 por página
+            );
+
+        if ($request->filled('search')) {
+            $buscar = $request->input('search');
+            $query->where(function($q) use ($buscar) {
+                $q->where('materias_primas.nombre_material', 'like', "%{$buscar}%")
+                  ->orWhere('consumo_insumos_produccion.id_consumo', 'like', "%{$buscar}%")
+                  ->orWhere('consumo_insumos_produccion.id_orden', 'like', "%{$buscar}%");
+            });
+        }
+
+        $salidas = $query->orderBy('consumo_insumos_produccion.id_consumo', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         // Cargar materias primas para el formulario del operario
         $materiasPrimas = DB::table('materias_primas')
@@ -61,7 +72,7 @@ class OperarioSalidaController extends Controller
             'ordenesActivas',
             'salidasHoy',
             'salidasEsteMes'
-        ));
+        ))->with('buscar', $request->input('search'));
     }
 
     /**
@@ -99,12 +110,19 @@ class OperarioSalidaController extends Controller
                 ->where('id_material', $request->id_material)
                 ->decrement('stock_actual', $request->cantidad_descontada);
 
-            // 2. Registrar movimiento en el historial
+           // 2. Registrar movimiento en el historial
             DB::table('consumo_insumos_produccion')->insert([
                 'id_orden' => $request->id_orden,
                 'id_material' => $request->id_material,
                 'cantidad_descontada' => $request->cantidad_descontada
             ]);
+
+            // 2.1. Si la orden todavía está "En Espera", al registrar su primera salida
+            // pasa automáticamente a "En Fabricación".
+            DB::table('ordenes_produccion')
+                ->where('id_orden', $request->id_orden)
+                ->where('estado_pedido', 'En Espera')
+                ->update(['estado_pedido' => 'En Fabricación']);
 
             // 3. Registrar en bitácora para que los KPIs cuenten correctamente
             DB::table('bitacora_auditoria')->insert([

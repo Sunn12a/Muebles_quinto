@@ -232,9 +232,33 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
-                    <button type="submit" class="btn-submit-modal">Descontar e Insertar</button>
+                    <button type="button" id="btnAbrirConfirmacionSalida" class="btn-submit-modal">Registrar Salida</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalConfirmarSalida">
+        <div class="modal-container modal-confirm-box">
+            <div class="modal-header">
+                <h2>Confirmar Registro de Salida</h2>
+                <button type="button" class="btnCloseModalGeneric" onclick="document.getElementById('modalConfirmarSalida').classList.remove('show')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body-confirm">
+                <div class="alert-icon-circle-confirm">
+                    <i data-lucide="check-circle-2"></i>
+                </div>
+                <p>Por favor revisa que los siguientes datos sean correctos antes de continuar:</p>
+                <div class="resumen-confirm-box">
+                    <p style="margin: 0 0 8px 0;"><strong>Material:</strong> <span id="confirmMaterial"></span></p>
+                    <p style="margin: 0 0 8px 0;"><strong>Orden de destino:</strong> #<span id="confirmOrden"></span></p>
+                    <p style="margin: 0;"><strong>Cantidad a descontar:</strong> <span id="confirmCantidad"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btnModificarDatosSalida" onclick="document.getElementById('modalConfirmarSalida').classList.remove('show'); document.getElementById('modalNuevaSalida').classList.add('show')">Modificar Datos</button>
+                <button type="button" id="btnConfirmarEnvioSalida" class="btn-confirmar-exito">Confirmar Salida</button>
+            </div>
         </div>
     </div>
 
@@ -327,6 +351,32 @@
                 });
             });
 
+            // --- Modal de confirmación antes de registrar la salida ---
+            const formSalida = document.querySelector('#modalNuevaSalida form');
+            const modalConfirmar = document.getElementById('modalConfirmarSalida');
+
+            document.getElementById('btnAbrirConfirmacionSalida').addEventListener('click', function() {
+                // Reutilizamos la validación nativa del formulario (required, min, stock, etc.)
+                if (!formSalida.reportValidity()) {
+                    return; // Hay campos inválidos: el navegador ya muestra su propio aviso
+                }
+
+                const opcionMaterial = selectMaterial.options[selectMaterial.selectedIndex];
+                const selectOrden    = formSalida.querySelector('select[name="id_orden"]');
+                const opcionOrden    = selectOrden.options[selectOrden.selectedIndex];
+
+                document.getElementById('confirmMaterial').innerText = opcionMaterial.dataset.nombre ?? opcionMaterial.text;
+                document.getElementById('confirmOrden').innerText    = opcionOrden.value;
+                document.getElementById('confirmCantidad').innerText = inputCantidad.value;
+
+                modalNueva.classList.remove('show');
+                modalConfirmar.classList.add('show');
+            });
+
+            document.getElementById('btnConfirmarEnvioSalida').addEventListener('click', function() {
+                formSalida.submit();
+            });
+
             // Forzar renderizado correcto de iconos Lucide
             if (typeof lucide !== 'undefined') lucide.createIcons();
         });
@@ -376,6 +426,29 @@
         .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
         .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
         .btnCancelModalGeneric:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .btnModificarDatosSalida { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btnModificarDatosSalida:hover { background: #f1f5f9; border-color: #cbd5e1; }
         .btn-submit-modal { background: #8c624e; border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+        /* --- Estilos del modal de confirmación de salida --- */
+        .modal-container.modal-confirm-box { max-width: 420px; }
+        .modal-body-confirm { text-align: center; padding: 4px 4px 10px 4px; }
+        .alert-icon-circle-confirm {
+            width: 56px; height: 56px; border-radius: 50%;
+            background-color: #f0fdf4; color: #16a34a;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px auto;
+        }
+        .alert-icon-circle-confirm svg { width: 28px; height: 28px; }
+        .modal-body-confirm p { color: #4b5563; font-size: 14px; margin: 0; }
+        .resumen-confirm-box {
+            text-align: left; background-color: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 16px; margin-top: 14px; font-size: 14px; color: #374151;
+        }
+        .btn-confirmar-exito {
+            background: #16a34a; border: none; color: white; padding: 10px 20px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s;
+        }
+        .btn-confirmar-exito:hover { background-color: #15803d; }
     </style>
 @endsection

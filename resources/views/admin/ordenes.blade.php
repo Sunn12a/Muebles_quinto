@@ -178,17 +178,26 @@
                             @endif
                         </td>
                         <td style="padding: 14px 10px; text-align: center;">
-                            <button type="button" class="btn-edit-orden" 
-                                    data-id="{{ $orden->id_orden }}"
-                                    data-cliente="{{ $orden->id_cliente }}"
-                                    data-especs="{{ $orden->especificaciones_mueble }}"
-                                    data-fecha="{{ $orden->fecha_entrega }}" {{-- Adaptado --}}
-                                    data-valor="{{ $orden->valor_total_cotizado }}"
-                                    data-estado="{{ $orden->estado_pedido }}"
-                                    title="Modificar Estado / Orden"
-                                    style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-                                <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
-                            </button>
+                            @if(!in_array($orden->estado_pedido, ['Terminado', 'Cancelado']))
+                                <button type="button" class="btn-edit-orden"
+                                        onclick="abrirModalEditar(
+                                            '{{ $orden->id_orden }}',
+                                            '{{ $orden->id_cliente }}',
+                                            '{{ addslashes($orden->especificaciones_mueble) }}',
+                                            '{{ $orden->fecha_entrega }}',
+                                            '{{ $orden->estado_pedido }}'
+                                        )"
+                                        title="Editar Orden"
+                                        style="background: white; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                    <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            @else
+                                <button type="button" disabled
+                                        title="No se puede editar una orden {{ $orden->estado_pedido }}"
+                                        style="background: #f9fafb; border: 1px solid #e5e7eb; color: #d1d5db; width: 34px; height: 34px; border-radius: 6px; cursor: not-allowed; display: inline-flex; align-items: center; justify-content: center; box-shadow: none;">
+                                    <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            @endif
                         </td>
                     </tr>
                 @empty

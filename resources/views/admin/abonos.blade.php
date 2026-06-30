@@ -300,12 +300,10 @@
                         <label class="form-modal-label">Seleccionar Orden Pendiente*</label>
                         <select name="id_orden" required class="form-modal-control" style="background-color: #fff;">
                             <option value="">-- Selecciona una orden --</option>
-                            @foreach($ordenes as $orden)
-                                @if($orden->saldo_pendiente > 0)
-                                    <option value="{{ $orden->id_orden }}">
-                                        Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
-                                    </option>
-                                @endif
+                            @foreach($ordenesConSaldo as $orden)
+                                <option value="{{ $orden->id_orden }}">
+                                    Orden #{{ $orden->id_orden }} - {{ $orden->nombre_cliente }} (Saldo: ${{ number_format($orden->saldo_pendiente, 0, ',', '.') }})
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -320,9 +318,33 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
-                    <button type="submit" class="btn-submit-modal" style="background-color: #8c624e;">Procesar Abono</button>
+                    <button type="button" id="btnAbrirConfirmacionAbono" class="btn-submit-modal" style="background-color: #8c624e;">Procesar Abono</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalConfirmarAbono">
+        <div class="modal-container modal-confirm-box">
+            <div class="modal-header">
+                <h2>Confirmar Registro de Abono</h2>
+                <button type="button" class="btnCloseModalGeneric" onclick="document.getElementById('modalConfirmarAbono').classList.remove('show')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body-confirm">
+                <div class="alert-icon-circle-confirm">
+                    <i data-lucide="check-circle-2"></i>
+                </div>
+                <p>Por favor revisa que los siguientes datos sean correctos antes de continuar:</p>
+                <div class="resumen-confirm-box">
+                    <p style="margin: 0 0 8px 0;"><strong>Orden:</strong> <span id="confirmOrdenAbono"></span></p>
+                    <p style="margin: 0 0 8px 0;"><strong>Monto a abonar:</strong> $<span id="confirmMontoAbono"></span></p>
+                    <p style="margin: 0;"><strong>Fecha de pago:</strong> <span id="confirmFechaAbono"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btnModificarDatosAbono" onclick="document.getElementById('modalConfirmarAbono').classList.remove('show'); document.getElementById('modalNuevoAbono').classList.add('show')">Modificar Datos</button>
+                <button type="button" id="btnConfirmarEnvioAbono" class="btn-confirmar-exito">Confirmar Abono</button>
+            </div>
         </div>
     </div>
 
@@ -337,6 +359,32 @@
             // Cerrar modal
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
                 button.addEventListener('click', () => modal.classList.remove('show'));
+            });
+
+            // --- Modal de confirmación antes de registrar el abono ---
+            const formAbono = modal.querySelector('form');
+            const modalConfirmarAbono = document.getElementById('modalConfirmarAbono');
+            const selectOrdenAbono = formAbono.querySelector('select[name="id_orden"]');
+            const inputMontoAbono = formAbono.querySelector('input[name="monto_abonado"]');
+            const inputFechaAbono = formAbono.querySelector('input[name="fecha_pago"]');
+
+            document.getElementById('btnAbrirConfirmacionAbono').addEventListener('click', function() {
+                if (!formAbono.reportValidity()) {
+                    return;
+                }
+
+                const opcionOrden = selectOrdenAbono.options[selectOrdenAbono.selectedIndex];
+
+                document.getElementById('confirmOrdenAbono').innerText  = opcionOrden.text;
+                document.getElementById('confirmMontoAbono').innerText = inputMontoAbono.value;
+                document.getElementById('confirmFechaAbono').innerText = inputFechaAbono.value;
+
+                modal.classList.remove('show');
+                modalConfirmarAbono.classList.add('show');
+            });
+
+            document.getElementById('btnConfirmarEnvioAbono').addEventListener('click', function() {
+                formAbono.submit();
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -384,6 +432,29 @@
         .modal-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f3f4f6; padding-top: 16px; margin-top: 10px; }
         .btnCancelModalGeneric { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
         .btn-submit-modal { border: none; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+        /* --- Estilos del modal de confirmación de abono --- */
+        .modal-container.modal-confirm-box { max-width: 420px; }
+        .modal-body-confirm { text-align: center; padding: 4px 4px 10px 4px; }
+        .alert-icon-circle-confirm {
+            width: 56px; height: 56px; border-radius: 50%;
+            background-color: #f0fdf4; color: #16a34a;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px auto;
+        }
+        .alert-icon-circle-confirm svg { width: 28px; height: 28px; }
+        .modal-body-confirm p { color: #4b5563; font-size: 14px; margin: 0; }
+        .resumen-confirm-box {
+            text-align: left; background-color: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 16px; margin-top: 14px; font-size: 14px; color: #374151;
+        }
+        .btn-confirmar-exito {
+            background: #16a34a; border: none; color: white; padding: 10px 20px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s;
+        }
+        .btn-confirmar-exito:hover { background-color: #15803d; }
+        .btnModificarDatosAbono { background: #f9fafb; border: 1px solid #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btnModificarDatosAbono:hover { background: #f1f5f9; border-color: #cbd5e1; }
 
         .filterable-th { position: relative; cursor: pointer; }
         .header-filter-trigger { display: inline-flex; align-items: center; gap: 8px; }

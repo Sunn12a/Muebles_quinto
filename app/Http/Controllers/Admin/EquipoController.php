@@ -27,7 +27,6 @@ class EquipoController extends Controller
             $query->where(function($q) use ($buscar) {
                 $q->where('herramientas_maquinaria.nombre', 'LIKE', "%{$buscar}%")
                   ->orWhere('herramientas_maquinaria.codigo_interno', 'LIKE', "%{$buscar}%")
-                  ->orWhere('herramientas_maquinaria.estado_operativo', 'LIKE', "%{$buscar}%")
                   ->orWhere('proveedores.nombre_proveedor', 'LIKE', "%{$buscar}%");
             });
         }
