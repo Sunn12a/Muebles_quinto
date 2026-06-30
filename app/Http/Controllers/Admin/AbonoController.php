@@ -66,12 +66,21 @@ class AbonoController extends Controller
         }
 
         // 2. Historial detallado y cronológico de abonos individuales (paginado, 5 por página, pageName propio)
-        $historialAbonos = DB::table('transacciones_abonos')
+        $historialQuery = DB::table('transacciones_abonos')
             ->join('ordenes_produccion', 'transacciones_abonos.id_orden', '=', 'ordenes_produccion.id_orden')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('transacciones_abonos.*', 'clientes.nombre_completo as nombre_cliente')
-            ->orderBy('transacciones_abonos.id_transaccion', 'desc')
-            ->paginate(5, ['*'], 'abonos_page'); // 🌟 pageName distinto: cada tabla pagina de forma independiente
+            ->orderBy('transacciones_abonos.id_transaccion', 'desc');
+
+        if ($request->filled('buscar_historial')) {
+            $bh = $request->get('buscar_historial');
+            $historialQuery->where(function($q) use ($bh) {
+                $q->where('clientes.nombre_completo', 'like', "%{$bh}%")
+                ->orWhere('transacciones_abonos.id_orden', 'like', "%{$bh}%");
+            });
+        }
+
+        $historialAbonos = $historialQuery->paginate(5, ['*'], 'abonos_page');
 
         // 3. Cálculo dinámico de los KPIs Superiores
         $totalRecaudado = (float) (DB::table('transacciones_abonos')->sum('monto_abonado') ?? 0);

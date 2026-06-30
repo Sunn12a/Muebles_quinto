@@ -11,26 +11,35 @@ class ComprobanteController extends Controller
     /**
      * Muestra el panel de Comprobantes de Salida
      */
-    public function index()
+    public function index(Request $request)
     {
-        // 1. Estadísticas calculadas sobre el TOTAL real (independiente de la paginación)
         $totalComprobantes = DB::table('comprobantes_salida')->count();
         $ordenesConComprobante = DB::table('comprobantes_salida')->distinct()->count('id_orden');
 
-        // 2. Listado paginado de 10 en 10, igual que el resto de tablas del sistema
-        $comprobantes = DB::table('comprobantes_salida')
+        $query = DB::table('comprobantes_salida')
             ->join('ordenes_produccion', 'comprobantes_salida.id_orden', '=', 'ordenes_produccion.id_orden')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select(
                 'comprobantes_salida.id_comprobante',
                 'ordenes_produccion.id_orden',
                 'clientes.nombre_completo as nombre_cliente',
-                'ordenes_produccion.especificaciones_mueble', 
-                'comprobantes_salida.numero_comprobante_digital', 
+                'ordenes_produccion.especificaciones_mueble',
+                'comprobantes_salida.numero_comprobante_digital',
                 'comprobantes_salida.fecha_emision'
             )
-            ->orderBy('comprobantes_salida.id_comprobante', 'desc')
-            ->paginate(10);
+            ->orderBy('comprobantes_salida.id_comprobante', 'desc');
+
+        if ($request->filled('search')) {
+            $s = $request->get('search');
+            $query->where(function($q) use ($s) {
+                $q->where('ordenes_produccion.id_orden', 'like', "%{$s}%")
+                ->orWhere('clientes.nombre_completo', 'like', "%{$s}%")
+                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%")
+                ->orWhere('comprobantes_salida.numero_comprobante_digital', 'like', "%{$s}%");
+            });
+        }
+
+        $comprobantes = $query->paginate(10)->withQueryString();
 
         // 2. Órdenes elegibles (Terminadas y Pagadas) que no tengan comprobante
         $ordenesDisponibles = DB::table('ordenes_produccion')

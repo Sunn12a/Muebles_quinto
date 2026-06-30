@@ -77,12 +77,20 @@
             <h2>Directorio de Clientes</h2>
 
             <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="position: relative; width: 360px;">
-                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por cédula/NIT, nombre, teléfono o correo..."
-                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
-                           value="{{ request('search') ?? '' }}">
-                </div>
+                <form method="GET" action="{{ route('admin.clientes') }}" style="display: flex; align-items: center; gap: 12px;">
+                    <div style="position: relative; width: 360px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" name="search"
+                            placeholder="Buscar por cédula/NIT, nombre, teléfono o correo..."
+                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                            value="{{ request('search') ?? '' }}">
+                    </div>
+                    @if(request('search'))
+                        <a href="{{ route('admin.clientes') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                        </a>
+                    @endif
+                </form>
             </div>
         </div>
 
@@ -290,21 +298,6 @@
                 button.addEventListener('click', () => {
                     modalNueva.classList.remove('show');
                     modalEditar.classList.remove('show');
-                });
-            });
-
-            // Buscador de la tabla
-            const searchInput = document.getElementById('tableSearch');
-            const rows = document.querySelectorAll('.client-row');
-
-            searchInput.addEventListener('input', function() {
-                const query = this.value.toLowerCase().trim();
-                rows.forEach(row => {
-                    const name = row.querySelector('.search-name').textContent.toLowerCase();
-                    const nit = row.querySelector('.search-nit').textContent.toLowerCase();
-                    const telefono = row.querySelector('.search-telefono').textContent.toLowerCase();
-                    const correo = row.querySelector('.search-correo').textContent.toLowerCase();
-                    row.style.display = (name.includes(query) || nit.includes(query) || telefono.includes(query) || correo.includes(query)) ? '' : 'none';
                 });
             });
 

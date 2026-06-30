@@ -9,25 +9,35 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // 🌟 Estadísticas calculadas sobre el TOTAL real de la tabla (no solo la página actual)
-        $totalUsuarios = DB::table('usuarios')->count();
+        $totalUsuarios        = DB::table('usuarios')->count();
         $totalAdministradores = DB::table('usuarios')->where('rol', 'Administrador')->count();
-        $totalOperarios = DB::table('usuarios')->where('rol', 'Operario')->count();
-        $conIntentosFallidos = DB::table('usuarios')->where('estado', 'Inactivo')->count();
-        $rolesDisponibles = 2;
+        $totalOperarios       = DB::table('usuarios')->where('rol', 'Operario')->count();
+        $conIntentosFallidos  = DB::table('usuarios')->where('estado', 'Inactivo')->count();
+        $rolesDisponibles     = 2;
 
-        // 🌟 Listado paginado de 10 en 10, igual que el resto de tablas del sistema
-        $usuarios = DB::table('usuarios')
-            ->orderBy('id_usuario', 'desc')
-            ->paginate(10);
+        $query = DB::table('usuarios')->orderBy('id_usuario', 'desc');
+
+        if ($request->filled('search')) {
+            $query->where('nombre_usuario', 'like', '%' . $request->get('search') . '%');
+        }
+
+        if ($request->filled('rol')) {
+            $query->where('rol', $request->get('rol'));
+        }
+
+        if ($request->filled('estado_usr')) {
+            $query->where('estado', $request->get('estado_usr'));
+        }
+
+        $usuarios = $query->paginate(10)->withQueryString();
 
         return view('admin.usuarios', compact(
-            'usuarios', 
-            'totalUsuarios', 
-            'totalAdministradores', 
-            'totalOperarios', 
+            'usuarios',
+            'totalUsuarios',
+            'totalAdministradores',
+            'totalOperarios',
             'conIntentosFallidos',
             'rolesDisponibles'
         ));
@@ -39,7 +49,7 @@ class UsuarioController extends Controller
             $request->validate([
                 'nombre_usuario' => 'required|string|max:50|unique:usuarios,nombre_usuario',
                 'correo_electronico' => 'required|email|max:100|unique:usuarios,correo_electronico',
-                'contrasena' => 'required|string|min:6|confirmed',
+                'contrasena' => 'required|string|min:8|confirmed',
                 'rol' => 'required|in:Administrador,Operario',
             ], [
                 'nombre_usuario.required' => 'El nombre de usuario es obligatorio.',

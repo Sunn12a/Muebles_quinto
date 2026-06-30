@@ -98,10 +98,19 @@
     <div class="tabla-contenedor mt-4">
         <div class="tabla-header">
             <h3>Usuarios del Sistema</h3>
-            <div class="buscador-box">
-                <i data-lucide="search"></i>
-                <input type="text" id="buscarUsuario" placeholder="Buscar usuario...">
-            </div>
+            <form method="GET" action="{{ route('admin.usuarios.index') }}" style="display: flex; align-items: center; gap: 12px;">
+                <div class="buscador-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" name="search" id="buscarUsuario"
+                        placeholder="Buscar por nombre de usuario..."
+                        value="{{ request('search') ?? '' }}">
+                </div>
+                @if(request('search') || request('rol') || request('estado_usr'))
+                    <a href="{{ route('admin.usuarios.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
         </div>
 
         <div class="table-responsive">
@@ -111,8 +120,38 @@
                         <th>ID</th>
                         <th>Nombre de Usuario</th>
                         <th>Correo Electrónico</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
+                        <th class="filterable-th" onclick="toggleFilterMenu('dropdownRol', event)">
+                            <div class="header-filter-trigger">
+                                <span>Rol</span>
+                                <i data-lucide="filter" class="filter-icon-indicator {{ request('rol') ? 'active-filter' : '' }}"></i>
+                            </div>
+                            <div id="dropdownRol" class="filter-dropdown-container">
+                                @php $baseRol = request()->except(['rol', 'page']); @endphp
+                                <a href="{{ route('admin.usuarios.index') . '?' . http_build_query(array_merge($baseRol, ['page' => 1])) }}"
+                                class="filter-dropdown-item {{ !request('rol') ? 'selected' : '' }}">Todos los roles</a>
+                                @foreach(['Administrador', 'Operario'] as $r)
+                                    @php $pr = array_merge($baseRol, ['rol' => $r, 'page' => 1]); @endphp
+                                    <a href="{{ route('admin.usuarios.index') . '?' . http_build_query($pr) }}"
+                                    class="filter-dropdown-item {{ request('rol') === $r ? 'selected' : '' }}">{{ $r }}</a>
+                                @endforeach
+                            </div>
+                        </th>
+                        <th class="filterable-th" onclick="toggleFilterMenu('dropdownEstadoUsr', event)">
+                            <div class="header-filter-trigger">
+                                <span>Estado</span>
+                                <i data-lucide="filter" class="filter-icon-indicator {{ request('estado_usr') ? 'active-filter' : '' }}"></i>
+                            </div>
+                            <div id="dropdownEstadoUsr" class="filter-dropdown-container">
+                                @php $baseEst = request()->except(['estado_usr', 'page']); @endphp
+                                <a href="{{ route('admin.usuarios.index') . '?' . http_build_query(array_merge($baseEst, ['page' => 1])) }}"
+                                class="filter-dropdown-item {{ !request('estado_usr') ? 'selected' : '' }}">Todos los estados</a>
+                                @foreach(['Activo', 'Inactivo'] as $est)
+                                    @php $pe = array_merge($baseEst, ['estado_usr' => $est, 'page' => 1]); @endphp
+                                    <a href="{{ route('admin.usuarios.index') . '?' . http_build_query($pe) }}"
+                                    class="filter-dropdown-item {{ request('estado_usr') === $est ? 'selected' : '' }}">{{ $est }}</a>
+                                @endforeach
+                            </div>
+                        </th>
                         <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
@@ -269,7 +308,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     if(typeof lucide !== 'undefined') { lucide.createIcons(); }
-    
+
+    // Modal crear usuario
     const modal = document.getElementById('modalUsuario');
     const btnAbrir = document.getElementById('btnAbrirModal');
     const btnCerrar = document.getElementById('btnCerrarModal');
@@ -284,6 +324,7 @@ document.addEventListener('DOMContentLoaded', function() {
     btnCerrar.addEventListener('click', cerrarModalFunc);
     btnCancelar.addEventListener('click', cerrarModalFunc);
 
+    // Validación de contraseñas
     const pass = document.getElementById('contrasena');
     const passConfirm = document.getElementById('contrasena_confirmation');
     const feedback = document.getElementById('msgValidacionPassword');
@@ -304,39 +345,35 @@ document.addEventListener('DOMContentLoaded', function() {
     pass.addEventListener('input', validarContrasenas);
     passConfirm.addEventListener('input', validarContrasenas);
 
+    // Modal editar usuario
     document.getElementById('btnCerrarModalEditar').addEventListener('click', cerrarModalEditarFunc);
     document.getElementById('btnCancelarEditar').addEventListener('click', cerrarModalEditarFunc);
 
-    const inputBuscador = document.getElementById('buscarUsuario');
-    const filasTabla = document.querySelectorAll('.tabla-usuarios tbody tr');
+    // Filtros dropdown
+    document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+        menu.addEventListener('click', function(e) { e.stopPropagation(); });
+    });
 
-    if (inputBuscador) {
-        inputBuscador.addEventListener('input', function() {
-            const terminoBusqueda = inputBuscador.value.toLowerCase().trim();
-            filasTabla.forEach(fila => {
-                const textoFila = fila.textContent.toLowerCase();
-                if (textoFila.includes(terminoBusqueda)) {
-                    fila.style.display = '';
-                } else {
-                    fila.style.display = 'none';
-                }
-            });
-        });
-    }
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.filter-dropdown-container').forEach(menu => menu.classList.remove('show'));
+    });
 });
+
+function toggleFilterMenu(id, event) {
+    if (event) event.stopPropagation();
+    document.querySelectorAll('.filter-dropdown-container').forEach(menu => {
+        if (menu.id !== id) menu.classList.remove('show');
+    });
+    const menu = document.getElementById(id);
+    if (menu) menu.classList.toggle('show');
+}
 
 function abrirModalEditar(id, nombre, correo, estado) {
     const modalEditar = document.getElementById('modalEditarUsuario');
-    const inputNombre = document.getElementById('edit_nombre_usuario');
-    const inputCorreo = document.getElementById('edit_correo_electronico');
-    const selectEstado = document.getElementById('edit_estado');
-    const formulario = document.getElementById('formEditarUsuario');
-
-    inputNombre.value = nombre;
-    inputCorreo.value = correo;
-    selectEstado.value = estado;
-    formulario.action = `/admin/usuarios/${id}`;
-
+    document.getElementById('edit_nombre_usuario').value = nombre;
+    document.getElementById('edit_correo_electronico').value = correo;
+    document.getElementById('edit_estado').value = estado;
+    document.getElementById('formEditarUsuario').action = `/admin/usuarios/${id}`;
     modalEditar.classList.add('show');
 }
 

@@ -78,11 +78,20 @@
             <h2>Registro de Comprobantes</h2>
 
             <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="position: relative; width: 340px;">
-                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" placeholder="Buscar por orden, cliente, descripción o comprobante..." 
-                           style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;">
-                </div>
+                <form method="GET" action="{{ route('admin.comprobantes') }}" style="display: flex; align-items: center; gap: 12px;">
+                    <div style="position: relative; width: 340px;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
+                        <input type="text" name="search"
+                            placeholder="Buscar por orden, cliente, descripción o comprobante..."
+                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
+                            value="{{ request('search') ?? '' }}">
+                    </div>
+                    @if(request('search'))
+                        <a href="{{ route('admin.comprobantes') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                        </a>
+                    @endif
+                </form>
             </div>
         </div>
 
@@ -235,25 +244,6 @@
 
             document.querySelectorAll('.btnCloseModalGeneric, .btnCancelModalGeneric').forEach(button => {
                 button.addEventListener('click', () => modal.classList.remove('show'));
-            });
-
-            // Buscador en Tiempo Real
-            const searchInput = document.getElementById('tableSearch');
-            const rows = document.querySelectorAll('.comprobante-row');
-
-            searchInput.addEventListener('input', function() {
-                const query = this.value.toLowerCase().trim();
-                rows.forEach(row => {
-                    const orden = row.querySelector('.search-orden').textContent.toLowerCase();
-                    const cliente = row.querySelector('.search-cliente').textContent.toLowerCase();
-                    const descripcion = row.querySelector('.search-descripcion').textContent.toLowerCase();
-                    const numeroComprobante = row.querySelector('.search-numero-comprobante').textContent.toLowerCase();
-                    if (orden.includes(query) || cliente.includes(query) || descripcion.includes(query) || numeroComprobante.includes(query)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
-                });
             });
 
             // Función para abrir modal de descripción

@@ -11,30 +11,33 @@ class ClienteController extends Controller
     /**
      * Muestra el directorio de clientes
      */
-    public function index()
+public function index(Request $request)
 {
-    // 1. Total real de clientes en el sistema (independiente de la paginación)
     $totalClientes = DB::table('clientes')->count();
 
-    // 2. Listado paginado de 10 en 10, igual que el resto de tablas del sistema
-    $clientes = DB::table('clientes')
-        ->orderBy('id_cliente', 'desc')
-        ->paginate(10);
-
-    // 3. Contar las inserciones de clientes en la bitácora para el mes actual
     $clientesMes = DB::table('bitacora_auditoria')
         ->where('tabla_afectada', 'clientes')
         ->where('tipo_accion', 'INSERT')
         ->whereMonth('fecha', now()->month)
         ->whereYear('fecha', now()->year)
-        ->count(); // Cuenta cuántos registros cumplen las condiciones
+        ->count();
+
+    $query = DB::table('clientes')->orderBy('id_cliente', 'desc');
+
+    if ($request->filled('search')) {
+        $s = $request->get('search');
+        $query->where(function($q) use ($s) {
+            $q->where('cedula_nit', 'like', "%{$s}%")
+              ->orWhere('nombre_completo', 'like', "%{$s}%")
+              ->orWhere('telefono', 'like', "%{$s}%")
+              ->orWhere('correo_electronico', 'like', "%{$s}%");
+        });
+    }
+
+    $clientes = $query->paginate(10)->withQueryString();
 
     return view('admin.clientes', compact('clientes', 'clientesMes', 'totalClientes'));
 }
-
-    /**
-     * Registra un nuevo cliente
-     */
     /**
      * Registra un nuevo cliente
      */

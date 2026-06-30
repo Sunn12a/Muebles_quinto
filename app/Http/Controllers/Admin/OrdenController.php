@@ -14,22 +14,27 @@ class OrdenController extends Controller
      */
     public function index(Request $request)
     {
-        // 1. Reemplazamos ->get() por ->paginate(10) para limitar a 10 registros por página
         $ordenesQuery = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('ordenes_produccion.*', 'clientes.nombre_completo as nombre_cliente')
             ->orderBy('ordenes_produccion.id_orden', 'desc');
 
-        if ($request->has('estado') && $request->get('estado') !== null && $request->get('estado') !== '') {
+        if ($request->filled('estado')) {
             $ordenesQuery->where('ordenes_produccion.estado_pedido', $request->get('estado'));
         }
 
-        $ordenes = $ordenesQuery->paginate(10);
+        if ($request->filled('search')) {
+            $s = $request->get('search');
+            $ordenesQuery->where(function($q) use ($s) {
+                $q->where('clientes.nombre_completo', 'like', "%{$s}%")
+                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%");
+            });
+        }
 
-        // 2. Traemos la lista completa de clientes para el select del formulario "Nueva Orden"
+        $ordenes = $ordenesQuery->paginate(10)->withQueryString();
+
         $clientes = DB::table('clientes')->select('id_cliente', 'nombre_completo', 'cedula_nit')->get();
 
-        // 3. Calculamos los KPIs superiores de forma dinámica
         $kpi = [
             'total'       => DB::table('ordenes_produccion')->count(),
             'espera'      => DB::table('ordenes_produccion')->where('estado_pedido', 'En Espera')->count(),
