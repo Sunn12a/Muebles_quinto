@@ -23,8 +23,10 @@ class ProveedorController extends Controller
         $query = DB::table('proveedores');
 
         if (!empty($buscar)) {
-            $query->where('nombre_proveedor', 'LIKE', "%{$buscar}%")
+            $query->where(function($q) use ($buscar) {
+                $q->where('nombre_proveedor', 'LIKE', "%{$buscar}%")
                   ->orWhere('nit_cc', 'LIKE', "%{$buscar}%");
+            });
         }
 
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 registros

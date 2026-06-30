@@ -14,7 +14,7 @@
             <h2>Gestión de Herramientas y Maquinaria</h2>
             <p class="subtitle">Control de herramientas y maquinaria del taller</p>
         </div>
-        <button type="button" class="btn-new-material" onclick="openModal('modalNuevo')">
+        <button type="button" class="btn-new-material" onclick="openModal('modalNuevo')" style="cursor: pointer;">
             <i data-lucide="plus"></i> Nuevo Equipo
         </button>
     </div>
@@ -96,10 +96,16 @@
         <div class="table-card-header">
             <h2>Listado de Equipos</h2>
             
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <form method="GET" action="{{ route('admin.equipos.index') }}" style="display: flex; align-items: center; gap: 12px;">
+                {{-- Preservar filtros de dropdown activos --}}
+                @if(request('marca'))<input type="hidden" name="marca" value="{{ request('marca') }}">@endif
+                @if(request('categoria'))<input type="hidden" name="categoria" value="{{ request('categoria') }}">@endif
+                @if(request('estado_operativo'))<input type="hidden" name="estado_operativo" value="{{ request('estado_operativo') }}">@endif
+                @if(request('id_proveedor'))<input type="hidden" name="id_proveedor" value="{{ request('id_proveedor') }}">@endif
+
                 <div style="position: relative; width: 360px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por código, nombre, estado o proveedor..." 
+                    <input type="text" name="search" placeholder="Buscar por código, nombre, estado o proveedor..." 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                            value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
@@ -109,7 +115,7 @@
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
-            </div>
+            </form>
         </div>
 
         <table class="custom-table">
@@ -420,26 +426,9 @@
         });
     });
 
-    // Búsqueda en vivo para equipos (código, nombre, estado operativo, proveedor)
+    // Búsqueda: ahora es server-side vía GET form (ver input en table-card-header).
     document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('tableSearch');
-        const rows = document.querySelectorAll('.equipo-row');
-        if (!searchInput) return;
-
-        searchInput.addEventListener('input', function() {
-            const q = this.value.toLowerCase().trim();
-            rows.forEach(row => {
-                const codigo = (row.querySelector('.search-codigo')?.textContent || '').toLowerCase();
-                const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
-                const estado = (row.querySelector('.search-estado')?.textContent || '').toLowerCase();
-                const proveedor = (row.querySelector('.search-proveedor')?.textContent || '').toLowerCase();
-                if (codigo.includes(q) || nombre.includes(q) || estado.includes(q) || proveedor.includes(q)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 </script>
 @endsection

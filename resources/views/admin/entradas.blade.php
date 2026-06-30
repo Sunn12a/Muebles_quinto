@@ -94,10 +94,10 @@
     <div class="table-card-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
         <div class="table-card-header" style="margin-bottom:14px;">
             <h2>Historial de Entradas</h2>
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <form method="GET" action="{{ route('admin.entradas') }}" style="display: flex; align-items: center; gap: 12px;">
                 <div style="position: relative; width: 360px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por N° documento o material..." 
+                    <input type="text" name="search" placeholder="Buscar por N° documento o material..." 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                            value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
@@ -107,7 +107,7 @@
                         <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
-            </div>
+            </form>
         </div>
 
         <table class="custom-table">
@@ -167,7 +167,7 @@
             </tbody>
         </table>
 
-        @php $paginator = $entradas; @endphp
+        @php $paginator = $entradas->appends(request()->query()); @endphp
         <div class="custom-pagination-container">
             <div class="pagination-info-text">
                 Mostrando del <b>{{ $paginator->firstItem() ?? 0 }}</b> al <b>{{ $paginator->lastItem() ?? 0 }}</b> de <b>{{ $paginator->total() }}</b> entradas registradas
@@ -378,26 +378,6 @@
             });
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
-
-            // Buscador dinámico en tiempo real (N° documento y Material) — sigue patrón de `ordenes.blade.php`
-            (function() {
-                const searchInput = document.getElementById('tableSearch');
-                const rows = document.querySelectorAll('.entrada-row');
-                if (!searchInput) return;
-
-                searchInput.addEventListener('input', function() {
-                    const q = this.value.toLowerCase().trim();
-                    rows.forEach(row => {
-                        const numdoc = (row.querySelector('.search-numdoc')?.textContent || '').toLowerCase();
-                        const material = (row.querySelector('.search-material')?.textContent || '').toLowerCase();
-                        if (numdoc.includes(q) || material.includes(q)) {
-                            row.style.display = '';
-                        } else {
-                            row.style.display = 'none';
-                        }
-                    });
-                });
-            })();
         });
     </script>
 

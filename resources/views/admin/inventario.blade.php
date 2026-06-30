@@ -415,25 +415,7 @@
             }
         });
 
-                // --- Búsqueda en vivo (cliente) similar a `ordenes` ---
-                (function() {
-                    const searchInput = document.getElementById('tableSearch');
-                    const rows = document.querySelectorAll('.material-row');
-                    if (!searchInput) return;
-
-                    searchInput.addEventListener('input', function() {
-                        const q = this.value.toLowerCase().trim();
-                        rows.forEach(row => {
-                            const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
-                            const proveedor = (row.querySelector('.search-proveedor')?.textContent || '').toLowerCase();
-                            if (nombre.includes(q) || proveedor.includes(q)) {
-                                row.style.display = '';
-                            } else {
-                                row.style.display = 'none';
-                            }
-                        });
-                    });
-                })();
+            // --- Búsqueda: ahora es server-side vía GET form (ver input en table-card-header) ---
 
         // --- Función Global para Abrir y Rellenar el Modal Editar ---
         function abrirModalEditar(btn) {

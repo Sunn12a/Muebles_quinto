@@ -12,21 +12,32 @@ class MantenimientoController extends Controller
     /**
      * Muestra la vista con la lista de mantenimientos y los equipos disponibles para programar.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $buscar = $request->input('search');
+
         // 1. Total real de mantenimientos en el sistema (independiente de la paginación)
         $totalMantenimientos = DB::table('mantenimientos_preventivos')->count();
 
         // 2. Obtener los mantenimientos con los datos cruzados de la maquinaria, paginados de 10 en 10
-        $mantenimientos = DB::table('mantenimientos_preventivos')
+        $query = DB::table('mantenimientos_preventivos')
             ->join('herramientas_maquinaria', 'mantenimientos_preventivos.id_equipo', '=', 'herramientas_maquinaria.id_equipo')
             ->select(
                 'mantenimientos_preventivos.*',
                 'herramientas_maquinaria.codigo_interno',
                 'herramientas_maquinaria.nombre as equipo_nombre'
             )
-            ->orderBy('mantenimientos_preventivos.fecha_programada', 'asc')
-            ->paginate(10);
+            ->orderBy('mantenimientos_preventivos.fecha_programada', 'asc');
+
+        // Búsqueda por código interno, nombre del equipo o notas técnicas
+        if (!empty($buscar)) {
+            $query->where(function($q) use ($buscar) {
+                $q->where('herramientas_maquinaria.codigo_interno', 'LIKE', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.nombre', 'LIKE', "%{$buscar}%");
+            });
+        }
+
+        $mantenimientos = $query->paginate(10);
 
         // 3. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
         $equipos = DB::table('herramientas_maquinaria')
@@ -41,7 +52,7 @@ class MantenimientoController extends Controller
             ->whereBetween('fecha_programada', [Carbon::today(), Carbon::today()->addDays(7)])
             ->count();
 
-         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'proximos7Dias', 'totalMantenimientos'));
+         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'proximos7Dias', 'totalMantenimientos', 'buscar'));
     }
 
     /**

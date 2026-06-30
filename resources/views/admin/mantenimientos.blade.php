@@ -83,14 +83,20 @@
     <div class="table-card-wrapper">
         <div class="table-card-header">
             <h2>Programación de Mantenimientos</h2>
-            <div style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+            <form method="GET" action="{{ route('admin.mantenimientos.index') }}" style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
                 <div style="position: relative; width: 360px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por código interno, equipo o notas..." 
+                    <input type="text" name="search" placeholder="Buscar por código interno o equipo" 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                            value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
-            </div>
+
+                @if(request('search'))
+                    <a href="{{ route('admin.mantenimientos.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
         </div>
 
         <div class="table-responsive">
@@ -342,26 +348,7 @@
             });
         });
 
-        // Búsqueda dinámica en tiempo real (código interno, equipo, notas técnicas)
-        (function() {
-            const searchInput = document.getElementById('tableSearch');
-            const rows = document.querySelectorAll('.mantenimiento-row');
-            if (!searchInput) return;
-
-            searchInput.addEventListener('input', function() {
-                const q = this.value.toLowerCase().trim();
-                rows.forEach(row => {
-                    const codigo = (row.querySelector('.search-codigo')?.textContent || '').toLowerCase();
-                    const equipo = (row.querySelector('.search-equipo')?.textContent || '').toLowerCase();
-                    const notas = (row.querySelector('.search-notas')?.textContent || '').toLowerCase();
-                    if (codigo.includes(q) || equipo.includes(q) || notas.includes(q)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
-                });
-            });
-        })();
+        // Búsqueda: ahora es server-side vía GET form (ver input en table-card-header).
     });
 
     function cerrarModal(idModal) {

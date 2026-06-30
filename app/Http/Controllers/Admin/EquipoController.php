@@ -22,11 +22,13 @@ class EquipoController extends Controller
             ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
             ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor');
 
-        // Filtro de búsqueda general por nombre o código
+        // Filtro de búsqueda general por nombre, código, estado operativo o proveedor
         if (!empty($buscar)) {
             $query->where(function($q) use ($buscar) {
                 $q->where('herramientas_maquinaria.nombre', 'LIKE', "%{$buscar}%")
-                  ->orWhere('herramientas_maquinaria.codigo_interno', 'LIKE', "%{$buscar}%");
+                  ->orWhere('herramientas_maquinaria.codigo_interno', 'LIKE', "%{$buscar}%")
+                  ->orWhere('herramientas_maquinaria.estado_operativo', 'LIKE', "%{$buscar}%")
+                  ->orWhere('proveedores.nombre_proveedor', 'LIKE', "%{$buscar}%");
             });
         }
 

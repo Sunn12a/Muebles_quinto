@@ -103,14 +103,20 @@
         <div class="table-card-header">
             <h2>Listado de Proveedores Registrados</h2>
             
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <form method="GET" action="{{ route('admin.proveedores') }}" style="display: flex; align-items: center; gap: 12px;">
                 <div style="position: relative; width: 360px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" id="tableSearch" name="search" placeholder="Buscar por nombre, NIT/RUT, teléfono o correo..." 
+                    <input type="text" name="search" placeholder="Buscar por nombre o NIT/RUT" 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                            value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
-            </div>
+
+                @if(request('search'))
+                    <a href="{{ route('admin.proveedores') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
+                    </a>
+                @endif
+            </form>
         </div>
 
         <table class="custom-table">
@@ -303,27 +309,7 @@
                 lucide.createIcons();
             }
 
-            // Buscador dinámico en tiempo real (nombre, NIT/RUT, teléfono, correo)
-            (function() {
-                const searchInput = document.getElementById('tableSearch');
-                const rows = document.querySelectorAll('.proveedor-row');
-                if (!searchInput) return;
-
-                searchInput.addEventListener('input', function() {
-                    const q = this.value.toLowerCase().trim();
-                    rows.forEach(row => {
-                        const nombre = (row.querySelector('.search-nombre')?.textContent || '').toLowerCase();
-                        const nit = (row.querySelector('.search-nit')?.textContent || '').toLowerCase();
-                        const tel = (row.querySelector('.search-telefono')?.textContent || '').toLowerCase();
-                        const correo = (row.querySelector('.search-correo')?.textContent || '').toLowerCase();
-                        if (nombre.includes(q) || nit.includes(q) || tel.includes(q) || correo.includes(q)) {
-                            row.style.display = '';
-                        } else {
-                            row.style.display = 'none';
-                        }
-                    });
-                });
-            })();
+            // Búsqueda: ahora es server-side vía GET form (ver input en table-card-header).
 
             // --- Control Modal Registrar ---
             const btnOpenModal = document.getElementById('btnOpenModal');
