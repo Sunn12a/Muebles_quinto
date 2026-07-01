@@ -10,7 +10,7 @@ return new class extends Migration
 {
     Schema::create('facturas_entrada', function (Blueprint $table) {
         $table->id('id_factura');
-        $table->string('codigo_factura', 30)->unique();
+        $table->string('codigo_factura', 30);
         $table->date('fecha_ingreso');
         $table->foreignId('id_administrador')->constrained('usuarios', 'id_usuario')->onUpdate('cascade');
     });

@@ -35,14 +35,20 @@ class MueblesQuintoSeeder extends Seeder
 
         // Solo se mantiene el usuario Administrador Central
         DB::table('usuarios')->insert([
-            'nombre_usuario' => 'admin_central',
+            'nombre_usuario' => 'Sebastian Bareño',
             'contrasena' => Hash::make('Admin2026*'),
             'rol' => 'Administrador',
             'correo_electronico' => 'tianbareno@gmail.com',
             'estado' => 'Activo',
         ]);
 
-        
+        DB::table('usuarios')->insert([
+            'nombre_usuario' => 'Martin Lopez',
+            'contrasena' => Hash::make('Operario2026*'),
+            'rol' => 'Operario',
+            'correo_electronico' => 'martinlopez@gmail.com',
+            'estado' => 'Activo',
+        ]);
 
         // 3. REACTIVAR las restricciones de llaves foráneas para devolver el comportamiento normal de MySQL
         DB::statement('SET FOREIGN_KEY_CHECKS = 1;');

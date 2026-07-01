@@ -341,6 +341,8 @@
             });
 
             document.getElementById('btnConfirmarEnvioSalida').addEventListener('click', function() {
+                this.disabled = true;
+                this.textContent = 'Procesando...';
                 formSalida.submit();
             });
 

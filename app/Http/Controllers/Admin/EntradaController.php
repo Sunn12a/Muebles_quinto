@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
@@ -75,10 +74,7 @@ class EntradaController extends Controller
     {
         try {
             $request->validate([
-                'numero_documento'   => [
-                    'required', 'string', 'max:50',
-                    Rule::unique('facturas_entrada', 'codigo_factura'),
-                ],
+                'numero_documento' => 'required|string|max:50',
                 'fecha_ingreso'      => 'required|date',
                 'id_material'        => 'required|integer',
                 'cantidad_ingresada' => 'required|numeric|min:0.01',
@@ -86,9 +82,6 @@ class EntradaController extends Controller
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
-            if (isset($errores['numero_documento']) && str_contains($errores['numero_documento'][0], 'taken')) {
-                return redirect()->back()->with('error', 'Ya existe una factura registrada con ese número de documento.');
-            }
             return redirect()->back()->with('error', 'Revisa los datos del formulario.');
         }
 
@@ -128,10 +121,7 @@ class EntradaController extends Controller
     {
         try {
             $request->validate([
-                'numero_documento'   => [
-                    'required', 'string', 'max:50',
-                    Rule::unique('facturas_entrada', 'codigo_factura')->ignore($id, 'id_factura'),
-                ],
+                'numero_documento' => 'required|string|max:50',
                 'fecha_ingreso'      => 'required|date',
                 'id_material'        => 'required|integer',
                 'cantidad_ingresada' => 'required|numeric|min:0.01',
@@ -139,9 +129,6 @@ class EntradaController extends Controller
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
-            if (isset($errores['numero_documento']) && str_contains($errores['numero_documento'][0], 'taken')) {
-                return redirect()->back()->with('error', 'Ya existe una factura registrada con ese número de documento.');
-            }
             return redirect()->back()->with('error', 'Revisa los datos del formulario.');
         }
 

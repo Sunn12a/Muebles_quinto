@@ -384,6 +384,8 @@
             });
 
             document.getElementById('btnConfirmarEnvioAbono').addEventListener('click', function() {
+                this.disabled = true;
+                this.textContent = 'Procesando...';
                 formAbono.submit();
             });
 

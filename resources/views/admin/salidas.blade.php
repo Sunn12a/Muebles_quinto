@@ -207,7 +207,7 @@
                                         data-stock="{{ $material->stock_actual }}"
                                         data-nombre="{{ $material->nombre_material }}"
                                         {{ old('id_material') == $material->id_material ? 'selected' : '' }}>
-                                    {{ $material->nombre_material }} (Disponibles: {{ $material->stock_actual }} {{ $material->unidad_medida ?? '' }})
+                                    {{ $material->nombre_material }} (Disponibles: {{ rtrim(rtrim(number_format((float) $material->stock_actual, 4, '.', ','), '0'), '.') }} {{ $material->unidad_medida ?? '' }})
                                 </option>
                             @endforeach
                         </select>
@@ -374,6 +374,8 @@
             });
 
             document.getElementById('btnConfirmarEnvioSalida').addEventListener('click', function() {
+                this.disabled = true;
+                this.textContent = 'Procesando...';
                 formSalida.submit();
             });
 
