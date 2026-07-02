@@ -47,8 +47,9 @@ class SalidaController extends Controller
         }
 
         $salidas = $query->orderBy('consumo_insumos_produccion.id_consumo', 'desc')
-            ->paginate(10);
-
+        ->paginate(10)
+        ->withQueryString();
+        
         // Cargar materias primas para el formulario
         $materiasPrimas = DB::table('materias_primas')
             ->select('id_material', 'nombre_material', 'stock_actual', 'unidad_medida')

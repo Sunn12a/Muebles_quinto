@@ -64,7 +64,7 @@
                     <div style="position: relative; width: 320px;">
                         <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                         <input type="text" name="search" id="tableSearch"
-                               placeholder="Buscar por ID u estado..."
+                               placeholder="Buscar por ID de orden"
                                style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                                value="{{ $buscar ?? '' }}">
                     </div>

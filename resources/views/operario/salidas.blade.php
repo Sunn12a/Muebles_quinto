@@ -22,7 +22,7 @@
             setTimeout(() => {
                 const el = document.getElementById('successAlert');
                 if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
-            }, 4000);
+            }, 5000);
         </script>
     @endif
 

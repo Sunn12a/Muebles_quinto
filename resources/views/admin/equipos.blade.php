@@ -50,13 +50,13 @@
         </div>
     </div>
 
-    @if(session('success'))
+    @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
             <div class="alert-icon">
                 <i data-lucide="check-circle-2"></i>
             </div>
             <div class="alert-message">
-                {{ session('success') }}
+                {{ session('exito') }}
             </div>
             <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()">
                 <i data-lucide="x"></i>
@@ -331,11 +331,11 @@
                 <div class="form-grid" style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
                     <div class="form-group">
                         <label for="edit_codigo_interno">Código Interno*</label>
-                        <input type="text" id="edit_codigo_interno" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
+                        <input type="text" name="codigo_interno" id="edit_codigo_interno" required placeholder="Ej: EQ-001">
                     </div>
                     <div class="form-group">
                         <label for="edit_nombre">Nombre del Equipo*</label>
-                        <input type="text" id="edit_nombre" style="background-color: #e9ecef; cursor: not-allowed;" readonly>
+                        <input type="text" name="nombre" id="edit_nombre" required placeholder="Ej: Sierra Circular">
                     </div>
                 </div>
 

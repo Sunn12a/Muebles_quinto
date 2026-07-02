@@ -46,7 +46,7 @@ class AbonoController extends Controller
             }
         }
 
-        $ordenes = $ordenesQuery->paginate(5, ['*'], 'ordenes_page'); // 🌟 pageName propio para no chocar con el de historialAbonos
+        $ordenes = $ordenesQuery->paginate(5, ['*'], 'ordenes_page')->withQueryString(); // 🌟 pageName propio para no chocar con el de historialAbonos// 🌟 pageName propio para no chocar con el de historialAbonos
 
         // Calculamos saldos y estados dinámicamente para cada fila de órdenes (solo la página actual)
         foreach ($ordenes as $orden) {
@@ -80,7 +80,7 @@ class AbonoController extends Controller
             });
         }
 
-        $historialAbonos = $historialQuery->paginate(5, ['*'], 'abonos_page');
+        $historialAbonos = $historialQuery->paginate(5, ['*'], 'abonos_page')->withQueryString();
 
         // 3. Cálculo dinámico de los KPIs Superiores
         $totalRecaudado = (float) (DB::table('transacciones_abonos')->sum('monto_abonado') ?? 0);

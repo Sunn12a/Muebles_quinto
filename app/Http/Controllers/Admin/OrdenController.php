@@ -72,6 +72,14 @@ class OrdenController extends Controller
             $valorLimpio = explode(',', $valorLimpio)[0]; // descarta decimales si los hay
             $valorLimpio = (int) preg_replace('/[^0-9]/', '', $valorLimpio);
 
+            // Si tras la limpieza no quedó ningún dígito válido, el valor quedaría en 0
+            // sin que el usuario reciba ningún aviso. Lo rechazamos explícitamente.
+            if ($valorLimpio <= 0) {
+                return redirect()->route('admin.ordenes')
+                    ->withInput()
+                    ->with('error', 'El valor cotizado debe ser un número mayor a cero.');
+            }
+
             DB::table('ordenes_produccion')->insert([
                 'id_cliente'              => $request->id_cliente,
                 'especificaciones_mueble' => $request->especificaciones_mueble,
@@ -120,6 +128,14 @@ class OrdenController extends Controller
             $valorLimpio = str_replace(['$', '.', ' '], '', $valorLimpio);
             $valorLimpio = explode(',', $valorLimpio)[0];
             $valorLimpio = (int) preg_replace('/[^0-9]/', '', $valorLimpio);
+
+            // Mismo resguardo que en store(): si tras la limpieza no quedó ningún
+            // dígito válido, rechazamos en vez de guardar la orden con valor $0.
+            if ($valorLimpio <= 0) {
+                return redirect()->route('admin.ordenes')
+                    ->withInput()
+                    ->with('error', 'El valor cotizado debe ser un número mayor a cero.');
+            }
 
             DB::table('ordenes_produccion')->where('id_orden', $id)->update([
                 'estado_pedido'           => $request->estado_pedido,

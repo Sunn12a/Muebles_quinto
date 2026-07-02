@@ -342,7 +342,7 @@
                 <div class="footer-right">
                     <div class="total-box">
                         <span class="total-label">Valor Total del Mueble</span>
-                        <span class="total-val">${{ number_format($comprobante->valor_total_cotizado, 2) }}</span>
+                        <span class="total-val">${{ number_format($comprobante->valor_total_cotizado, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>

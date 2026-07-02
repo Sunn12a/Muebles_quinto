@@ -48,10 +48,10 @@
         </div>
     </div>
 
-    @if(session('success'))
+    @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
             <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
-            <div class="alert-message">{{ session('success') }}</div>
+            <div class="alert-message">{{ session('exito') }}</div>
             <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
         <script>
@@ -291,9 +291,15 @@
             @method('PUT')
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="edit_equipo_nombre">Equipo*</label>
-                    <input type="text" id="edit_equipo_nombre" class="input-readonly" readonly>
-                    <input type="hidden" name="id_equipo" id="edit_id_equipo_hidden">
+                    <label for="edit_id_equipo">Equipo*</label>
+                    <select name="id_equipo" id="edit_id_equipo" required>
+                        <option value="" disabled>Seleccionar equipo</option>
+                        @foreach($equipos as $equipo)
+                            <option value="{{ $equipo->id_equipo }}">
+                                {{ $equipo->codigo_interno }} - {{ $equipo->nombre }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -378,8 +384,7 @@
     }
 
     function abrirModalEditar(id, idEquipo, nombreEquipo, fechaProg, fechaFin, costo, notas) {
-        document.getElementById('edit_equipo_nombre').value = nombreEquipo;
-        document.getElementById('edit_id_equipo_hidden').value = idEquipo;
+        document.getElementById('edit_id_equipo').value = idEquipo;
         document.getElementById('edit_fecha_programada').value = fechaProg;
         document.getElementById('edit_fecha_finalizacion').value = fechaFin ? fechaFin : '';
         document.getElementById('edit_costo').value = costo;

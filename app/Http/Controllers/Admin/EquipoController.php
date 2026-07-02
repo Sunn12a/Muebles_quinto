@@ -52,7 +52,7 @@ class EquipoController extends Controller
         }
 
         // 🌟 Listado paginado de 10 en 10
-        $equipos = $query->orderBy('herramientas_maquinaria.id_equipo', 'desc')->paginate(10);
+        $equipos = $query->orderBy('herramientas_maquinaria.id_equipo', 'desc')->paginate(10)->withQueryString();
 
         // 🌟 Estadísticas calculadas sobre el TOTAL real de la tabla (no solo la página actual)
         $totalEquipos      = DB::table('herramientas_maquinaria')->count();
@@ -120,7 +120,7 @@ class EquipoController extends Controller
             ]);
 
             return redirect()->route('admin.equipos.index')
-                             ->with('success', '¡Equipo registrado exitosamente!');
+                             ->with('exito', '¡Equipo registrado exitosamente!');
 
         } catch (Exception $e) {
             logger("Error al registrar equipo: " . $e->getMessage());
@@ -134,12 +134,18 @@ class EquipoController extends Controller
     {
         try {
             $request->validate([
+                'codigo_interno'    => 'required|string|max:20',
+                'nombre'            => 'required|string|max:100',
                 'marca'             => 'nullable|string|max:50',
                 'categoria'         => 'required|in:Herramienta,Maquinaria',
                 'fecha_adquisicion' => 'nullable|date',
                 'estado_operativo'  => 'required|in:Disponible,En Reparación,Dañada',
                 'id_proveedor'      => 'required|integer|exists:proveedores,id_proveedor',
             ], [
+                'codigo_interno.required' => 'El código interno es obligatorio.',
+                'codigo_interno.max'      => 'El código interno no puede superar los 20 caracteres.',
+                'nombre.required'         => 'El nombre del equipo es obligatorio.',
+                'nombre.max'              => 'El nombre no puede superar los 100 caracteres.',
                 'categoria.in'        => 'La categoría seleccionada no es válida.',
                 'estado_operativo.in' => 'El estado operativo seleccionado no es válida.',
                 'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.',
@@ -159,6 +165,8 @@ class EquipoController extends Controller
             DB::table('herramientas_maquinaria')
                 ->where('id_equipo', $id)
                 ->update([
+                    'codigo_interno'    => $request->input('codigo_interno'),
+                    'nombre'            => $request->input('nombre'),
                     'marca'             => $request->input('marca'),
                     'categoria'         => $request->input('categoria'),
                     'fecha_adquisicion' => $request->input('fecha_adquisicion'),
@@ -167,7 +175,7 @@ class EquipoController extends Controller
                 ]);
 
             return redirect()->route('admin.equipos.index')
-                             ->with('success', '¡Equipo actualizado correctamente!');
+                             ->with('exito', '¡Equipo actualizado correctamente!');
 
         } catch (Exception $e) {
             logger("Error al actualizar equipo: " . $e->getMessage());

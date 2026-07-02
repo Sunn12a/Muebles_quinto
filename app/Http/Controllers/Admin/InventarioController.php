@@ -54,7 +54,7 @@ class InventarioController extends Controller
         }
 
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 elementos por página
-        $materiales = $query->paginate(10);
+        $materiales = $query->paginate(10)->withQueryString();
 
         // Obtener todos los proveedores registrados para los modales y el filtro embudo
         $proveedores = DB::table('proveedores')->select('id_proveedor', 'nombre_proveedor')->get();

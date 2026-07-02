@@ -57,7 +57,7 @@ class OperarioEquiposController extends Controller
                 ]);
 
             return redirect()->route('operario.equipos.index')
-                             ->with('success', '¡Estado del equipo actualizado con éxito!');
+                             ->with('exito', '¡Estado del equipo actualizado con éxito!');
 
         } catch (Exception $e) {
             logger("Error al actualizar estado de equipo (operario): " . $e->getMessage());

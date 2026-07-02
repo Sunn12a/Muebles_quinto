@@ -117,5 +117,13 @@
 <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         lucide.createIcons();
+
+        // Protección contra doble envío del formulario
+        document.querySelector('form').addEventListener('submit', function(event) {
+            const boton = event.target.querySelector('button[type="submit"]');
+            if (!boton || boton.disabled) return;
+            boton.disabled = true;
+            boton.textContent = 'Enviando...';
+        });
     </script>
 </html>

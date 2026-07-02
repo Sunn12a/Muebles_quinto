@@ -80,11 +80,16 @@ class UsuarioController extends Controller
             'estado' => 'Activo'
         ]);
 
-        return redirect()->route('admin.usuarios.index')->with('success', 'Usuario creado correctamente.');
+        return redirect()->route('admin.usuarios.index')->with('exito', 'Usuario creado correctamente.');
     }
 
     public function update(Request $request, $id)
     {
+        // Evitar que el admin logueado se desactive a sí mismo
+        if ((int)$id === Auth::id() && $request->input('estado') === 'Inactivo') {
+            return redirect()->back()->with('error', 'No puedes desactivar tu propia cuenta.');
+        }
+
         try {
             $request->validate([
                 'nombre_usuario' => 'required|string|max:50',
@@ -112,6 +117,6 @@ class UsuarioController extends Controller
                 'estado' => $request->estado
             ]);
 
-        return redirect()->route('admin.usuarios.index')->with('success', 'Usuario actualizado correctamente.');
+        return redirect()->route('admin.usuarios.index')->with('exito', 'Usuario actualizado correctamente.');
     }
 }

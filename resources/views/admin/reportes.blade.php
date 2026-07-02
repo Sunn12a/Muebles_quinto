@@ -7,6 +7,13 @@
 @endsection
 
 @section('content')
+
+@php
+    $formatoDinamico = function ($valor) {
+        return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
+    };
+@endphp
+
 <div class="reportes-container">
     
     <div class="reportes-header">
@@ -19,7 +26,7 @@
             <div class="kpi-icon-box"><i data-lucide="dollar-sign"></i></div>
             <div class="kpi-data">
                 <span class="kpi-title">INGRESOS DEL MES</span>
-                <span class="kpi-value">${{ number_format($ingresosMes ?? 0, 2) }}</span>
+                <span class="kpi-value">${{ number_format($ingresosMes ?? 0, 0, ',', '.') }}</span>
                 <span class="kpi-sub">Total de abonos recaudados</span>
             </div>
         </div>
@@ -35,7 +42,7 @@
             <div class="kpi-icon-box"><i data-lucide="trending-down"></i></div>
             <div class="kpi-data">
                 <span class="kpi-title">GASTOS TOTALES DEL MES</span>
-                <span class="kpi-value">${{ number_format($gastosMes ?? 0, 2) }}</span>
+                <span class="kpi-value">${{ number_format($gastosMes ?? 0, 0, ',', '.') }}</span>
                 <span class="kpi-sub">Materia prima y mantenimientos</span>
             </div>
         </div>
@@ -162,40 +169,40 @@
                                     <td style="padding:12px;">{{ $row->descripcion }}</td>
                                     <td style="padding:12px; color:#5d4037;">{{ $row->detalle }}</td>
                                     <td style="padding:12px; font-weight:700; color:{{ $row->tipo_movimiento == 'Ganancia' ? '#2e7d32' : '#c62828' }};">
-                                        ${{ number_format($row->monto, 2) }}
+                                        ${{ number_format($row->monto, 0, ',', '.') }}
                                     </td>
                                 @elseif($tipo == 'ventas_cliente')
                                     <td style="padding:12px;">{{ $row->identificador }}</td>
                                     <td style="padding:12px;">{{ $row->cantidad_ordenes }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 2) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 0, ',', '.') }}</td>
                                 @elseif($tipo == 'ingreso_materiales')
                                     <td style="padding:12px;">{{ $row->identificador }}</td>
                                     <td style="padding:12px;">{{ $row->unidad }}</td>
-                                    <td style="padding:12px;">{{ number_format($row->total_cantidad, 2) }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total_costo, 2) }}</td>
+                                    <td style="padding:12px;">{{ $formatoDinamico($row->total_cantidad) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total_costo, 0, ',', '.') }}</td>
                                 @elseif($tipo == 'desempenio_equipos')
                                     <td style="padding:12px;">{{ $row->identificador }}</td>
                                     <td style="padding:12px;"><code>{{ $row->codigo }}</code></td>
                                     <td style="padding:12px;">{{ $row->total_mantenimientos }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total, 2) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total, 0, ',', '.') }}</td>
                                 @elseif($tipo == 'estado_pagos')
                                     <td style="padding:12px;">#{{ $row->identificador }}</td>
                                     <td style="padding:12px;">{{ $row->cliente }}</td>
-                                    <td style="padding:12px;">${{ number_format($row->total_cotizado, 2) }}</td>
-                                    <td style="padding:12px; color:#2e7d32;">${{ number_format($row->total_abonado, 2) }}</td>
+                                    <td style="padding:12px;">${{ number_format($row->total_cotizado, 0, ',', '.') }}</td>
+                                    <td style="padding:12px; color:#2e7d32;">${{ number_format($row->total_abonado, 0, ',', '.') }}</td>
                                     <td style="padding:12px; font-weight:bold; color:{{ $row->saldo_pendiente > 0 ? '#e65100' : '#2e7d32' }}">
-                                        ${{ number_format($row->saldo_pendiente, 2) }}
+                                        ${{ number_format($row->saldo_pendiente, 0, ',', '.') }}
                                     </td>
                                 @elseif($tipo == 'ordenes_completadas')
                                     <td style="padding:12px;">{{ \Carbon\Carbon::parse($row->fecha)->format('d/m/Y') }}</td>
                                     <td style="padding:12px;">{{ $row->cliente }}</td>
                                     <td style="padding:12px;">{{ $row->detalle }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 2) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 0, ',', '.') }}</td>
                                 @elseif($tipo == 'ganancias_globales')
                                     <td style="padding:12px;">{{ \Carbon\Carbon::parse($row->fecha)->format('d/m/Y') }}</td>
                                     <td style="padding:12px;">{{ $row->cliente }}</td>
                                     <td style="padding:12px;">{{ $row->detalle_orden }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 2) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#2e7d32;">${{ number_format($row->total, 0, ',', '.') }}</td>
                                 @elseif($tipo == 'gastos_globales')
                                     <td style="padding:12px;">{{ \Carbon\Carbon::parse($row->fecha)->format('d/m/Y') }}</td>
                                     <td style="padding:12px;">
@@ -204,7 +211,7 @@
                                         </span>
                                     </td>
                                     <td style="padding:12px;">{{ $row->detalle }}</td>
-                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total, 2) }}</td>
+                                    <td style="padding:12px; font-weight:bold; color:#c62828;">${{ number_format($row->total, 0, ',', '.') }}</td>
                                 @endif
                             </tr>
                         @endforeach
@@ -270,7 +277,7 @@
                         <span style="font-size:0.75rem; font-weight:700; color:#558b2f; text-transform:uppercase; letter-spacing:0.4px;">Dinero Ingresado</span>
                     </div>
                     <span style="font-size:1.4rem; font-weight:800; color:#2e7d32;">
-                        ${{ number_format($totalesPanel['ingresado'], 2) }}
+                        ${{ number_format($totalesPanel['ingresado'], 0, ',', '.') }}
                     </span>
                     <p style="margin:4px 0 0 0; font-size:0.72rem; color:#689f38;">Abonos recibidos de clientes</p>
                 </div>
@@ -284,7 +291,7 @@
                         <span style="font-size:0.75rem; font-weight:700; color:#b71c1c; text-transform:uppercase; letter-spacing:0.4px;">Dinero Gastado</span>
                     </div>
                     <span style="font-size:1.4rem; font-weight:800; color:#c62828;">
-                        ${{ number_format($totalesPanel['gastado'], 2) }}
+                        ${{ number_format($totalesPanel['gastado'], 0, ',', '.') }}
                     </span>
                     <p style="margin:4px 0 0 0; font-size:0.72rem; color:#e53935;">Materiales y mantenimientos</p>
                 </div>
@@ -300,7 +307,7 @@
                         <span style="font-size:0.75rem; font-weight:700; color:{{ $totalesPanel['balance'] >= 0 ? '#388e3c' : '#bf360c' }}; text-transform:uppercase; letter-spacing:0.4px;">Total</span>
                     </div>
                     <span style="font-size:1.5rem; font-weight:800; color:{{ $totalesPanel['balance'] >= 0 ? '#1b5e20' : '#bf360c' }};">
-                        {{ $totalesPanel['balance'] >= 0 ? '+' : '' }}${{ number_format($totalesPanel['balance'], 2) }}
+                        {{ $totalesPanel['balance'] >= 0 ? '+' : '' }}${{ number_format($totalesPanel['balance'], 0, ',', '.') }}
                     </span>
                     <p style="margin:4px 0 0 0; font-size:0.72rem; color:{{ $totalesPanel['balance'] >= 0 ? '#388e3c' : '#e64a19' }};">
                         {{ $totalesPanel['balance'] >= 0 ? 'Resultado positivo' : 'Resultado negativo' }}

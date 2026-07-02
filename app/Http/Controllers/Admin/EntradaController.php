@@ -60,7 +60,8 @@ class EntradaController extends Controller
 
         $entradas = $query->orderBy('facturas_entrada.fecha_ingreso', 'desc')
             ->orderBy('facturas_entrada.id_factura', 'desc')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         $materiasPrimas = DB::table('materias_primas')
             ->select('id_material', 'nombre_material')
@@ -89,12 +90,22 @@ class EntradaController extends Controller
             DB::transaction(function () use ($request) {
                 $subtotal = $request->cantidad_ingresada * $request->precio_unitario;
 
-                // 🌟 CORRECCIÓN DEFINITIVA: Guardamos en 'codigo_factura'
-                $idFactura = DB::table('facturas_entrada')->insertGetId([
-                    'id_administrador' => Auth::id() ?? 1, 
-                    'codigo_factura'   => $request->numero_documento, // El input del formulario se asigna a la columna real
-                    'fecha_ingreso'    => $request->fecha_ingreso,
-                ]);
+                // Si ya existe una factura con este código, reutilizamos su id_factura
+                // (así varios materiales del mismo proveedor quedan agrupados bajo
+                // una sola fila maestra, en vez de crear una factura nueva por cada material).
+                $facturaExistente = DB::table('facturas_entrada')
+                    ->where('codigo_factura', $request->numero_documento)
+                    ->first();
+
+                if ($facturaExistente) {
+                    $idFactura = $facturaExistente->id_factura;
+                } else {
+                    $idFactura = DB::table('facturas_entrada')->insertGetId([
+                        'id_administrador' => Auth::id() ?? 1,
+                        'codigo_factura'   => $request->numero_documento,
+                        'fecha_ingreso'    => $request->fecha_ingreso,
+                    ]);
+                }
 
                 DB::table('detalle_factura_entrada')->insert([
                     'id_factura'         => $idFactura,

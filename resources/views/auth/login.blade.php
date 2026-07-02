@@ -143,6 +143,14 @@
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
         });
+
+        // Protección contra doble envío del formulario de login
+        document.querySelector('form').addEventListener('submit', function(event) {
+            const boton = event.target.querySelector('button[type="submit"]');
+            if (!boton || boton.disabled) return;
+            boton.disabled = true;
+            boton.textContent = 'Ingresando...';
+        });
     </script>
 </body>
 </html>

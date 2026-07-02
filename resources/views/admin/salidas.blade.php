@@ -21,7 +21,7 @@
             setTimeout(() => {
                 const el = document.getElementById('successAlert');
                 if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
-            }, 4000);
+            }, 5000);
         </script>
     @endif
 
@@ -192,7 +192,7 @@
     <div class="modal-overlay" id="modalNuevaSalida">
         <div class="modal-container" style="max-width: 540px;">
             <div class="modal-header">
-                <h2>Registrar Descuento de Insumo</h2>
+                <h2>Registrar Salida de Material</h2>
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
             <form action="{{ route('admin.salidas.store') }}" method="POST">

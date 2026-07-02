@@ -191,6 +191,19 @@
                 }
             });
         });
+
+        // --- Protección global contra doble envío de formularios ---
+        document.addEventListener('submit', function(event) {
+            const form = event.target;
+            if (form.method.toLowerCase() !== 'post') return;
+
+            const boton = form.querySelector('button[type="submit"]');
+            if (!boton || boton.disabled) return;
+
+            boton.dataset.textoOriginal = boton.textContent;
+            boton.disabled = true;
+            boton.textContent = 'Procesando...';
+        });
     </script>
 </body>
 </html>

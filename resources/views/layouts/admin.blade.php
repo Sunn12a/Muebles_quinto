@@ -268,6 +268,21 @@
                 }
             });
         });
+
+        // --- Protección global contra doble envío de formularios ---
+        // Deshabilita el botón de envío de cualquier formulario POST al confirmarse,
+        // para evitar registros duplicados por doble clic o conexión lenta.
+        document.addEventListener('submit', function(event) {
+            const form = event.target;
+            if (form.method.toLowerCase() !== 'post') return;
+
+            const boton = form.querySelector('button[type="submit"]');
+            if (!boton || boton.disabled) return;
+
+            boton.dataset.textoOriginal = boton.textContent;
+            boton.disabled = true;
+            boton.textContent = 'Procesando...';
+        });
     </script>
 </body>
 </html>

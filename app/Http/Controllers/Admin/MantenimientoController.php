@@ -37,8 +37,7 @@ class MantenimientoController extends Controller
             });
         }
 
-        $mantenimientos = $query->paginate(10);
-
+        $mantenimientos = $query->paginate(10)->withQueryString();
         // 3. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
         $equipos = DB::table('herramientas_maquinaria')
             ->select('id_equipo', 'codigo_interno', 'nombre')
@@ -85,7 +84,7 @@ class MantenimientoController extends Controller
         ]);
 
         return redirect()->route('admin.mantenimientos.index')
-            ->with('success', 'Mantenimiento preventivo programado correctamente.');
+            ->with('exito', 'Mantenimiento preventivo programado correctamente.');
     }
 
     /**
@@ -106,7 +105,7 @@ class MantenimientoController extends Controller
             ]);
 
         return redirect()->route('admin.mantenimientos.index')
-            ->with('success', 'Notas técnicas actualizadas con éxito.');
+            ->with('exito', 'Notas técnicas actualizadas con éxito.');
     }
 
     /**
@@ -119,7 +118,7 @@ class MantenimientoController extends Controller
             ->delete();
 
         return redirect()->route('admin.mantenimientos.index')
-            ->with('success', 'El mantenimiento programado fue eliminado de forma definitiva.');
+            ->with('exito', 'El mantenimiento programado fue eliminado de forma definitiva.');
     }
 
     /**
@@ -158,6 +157,6 @@ class MantenimientoController extends Controller
             ]);
 
         return redirect()->route('admin.mantenimientos.index')
-            ->with('success', 'Mantenimiento preventivo actualizado correctamente.');
+            ->with('exito', 'Mantenimiento preventivo actualizado correctamente.');
     }
 }

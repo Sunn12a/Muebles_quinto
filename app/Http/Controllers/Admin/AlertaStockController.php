@@ -28,7 +28,8 @@ class AlertaStockController extends Controller
             ->whereRaw('stock_actual <= stock_minimo')
             ->select('nombre_material', 'unidad_medida', 'stock_actual', 'stock_minimo')
             ->orderBy('stock_actual', 'asc')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         // 4. Retornar la vista inyectando los datos procesados
         return view('admin.alertas_stock', compact(

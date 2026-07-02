@@ -9,10 +9,10 @@
 @section('content')
 <div class="container-fluid">
 
-    @if(session('success'))
+    @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
             <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
-            <div class="alert-message">{{ session('success') }}</div>
+            <div class="alert-message">{{ session('exito') }}</div>
             <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
         <script>
@@ -156,7 +156,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($usuarios as $u)
+                    @forelse($usuarios as $u)
                     <tr>
                         <td>#{{ $u->id_usuario }}</td>
                         <td class="font-medium">{{ $u->nombre_usuario }}</td>
@@ -180,7 +180,14 @@
                             </button>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
+                                <i data-lucide="users-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
+                                <p style="margin: 0; font-size: 14px;">No hay usuarios registrados con esos filtros.</p>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -295,6 +302,9 @@
                         <option value="Activo">Activo</option>
                         <option value="Inactivo">Inactivo</option>
                     </select>
+                    <small id="edit_estado_aviso" style="display:none; color:#e67e22; font-size:12px; margin-top:4px;">
+                        No puedes desactivar tu propia cuenta.
+                    </small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -369,11 +379,24 @@ function toggleFilterMenu(id, event) {
 }
 
 function abrirModalEditar(id, nombre, correo, estado) {
-    const modalEditar = document.getElementById('modalEditarUsuario');
+    const modalEditar   = document.getElementById('modalEditarUsuario');
+    const selectEstado  = document.getElementById('edit_estado');
+    const avisoEstado   = document.getElementById('edit_estado_aviso');
+    const adminLogueado = {{ auth()->id() }};
+
     document.getElementById('edit_nombre_usuario').value = nombre;
     document.getElementById('edit_correo_electronico').value = correo;
     document.getElementById('edit_estado').value = estado;
     document.getElementById('formEditarUsuario').action = `/admin/usuarios/${id}`;
+
+    if (parseInt(id) === adminLogueado) {
+        selectEstado.disabled = true;
+        avisoEstado.style.display = 'block';
+    } else {
+        selectEstado.disabled = false;
+        avisoEstado.style.display = 'none';
+    }
+
     modalEditar.classList.add('show');
 }
 

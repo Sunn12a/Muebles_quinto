@@ -47,10 +47,10 @@
         </div>
     </div>
 
-    @if(session('success'))
+    @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
             <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
-            <div class="alert-message">{{ session('success') }}</div>
+            <div class="alert-message">{{ session('exito') }}</div>
             <button type="button" class="alert-close" onclick="document.getElementById('successAlert').remove()"><i data-lucide="x"></i></button>
         </div>
         <script>

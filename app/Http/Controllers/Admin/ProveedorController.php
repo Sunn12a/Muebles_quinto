@@ -30,7 +30,7 @@ class ProveedorController extends Controller
         }
 
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 registros
-        $proveedores = $query->paginate(10);
+        $proveedores = $query->paginate(10)->withQueryString();
 
         // ESTADÍSTICAS EN BASE A TUS LLAVES FORÁNEAS (Se mantienen intactas)
         $totalProveedores = DB::table('proveedores')->count();
