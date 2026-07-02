@@ -357,8 +357,8 @@
                     document.getElementById('edit_numero_documento').value = this.getAttribute('data-documento');
                     document.getElementById('edit_fecha_ingreso').value = this.getAttribute('data-fecha');
                     document.getElementById('edit_id_material').value = this.getAttribute('data-material');
-                    document.getElementById('edit_cantidad_ingresada').value = this.getAttribute('data-cantidad');
-                    document.getElementById('edit_precio_unitario').value = precio;
+                    document.getElementById('edit_cantidad_ingresada').value = parseFloat(this.getAttribute('data-cantidad')) || 0;
+                    document.getElementById('edit_precio_unitario').value = parseFloat(precio) || 0;
 
                     // Forzar cálculo de subtotal inicial al abrir
                     calcularSubtotalEditar();

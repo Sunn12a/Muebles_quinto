@@ -93,7 +93,7 @@ class MantenimientoController extends Controller
     public function updateNotas(Request $request, $id)
     {
         $request->validate([
-            'notas_tecnicas' => 'required|string'
+            'notas_tecnicas' => 'nullable|string'
         ], [
             'notas_tecnicas.required' => 'Las notas técnicas no pueden quedar vacías.',
         ]);

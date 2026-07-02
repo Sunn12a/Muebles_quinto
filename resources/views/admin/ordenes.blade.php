@@ -101,7 +101,7 @@
                     <div style="position: relative; width: 320px;">
                         <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                         <input type="text" name="search"
-                            placeholder="Buscar por cliente o especificaciones..."
+                            placeholder="Buscar por ID, cliente o especificaciones..."
                             style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                             value="{{ request('search') ?? '' }}">
                     </div>
@@ -173,29 +173,23 @@
                                 <span style="background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">En Fabricación</span>
                             @elseif($orden->estado_pedido === 'En Espera')
                                 <span style="background-color: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">En Espera</span>
-                            @else
+                            @elseif($orden->estado_pedido === 'Terminado')
                                 <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">Terminado</span>
+                            @else
+                                <span style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">Cancelado</span>
                             @endif
                         </td>
                         <td style="padding: 14px 10px; text-align: center;">
-                            @if(!in_array($orden->estado_pedido, ['Terminado', 'Cancelado']))
-                                <button type="button" class="btn-edit-orden"
-                                        data-id="{{ $orden->id_orden }}"
-                                        data-estado="{{ $orden->estado_pedido }}"
-                                        data-especs="{{ addslashes($orden->especificaciones_mueble) }}"
-                                        data-fecha="{{ $orden->fecha_entrega }}"
-                                        data-valor="{{ (int) $orden->valor_total_cotizado }}"
-                                        title="Editar Orden"
-                                        style="background: white; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-                                    <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
-                                </button>
-                            @else
-                                <button type="button" disabled
-                                        title="No se puede editar una orden {{ $orden->estado_pedido }}"
-                                        style="background: #f9fafb; border: 1px solid #e5e7eb; color: #d1d5db; width: 34px; height: 34px; border-radius: 6px; cursor: not-allowed; display: inline-flex; align-items: center; justify-content: center; box-shadow: none;">
-                                    <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
-                                </button>
-                            @endif
+                            <button type="button" class="btn-edit-orden"
+                                    data-id="{{ $orden->id_orden }}"
+                                    data-estado="{{ $orden->estado_pedido }}"
+                                    data-especs="{{ addslashes($orden->especificaciones_mueble) }}"
+                                    data-fecha="{{ $orden->fecha_entrega }}"
+                                    data-valor="{{ (int) $orden->valor_total_cotizado }}"
+                                    title="Editar Orden"
+                                    style="background: white; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
+                            </button>
                         </td>
                     </tr>
                 @empty
@@ -276,7 +270,7 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Valor Cotizado ($)*</label>
-                            <input type="number" name="valor_total_cotizado" required placeholder="Ej: 5200000" class="form-modal-control">
+                            <input type="number" name="valor_total_cotizado" required placeholder="Ej: 5200000" min="0" class="form-modal-control">
                         </div>
                     </div>
                 </div>
@@ -319,7 +313,7 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Valor Cotizado ($)*</label>
-                            <input type="text" name="valor_total_cotizado" id="edit_valor" required class="form-modal-control">
+                            <input type="number" name="valor_total_cotizado" id="edit_valor" required min="0" class="form-modal-control">
                         </div>
                     </div>
                 </div>

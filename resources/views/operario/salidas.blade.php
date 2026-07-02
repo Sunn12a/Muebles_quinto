@@ -26,6 +26,21 @@
         </script>
     @endif
 
+
+    @if(session('error'))
+        <div class="custom-alert-error" id="errorAlert" style="margin-bottom: 20px;">
+            <div class="alert-icon"><i data-lucide="circle-x"></i></div>
+            <div class="alert-message">{{ session('error') }}</div>
+            <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()"><i data-lucide="x"></i></button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('errorAlert');
+                if(el) { el.style.transition = "opacity 0.6s ease"; el.style.opacity = "0"; setTimeout(() => el.remove(), 600); }
+            }, 5000);
+        </script>
+    @endif
+
     {{-- ENCABEZADO --}}
     <div class="view-header-row">
         <div class="view-title">
@@ -69,13 +84,13 @@
                 <div style="position: relative; width: 320px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                     <input type="text" name="search"
-                        placeholder="Buscar por material, orden o ID..."
+                        placeholder="Buscar por material u orden"
                         style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                         value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>
-                @if(request('search'))
+                @if(request('search') || request('id_orden'))
                     <a href="{{ route('operario.salidas.index') }}" style="padding: 8px 12px; background-color: #f1f5f9; color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; border-radius: 6px; border: 1px solid #cbd5e1;">
-                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Limpiar Filtros
                     </a>
                 @endif
             </form>
@@ -164,28 +179,28 @@
     <div class="modal-overlay" id="modalNuevaSalida">
         <div class="modal-container" style="max-width: 540px;">
             <div class="modal-header">
-                <h2>Registrar Descuento de Insumo</h2>
+                <h2>Registrar Salida de Material</h2>
                 <button type="button" class="btnCloseModalGeneric"><i data-lucide="x"></i></button>
             </div>
             <form action="{{ route('operario.salidas.store') }}" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Seleccionar Insumo de Inventario</label>
+                        <label class="form-modal-label">Seleccionar Insumo de Inventario*</label>
                         <select name="id_material" id="selectMaterial" required class="form-modal-control">
                             <option value="">-- Elegir material disponible --</option>
                             @foreach($materiasPrimas ?? [] as $material)
                                 <option value="{{ $material->id_material }}"
                                         data-stock="{{ $material->stock_actual }}"
                                         data-nombre="{{ $material->nombre_material }}">
-                                    {{ $material->nombre_material }} (Disponibles: {{ $material->stock_actual }} {{ $material->unidad_medida ?? '' }})
+                                    {{ $material->nombre_material }} (Disponibles: {{ rtrim(rtrim(number_format((float) $material->stock_actual, 4, '.', ','), '0'), '.') }} {{ $material->unidad_medida ?? '' }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Vincular a Orden de Producción Destino</label>
+                        <label class="form-modal-label">Vincular a Orden de Producción Destino*</label>
                         <select name="id_orden" required class="form-modal-control">
                             <option value="">-- Elegir la orden de fabricación --</option>
                             @foreach($ordenesActivas ?? [] as $orden)
@@ -197,7 +212,7 @@
                     </div>
 
                     <div style="margin-bottom: 24px;">
-                        <label class="form-modal-label">Cantidad a Descontar</label>
+                        <label class="form-modal-label">Cantidad a Descontar*</label>
                         <input type="number" id="inputCantidad" name="cantidad_descontada" min="0.01" step="any" required placeholder="Ej: 3.50" class="form-modal-control">
                     </div>
                 </div>

@@ -387,7 +387,7 @@
         document.getElementById('edit_id_equipo').value = idEquipo;
         document.getElementById('edit_fecha_programada').value = fechaProg;
         document.getElementById('edit_fecha_finalizacion').value = fechaFin ? fechaFin : '';
-        document.getElementById('edit_costo').value = costo;
+        document.getElementById('edit_costo').value = parseFloat(costo) || 0;
         document.getElementById('edit_notas_tecnicas').value = notas;
         
         const formEditar = document.getElementById('formEditar');

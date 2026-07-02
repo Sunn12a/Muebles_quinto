@@ -27,7 +27,8 @@ class OrdenController extends Controller
             $s = $request->get('search');
             $ordenesQuery->where(function($q) use ($s) {
                 $q->where('clientes.nombre_completo', 'like', "%{$s}%")
-                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%");
+                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%")
+                ->orWhere('ordenes_produccion.id_orden', 'like', "%{$s}%");
             });
         }
 
@@ -55,9 +56,16 @@ class OrdenController extends Controller
                 'id_cliente'              => 'required',
                 'especificaciones_mueble' => 'required|string',
                 'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
-                'valor_total_cotizado'    => 'required',
+                'valor_total_cotizado' => 'required|numeric|min:0',
             ], [
                 'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
+                'el valor_total_cotizado.numeric' => 'El valor cotizado debe ser un número válido.',
+                'id_cliente.required'              => 'Debe seleccionar un cliente.',
+                'especificaciones_mueble.required' => 'Las especificaciones del mueble son obligatorias.',
+                'fecha_entrega.required'           => 'La fecha de entrega es obligatoria.',
+                'fecha_entrega.date'               => 'La fecha de entrega no es válida.',
+                'valor_total_cotizado.required'    => 'El valor cotizado es obligatorio.',
+                'valor_total_cotizado.min'         => 'El valor cotizado debe ser mayor a cero.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.ordenes')
@@ -106,7 +114,7 @@ class OrdenController extends Controller
                 'estado_pedido' => ['required', Rule::in(['En Espera', 'En Fabricación', 'Terminado', 'Cancelado'])],
                 'especificaciones_mueble' => 'required|string',
                 'fecha_entrega'           => 'required|date|after_or_equal:today', // Adaptado a fecha_entrega
-                'valor_total_cotizado'    => 'required',
+                'valor_total_cotizado' => 'required|numeric|min:0',
             ], [
                 'fecha_entrega.after_or_equal' => 'La fecha de entrega no puede ser anterior al día de hoy.',
                 'estado_pedido.in' => 'El estado seleccionado no es válido.',
@@ -115,6 +123,8 @@ class OrdenController extends Controller
                 'fecha_entrega.required'           => 'La fecha de entrega es obligatoria.',
                 'fecha_entrega.date'               => 'La fecha de entrega no es válida.',
                 'valor_total_cotizado.required'    => 'El valor cotizado es obligatorio.',
+                'valor_total_cotizado.numeric'     => 'El valor cotizado debe ser un número válido.',
+                'valor_total_cotizado.min'         => 'El valor cotizado debe ser mayor a cero.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.ordenes')

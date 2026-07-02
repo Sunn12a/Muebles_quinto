@@ -34,8 +34,7 @@ class ComprobanteController extends Controller
             $query->where(function($q) use ($s) {
                 $q->where('ordenes_produccion.id_orden', 'like', "%{$s}%")
                 ->orWhere('clientes.nombre_completo', 'like', "%{$s}%")
-                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%")
-                ->orWhere('comprobantes_salida.numero_comprobante_digital', 'like', "%{$s}%");
+                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%");
             });
         }
 
@@ -93,12 +92,10 @@ class ComprobanteController extends Controller
         try {
             // Ya no validamos 'numero_comprobante_digital' desde el request porque lo creará el servidor
             $request->validate([
-                'id_orden'      => 'required|integer',
-                'fecha_emision' => 'required',
+                'id_orden' => 'required|integer',
             ], [
-                'id_orden.required'      => 'Debe seleccionar una orden.',
-                'id_orden.integer'       => 'La orden seleccionada no es válida.',
-                'fecha_emision.required' => 'La fecha de emisión es obligatoria.',
+                'id_orden.required' => 'Debe seleccionar una orden.',
+                'id_orden.integer'  => 'La orden seleccionada no es válida.',
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -143,7 +140,7 @@ class ComprobanteController extends Controller
             DB::table('comprobantes_salida')->insert([
                 'id_orden'                   => $request->id_orden,
                 'numero_comprobante_digital' => $codigoComprobante,
-                'fecha_emision'              => date('Y-m-d H:i:s', strtotime($request->fecha_emision)),
+                'fecha_emision'              => date('Y-m-d H:i:s'), // Fecha y hora actual del servidor
             ]);
 
             return redirect()->route('admin.comprobantes')->with('exito', '¡Comprobante ' . $codigoComprobante . ' emitido con éxito!');

@@ -31,7 +31,6 @@ class OperarioSalidaController extends Controller
             $buscar = $request->input('search');
             $query->where(function($q) use ($buscar) {
                 $q->where('materias_primas.nombre_material', 'like', "%{$buscar}%")
-                  ->orWhere('consumo_insumos_produccion.id_consumo', 'like', "%{$buscar}%")
                   ->orWhere('consumo_insumos_produccion.id_orden', 'like', "%{$buscar}%");
             });
         }

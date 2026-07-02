@@ -82,7 +82,7 @@
                     <div style="position: relative; width: 340px;">
                         <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                         <input type="text" name="search"
-                            placeholder="Buscar por orden, cliente, descripción o comprobante..."
+                            placeholder="Buscar por orden, cliente, o descripción..."
                             style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                             value="{{ request('search') ?? '' }}">
                     </div>
@@ -223,7 +223,8 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Fecha de Emisión*</label>
-                            <input type="datetime-local" name="fecha_emision" value="{{ date('Y-m-d\TH:i') }}" required class="form-modal-control">
+                            <input type="text" value="{{ date('d/m/Y H:i') }}" readonly
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #6b7280; outline: none; box-sizing: border-box; background-color: #f3f4f6; cursor: not-allowed; font-weight: 500;">
                         </div>
                     </div>
                 </div>

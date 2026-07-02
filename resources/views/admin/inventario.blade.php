@@ -434,7 +434,7 @@
                 document.getElementById('edit_nombre_material').value = nombre || '';
                 document.getElementById('edit_unidad_medida').value = unidad || '';
                 document.getElementById('edit_proveedor').value = idProveedor || ''; // 🌟 Selecciona automáticamente por ID
-                document.getElementById('edit_stock_minimo').value = stockMinimo || 0;
+                document.getElementById('edit_stock_minimo').value = parseFloat(stockMinimo) || 0;
 
                 const modal = document.getElementById('modalEditarMaterial');
                 if (modal) {

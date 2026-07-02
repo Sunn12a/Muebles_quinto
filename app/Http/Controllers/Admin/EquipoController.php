@@ -134,7 +134,7 @@ class EquipoController extends Controller
     {
         try {
             $request->validate([
-                'codigo_interno'    => 'required|string|max:20',
+                'codigo_interno'    => 'required|string|max:30',
                 'nombre'            => 'required|string|max:100',
                 'marca'             => 'nullable|string|max:50',
                 'categoria'         => 'required|in:Herramienta,Maquinaria',

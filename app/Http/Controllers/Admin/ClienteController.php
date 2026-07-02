@@ -58,7 +58,7 @@ public function index(Request $request)
                     'string',
                     'regex:/^\+?\d{7,14}$/'
                 ],
-                'correo_electronico' => 'required|email|max:100',
+                'correo_electronico' => 'nullable|email|max:100',
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',
@@ -105,7 +105,7 @@ public function index(Request $request)
                     'string',
                     'regex:/^\+?\d{7,14}$/'
                 ],
-                'correo_electronico' => 'required|email|max:100',
+                'correo_electronico' => 'nullable|email|max:100',
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',

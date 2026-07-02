@@ -240,26 +240,26 @@
             @csrf
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="nombre_usuario">Nombre de Usuario</label>
+                    <label for="nombre_usuario">Nombre de Usuario*</label>
                     <input type="text" name="nombre_usuario" id="nombre_usuario" placeholder="ej. juan.perez" value="{{ old('nombre_usuario') }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="correo_electronico">Correo Electrónico</label>
+                    <label for="correo_electronico">Correo Electrónico*</label>
                     <input type="email" name="correo_electronico" id="correo_electronico" placeholder="usuario@correo.com" value="{{ old('correo_electronico') }}" required>
                 </div>
                 <div class="form-row-inputs">
                     <div class="form-group">
-                        <label for="contrasena">Contraseña</label>
+                        <label for="contrasena">Contraseña*</label>
                         <input type="password" name="contrasena" id="contrasena" required>
                     </div>
                     <div class="form-group">
-                        <label for="contrasena_confirmation">Confirmar Contraseña</label>
+                        <label for="contrasena_confirmation">Confirmar Contraseña*</label>
                         <input type="password" name="contrasena_confirmation" id="contrasena_confirmation" required>
                         <span id="msgValidacionPassword" class="feedback-live-msg"></span>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="rol">Rol</label>
+                    <label for="rol">Rol*</label>
                     <select name="rol" id="rol" required>
                         <option value="" disabled selected>Seleccionar rol</option>
                         <option value="Administrador" {{ old('rol') == 'Administrador' ? 'selected' : '' }}>Administrador</option>
@@ -287,17 +287,17 @@
             @method('PUT') 
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="edit_nombre_usuario">Nombre de Usuario</label>
+                    <label for="edit_nombre_usuario">Nombre de Usuario*</label>
                     <input type="text" name="nombre_usuario" id="edit_nombre_usuario" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="edit_correo_electronico">Correo Electrónico</label>
+                    <label for="edit_correo_electronico">Correo Electrónico*</label>
                     <input type="email" name="correo_electronico" id="edit_correo_electronico" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="edit_estado">Estado de Acceso</label>
+                    <label for="edit_estado">Estado de Acceso*</label>
                     <select name="estado" id="edit_estado" required>
                         <option value="Activo">Activo</option>
                         <option value="Inactivo">Inactivo</option>
