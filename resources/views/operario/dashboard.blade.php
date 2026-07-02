@@ -7,6 +7,31 @@
 @endsection
 
 @section('content')
+
+@if(session('error'))
+    <div class="custom-alert-error" id="errorAlert">
+        <div class="alert-icon">
+            <i data-lucide="circle-x"></i>
+        </div>
+        <div class="alert-message">
+            {{ session('error') }}
+        </div>
+        <button type="button" class="alert-close" onclick="document.getElementById('errorAlert').remove()">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+    <script>
+            setTimeout(() => {
+                const alertElement = document.getElementById('errorAlert');
+                if(alertElement) {
+                    alertElement.style.transition = "opacity 0.6s ease";
+                    alertElement.style.opacity = "0";
+                    setTimeout(() => alertElement.remove(), 600);
+                }
+            }, 5000);
+    </script>
+@endif
+
 <div class="operario-container">
     
     <div class="metrics-grid">
