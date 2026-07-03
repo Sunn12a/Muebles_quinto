@@ -33,7 +33,7 @@ class AbonoController extends Controller
             ->where('ordenes_produccion.estado_pedido', '!=', 'Cancelado')
             ->orderBy('ordenes_produccion.id_orden', 'desc');
 
-        // Filtros: búsqueda (por cliente o id_orden) y estado de pago (Pagado, Parcial, Pendiente)
+        // Filtros: búsqueda (por cliente o id_orden) y estado de pago (Pagado, Parcial)
         if ($request->filled('search')) {
             $s = $request->get('search');
             $ordenesQuery->where(function($q) use ($s) {
@@ -47,10 +47,7 @@ class AbonoController extends Controller
             if ($estado === 'Pagado') {
                 $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) >= ordenes_produccion.valor_total_cotizado");
             } elseif ($estado === 'Parcial') {
-                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) > 0");
                 $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) < ordenes_produccion.valor_total_cotizado");
-            } elseif ($estado === 'Pendiente') {
-                $ordenesQuery->whereRaw("(SELECT COALESCE(SUM(monto_abonado),0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) = 0");
             }
         }
 
@@ -63,10 +60,8 @@ class AbonoController extends Controller
             $orden->total_abonado = (float) $orden->total_abonado;
             
             $orden->saldo_pendiente = $orden->valor_total_cotizado - $orden->total_abonado;
-            
-            if ($orden->total_abonado == 0) {
-                $orden->estado_pago = 'Pendiente';
-            } elseif ($orden->saldo_pendiente <= 0) {
+
+            if ($orden->saldo_pendiente <= 0) {
                 $orden->estado_pago = 'Pagado';
             } else {
                 $orden->estado_pago = 'Parcial';
@@ -146,7 +141,7 @@ class AbonoController extends Controller
             $request->validate([
                 'id_orden'      => 'required|integer',
                 'monto_abonado' => 'required|numeric|min:1',
-                'fecha_pago'    => 'required|date',
+                'fecha_pago'    => 'required|date|before_or_equal:today',
             ], [
                 'id_orden.required'      => 'Debe seleccionar una orden.',
                 'monto_abonado.required' => 'El monto abonado es obligatorio.',
@@ -154,6 +149,7 @@ class AbonoController extends Controller
                 'monto_abonado.min'      => 'El monto abonado debe ser mayor a cero.',
                 'fecha_pago.required'    => 'La fecha de pago es obligatoria.',
                 'fecha_pago.date'        => 'La fecha de pago no es válida.',
+                'fecha_pago.before_or_equal' => 'La fecha de pago no puede ser posterior a la fecha actual.',
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {

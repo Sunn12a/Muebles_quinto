@@ -120,7 +120,7 @@
                         <div id="dropdownEstadoPago" class="filter-dropdown-container">
                             @php $baseParamsAbonos = request()->except(['estado','ordenes_page']); @endphp
                             <a href="{{ route('admin.abonos') . '?' . http_build_query(array_merge($baseParamsAbonos, ['ordenes_page' => 1])) }}" class="filter-dropdown-item {{ !request('estado') ? 'selected' : '' }}">⏳ Todos los estados</a>
-                            @foreach(['Pagado','Parcial','Pendiente'] as $est)
+                            @foreach(['Pagado','Parcial'] as $est)
                                 @php $p = array_merge($baseParamsAbonos, ['estado' => $est, 'ordenes_page' => 1]); @endphp
                                 <a href="{{ route('admin.abonos') . '?' . http_build_query($p) }}" class="filter-dropdown-item {{ request('estado') === $est ? 'selected' : '' }}">{{ $est }}</a>
                             @endforeach
@@ -141,10 +141,8 @@
                         <th style="padding: 14px 10px;">
                                 @if($orden->estado_pago === 'Pagado')
                                     <span style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pagado</span>
-                                @elseif($orden->estado_pago === 'Parcial')
-                                    <span style="background-color: #fef9c3; color: #ca8a04; border: 1px solid #fef08a; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Parcial</span>
                                 @else
-                                    <span style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Pendiente</span>
+                                    <span style="background-color: #fef9c3; color: #ca8a04; border: 1px solid #fef08a; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Parcial</span>
                                 @endif
                             </td>
                     </tr>
@@ -313,7 +311,7 @@
                     </div>
                     <div style="margin-bottom: 20px;">
                         <label class="form-modal-label">Fecha del Pago*</label>
-                        <input type="date" name="fecha_pago" value="{{ date('Y-m-d') }}" required class="form-modal-control">
+                        <input type="date" name="fecha_pago" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" required class="form-modal-control">
                     </div>
                 </div>
                 <div class="modal-footer">

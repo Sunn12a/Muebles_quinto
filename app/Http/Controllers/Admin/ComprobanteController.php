@@ -37,7 +37,7 @@ class ComprobanteController extends Controller
             $query->where(function($q) use ($s) {
                 $q->where('ordenes_produccion.id_orden', 'like', "%{$s}%")
                 ->orWhere('clientes.nombre_completo', 'like', "%{$s}%")
-                ->orWhere('ordenes_produccion.especificaciones_mueble', 'like', "%{$s}%");
+                ->orWhere('comprobantes_salida.numero_comprobante_digital', 'like', "%{$s}%");
             });
         }
 

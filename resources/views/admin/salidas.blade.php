@@ -104,7 +104,6 @@
         <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr>
-                    <th>ID Consumo</th>
                     <th>Material / Insumo</th>
                     <th>Cantidad Salida</th>
                     <th>Vínculo de Operación</th>
@@ -114,11 +113,6 @@
             <tbody>
                 @forelse($salidas ?? [] as $salida)
                     <tr class="salida-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td style="padding: 14px 10px;">
-                            <span style="background: white; border: 1px solid #d1d5db; color: #374151; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; font-weight: 500;">
-                                #{{ $salida->id_consumo }}
-                            </span>
-                        </td>
                         <td class="search-material">
                             {{ $salida->nombre_material }}
                         </td>
@@ -142,7 +136,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        <td colspan="4" style="text-align: center; padding: 40px; color: #9ca3af;">
                             <i data-lucide="package-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
                             <p style="margin: 0; font-size: 14px;">No hay registros de salidas disponibles.</p>
                         </td>

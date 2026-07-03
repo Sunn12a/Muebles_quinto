@@ -82,7 +82,7 @@
                     <div style="position: relative; width: 340px;">
                         <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
                         <input type="text" name="search"
-                            placeholder="Buscar por orden, cliente, o descripción..."
+                            placeholder="Buscar por orden, cliente o N° comprobante..."
                             style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                             value="{{ request('search') ?? '' }}">
                     </div>
@@ -99,7 +99,6 @@
             <table class="custom-table" id="comprobantesTable">
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Orden</th>
                         <th>Cliente</th>
                         <th>Descripción</th>
@@ -111,7 +110,6 @@
                 <tbody>
                     @forelse($comprobantes ?? [] as $comp)
                         <tr class="comprobante-row" style="border-bottom: 1px solid #f9fafb;">
-                            <td>#{{ $comp->id_comprobante }}</td>
                             <td class="search-orden">#{{ $comp->id_orden }}</td>
                             <td class="search-cliente">{{ $comp->nombre_cliente }}</td>
                             <td style="padding: 14px 10px; text-align: center;">
@@ -136,7 +134,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
                                 <i data-lucide="file-question" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
                                 <p style="margin: 0; font-size: 14px;">No se encontraron comprobantes de salida registrados.</p>
                             </td>
