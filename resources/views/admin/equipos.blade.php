@@ -287,14 +287,13 @@
                     </div>
                     <div class="form-group">
                         <label for="fecha_adquisicion">Fecha de Adquisición</label>
-                        <input type="date" name="fecha_adquisicion" id="fecha_adquisicion">
+                        <input type="date" name="fecha_adquisicion" id="fecha_adquisicion" max="{{ date('Y-m-d') }}">
                     </div>
                     <div class="form-group">
                         <label for="estado_operativo">Estado Operativo*</label>
                         <select name="estado_operativo" id="estado_operativo" required>
                             <option value="" disabled selected>Seleccionar</option>
                             <option value="Disponible">Disponible</option>
-                            <option value="En Reparación">En Reparación</option>
                             <option value="Dañada">Dañada</option>
                         </select>
                     </div>
@@ -353,14 +352,17 @@
                     </div>
                     <div class="form-group">
                         <label for="edit_fecha_adquisicion">Fecha de Adquisición</label>
-                        <input type="date" name="fecha_adquisicion" id="edit_fecha_adquisicion">
+                        <input type="date" name="fecha_adquisicion" id="edit_fecha_adquisicion" max="{{ date('Y-m-d') }}">
                     </div>
                     <div class="form-group">
                         <label for="edit_estado_operativo">Estado Operativo*</label>
                         <select name="estado_operativo" id="edit_estado_operativo" required>
                             <option value="Disponible">Disponible</option>
-                            <option value="En Reparación">En Reparación</option>
                             <option value="Dañada">Dañada</option>
+                            {{-- Esta opción solo se muestra (vía JS) cuando el equipo que se está
+                                 editando ya está "En Reparación". No se puede elegir manualmente
+                                 para pasar OTRO equipo a este estado; solo permite conservarlo. --}}
+                            <option value="En Reparación" id="opcion_en_reparacion" style="display:none;">En Reparación (automático)</option>
                         </select>
                     </div>
                 </div>
@@ -396,6 +398,17 @@
         document.getElementById('edit_marca').value = marca && marca !== 'N/A' ? marca : '';
         document.getElementById('edit_categoria').value = categoria;
         document.getElementById('edit_fecha_adquisicion').value = fechaAdq ? fechaAdq : '';
+
+        // La opción "En Reparación" solo se hace visible/seleccionable cuando el
+        // equipo que se edita ya se encuentra en ese estado (asignado por el
+        // sistema). Así se puede conservar sin poder asignarlo manualmente a
+        // otro equipo que no lo tuviera.
+        const opcionEnReparacion = document.getElementById('opcion_en_reparacion');
+        if (estado === 'En Reparación') {
+            opcionEnReparacion.style.display = '';
+        } else {
+            opcionEnReparacion.style.display = 'none';
+        }
         document.getElementById('edit_estado_operativo').value = estado;
         document.getElementById('edit_id_proveedor').value = idProveedor;
         

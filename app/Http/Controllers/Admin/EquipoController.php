@@ -3,14 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Traits\SincronizaEstadosEquipo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Exception;
 
 class EquipoController extends Controller
 {
+    use SincronizaEstadosEquipo;
+
     public function index(Request $request)
     {
+        // Sincroniza automáticamente "En Reparación" / "Disponible" antes de listar
+        $this->actualizarEstadosEquipos();
+
         $buscar = $request->input('search');
         $filtrarMarca = $request->input('marca');
         $filtrarCategoria = $request->input('categoria');
@@ -84,20 +91,24 @@ class EquipoController extends Controller
                 'nombre'            => 'required|string|max:100',
                 'marca'             => 'nullable|string|max:50',
                 'categoria'         => 'required|in:Herramienta,Maquinaria',
-                'fecha_adquisicion' => 'nullable|date',
-                'estado_operativo'  => 'required|in:Disponible,En Reparación,Dañada',
+                'fecha_adquisicion' => 'nullable|date|before_or_equal:today',
+                // Al registrar un equipo nuevo solo puede quedar Disponible o Dañada.
+                // "En Reparación" es un estado que el sistema asigna automáticamente
+                // cuando se programa un mantenimiento, nunca al crear el equipo.
+                'estado_operativo'  => 'required|in:Disponible,Dañada',
                 'id_proveedor'      => 'required|integer|exists:proveedores,id_proveedor',
             ], [
                 'codigo_interno.unique' => 'Ya existe un equipo registrado con ese código interno.',
                 'categoria.in'          => 'La categoría seleccionada no es válida.',
-                'estado_operativo.in'   => 'El estado operativo seleccionado no es válida.',
+                'estado_operativo.in'   => 'El estado operativo solo puede ser Disponible o Dañada al registrar un equipo.',
                 'id_proveedor.exists'   => 'El proveedor seleccionado no existe.',
                 'codigo_interno.required'    => 'El código interno es obligatorio.',
                 'codigo_interno.max'         => 'El código interno no puede superar los 30 caracteres.',
                 'nombre.required'            => 'El nombre del equipo es obligatorio.',
                 'nombre.max'                 => 'El nombre no puede superar los 100 caracteres.',
                 'marca.max'                  => 'La marca no puede superar los 50 caracteres.',
-                'fecha_adquisicion.date'     => 'La fecha de adquisición no es válida.',
+                'fecha_adquisicion.date'          => 'La fecha de adquisición no es válida.',
+                'fecha_adquisicion.before_or_equal' => 'La fecha de adquisición no puede ser posterior a la fecha actual.',
                 'categoria.required'         => 'Debe seleccionar una categoría.',
                 'estado_operativo.required'  => 'Debe seleccionar un estado operativo.',
                 'id_proveedor.required'      => 'Debe seleccionar un proveedor.',
@@ -135,33 +146,51 @@ class EquipoController extends Controller
 
     public function update(Request $request, $id)
     {
-        try {
-            $request->validate([
-                'codigo_interno'    => 'required|string|max:30',
-                'nombre'            => 'required|string|max:100',
-                'marca'             => 'nullable|string|max:50',
-                'categoria'         => 'required|in:Herramienta,Maquinaria',
-                'fecha_adquisicion' => 'nullable|date',
-                'estado_operativo'  => 'required|in:Disponible,En Reparación,Dañada',
-                'id_proveedor'      => 'required|integer|exists:proveedores,id_proveedor',
-            ], [
-                'codigo_interno.required' => 'El código interno es obligatorio.',
-                'codigo_interno.max'      => 'El código interno no puede superar los 20 caracteres.',
-                'nombre.required'         => 'El nombre del equipo es obligatorio.',
-                'nombre.max'              => 'El nombre no puede superar los 100 caracteres.',
-                'categoria.in'        => 'La categoría seleccionada no es válida.',
-                'estado_operativo.in' => 'El estado operativo seleccionado no es válida.',
-                'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.',
-                'marca.max'                  => 'La marca no puede superar los 50 caracteres.',
-                'fecha_adquisicion.date'     => 'La fecha de adquisición no es válida.',
-                'categoria.required'         => 'Debe seleccionar una categoría.',
-                'estado_operativo.required'  => 'Debe seleccionar un estado operativo.',
-                'id_proveedor.required'      => 'Debe seleccionar un proveedor.',
-                'id_proveedor.integer'       => 'El proveedor seleccionado no es válido.',
-            ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        // Al editar, el usuario solo puede elegir manualmente Disponible o Dañada.
+        // "En Reparación" es un estado gestionado por el sistema (se activa al llegar
+        // la fecha de inicio de un mantenimiento programado), así que solo se permite
+        // conservarlo si ya era el valor actual del equipo en la base de datos —
+        // nunca se puede asignar manualmente desde este formulario.
+        $equipoActual = DB::table('herramientas_maquinaria')->where('id_equipo', $id)->first();
+
+        $validator = Validator::make($request->all(), [
+            'codigo_interno'    => 'required|string|max:30',
+            'nombre'            => 'required|string|max:100',
+            'marca'             => 'nullable|string|max:50',
+            'categoria'         => 'required|in:Herramienta,Maquinaria',
+            'fecha_adquisicion' => 'nullable|date|before_or_equal:today',
+            'estado_operativo'  => 'required|in:Disponible,Dañada,En Reparación',
+            'id_proveedor'      => 'required|integer|exists:proveedores,id_proveedor',
+        ], [
+            'codigo_interno.required' => 'El código interno es obligatorio.',
+            'codigo_interno.max'      => 'El código interno no puede superar los 20 caracteres.',
+            'nombre.required'         => 'El nombre del equipo es obligatorio.',
+            'nombre.max'              => 'El nombre no puede superar los 100 caracteres.',
+            'categoria.in'        => 'La categoría seleccionada no es válida.',
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'id_proveedor.exists' => 'El proveedor seleccionado no existe en el sistema.',
+            'marca.max'                  => 'La marca no puede superar los 50 caracteres.',
+            'fecha_adquisicion.date'          => 'La fecha de adquisición no es válida.',
+            'fecha_adquisicion.before_or_equal' => 'La fecha de adquisición no puede ser posterior a la fecha actual.',
+            'categoria.required'         => 'Debe seleccionar una categoría.',
+            'estado_operativo.required'  => 'Debe seleccionar un estado operativo.',
+            'id_proveedor.required'      => 'Debe seleccionar un proveedor.',
+            'id_proveedor.integer'       => 'El proveedor seleccionado no es válido.',
+        ]);
+
+        $validator->after(function ($validator) use ($request, $equipoActual) {
+            if ($request->input('estado_operativo') === 'En Reparación'
+                && (!$equipoActual || $equipoActual->estado_operativo !== 'En Reparación')) {
+                $validator->errors()->add(
+                    'estado_operativo',
+                    'El estado "En Reparación" lo asigna el sistema automáticamente al iniciar un mantenimiento programado; no puede seleccionarse manualmente.'
+                );
+            }
+        });
+
+        if ($validator->fails()) {
             return redirect()->route('admin.equipos.index')
-                             ->with('error', collect($e->errors())->flatten()->first());
+                             ->with('error', collect($validator->errors()->all())->first());
         }
 
         try {

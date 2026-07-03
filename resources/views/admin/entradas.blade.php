@@ -150,7 +150,8 @@
                                     data-fecha="{{ $entrada->fecha_ingreso }}"
                                     data-material="{{ $entrada->id_material }}"
                                     data-cantidad="{{ $entrada->cantidad_ingresada }}"
-                                    data-precio="{{ $entrada->precio_unitario }}" title="Editar Entrada"
+                                    data-precio="{{ $entrada->precio_unitario }}"
+                                    data-subtotal="{{ $entrada->subtotal }}" title="Editar Entrada"
                                     style="background: #ffffff; border: 1px solid #e5e7eb; color: #4b5563; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                                 <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                             </button>
@@ -215,7 +216,7 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Fecha de Ingreso*</label>
-                            <input type="date" name="fecha_ingreso" value="{{ date('Y-m-d') }}" required class="form-modal-control">
+                            <input type="date" name="fecha_ingreso" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" required class="form-modal-control">
                         </div>
                     </div>
                     <div style="margin-bottom: 16px;">
@@ -229,15 +230,15 @@
                     </div>
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad Ingresada*</label>
-                        <input type="number" name="cantidad_ingresada" min="1" step="any" required placeholder="0" class="form-modal-control">
+                        <input type="number" name="cantidad_ingresada" min="0.01" step="any" required placeholder="0" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Precio Unitario ($)*</label>
-                        <input type="number" name="precio_unitario" id="precio_unitario" step="0.01" min="0" required placeholder="0.00" class="form-modal-control" oninput="calcularSubtotalCrear()">
+                        <input type="number" name="precio_unitario" id="precio_unitario" step="0.01" min="0" required placeholder="0.00" class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Subtotal Calculado ($)</label>
-                        <input type="text" id="subtotal_crear" readonly style="background-color: #f3f4f6;" class="form-modal-control" placeholder="$0.00">
+                        <label class="form-modal-label">Subtotal ($)*</label>
+                        <input type="number" name="subtotal" id="subtotal_crear" step="0.01" min="0.01" required placeholder="0.00" class="form-modal-control">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -268,7 +269,7 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Fecha de Ingreso*</label>
-                            <input type="date" name="fecha_ingreso" id="edit_fecha_ingreso" required class="form-modal-control">
+                            <input type="date" name="fecha_ingreso" id="edit_fecha_ingreso" max="{{ date('Y-m-d') }}" required class="form-modal-control">
                         </div>
                     </div>
                     <div style="margin-bottom: 16px;">
@@ -281,15 +282,15 @@
                     </div>
                     <div style="margin-bottom: 24px;">
                         <label class="form-modal-label">Cantidad Ingresada*</label>
-                        <input type="number" name="cantidad_ingresada" id="edit_cantidad_ingresada" min="1" step="any" required class="form-modal-control">
+                        <input type="number" name="cantidad_ingresada" id="edit_cantidad_ingresada" min="0.01" step="any" required class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
                         <label class="form-modal-label">Precio Unitario ($)*</label>
-                        <input type="number" name="precio_unitario" id="edit_precio_unitario" step="0.01" min="0" required class="form-modal-control" oninput="calcularSubtotalEditar()">
+                        <input type="number" name="precio_unitario" id="edit_precio_unitario" step="0.01" min="0" required class="form-modal-control">
                     </div>
                     <div style="margin-bottom: 16px;">
-                        <label class="form-modal-label">Subtotal Calculado ($)</label>
-                        <input type="text" id="edit_subtotal" readonly style="background-color: #f3f4f6;" class="form-modal-control" placeholder="$0.00">
+                        <label class="form-modal-label">Subtotal ($)*</label>
+                        <input type="number" name="subtotal" id="edit_subtotal" step="0.01" min="0.01" required class="form-modal-control">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -319,24 +320,6 @@
             });
         });
 
-        // --- Operaciones Dinámicas de Subtotales en Vivo ---
-        function formatoDinamicoJS(valor) {
-            // Igual que el helper de PHP: 30.00 -> "30", 30.50 -> "30.5"
-            return parseFloat(valor.toFixed(2)).toString();
-        }
-
-        function calcularSubtotalCrear() {
-            const cant = parseFloat(document.getElementsByName('cantidad_ingresada')[0].value) || 0;
-            const precio = parseFloat(document.getElementById('precio_unitario').value) || 0;
-            document.getElementById('subtotal_crear').value = '$' + formatoDinamicoJS(cant * precio);
-        }
-
-        function calcularSubtotalEditar() {
-            const cant = parseFloat(document.getElementById('edit_cantidad_ingresada').value) || 0;
-            const precio = parseFloat(document.getElementById('edit_precio_unitario').value) || 0;
-            document.getElementById('edit_subtotal').value = '$' + formatoDinamicoJS(cant * precio);
-        }
-
         document.addEventListener('DOMContentLoaded', function() {
             const modalNueva = document.getElementById('modalNuevaEntrada');
             const modalEditar = document.getElementById('modalEditarEntrada');
@@ -346,8 +329,6 @@
                 modalNueva.classList.add('show');
             });
 
-            // Escuchar cambios de cantidad en el modal de creación para actualizar subtotal
-            document.getElementsByName('cantidad_ingresada')[0].addEventListener('input', calcularSubtotalCrear);
 
             document.querySelectorAll('.btn-edit-entrada').forEach(btn => {
                 btn.addEventListener('click', function() {
@@ -360,8 +341,8 @@
                     document.getElementById('edit_cantidad_ingresada').value = parseFloat(this.getAttribute('data-cantidad')) || 0;
                     document.getElementById('edit_precio_unitario').value = parseFloat(precio) || 0;
 
-                    // Forzar cálculo de subtotal inicial al abrir
-                    calcularSubtotalEditar();
+                    // 🌟 Precargamos el subtotal real guardado (ya no se recalcula)
+                    document.getElementById('edit_subtotal').value = parseFloat(this.getAttribute('data-subtotal')) || 0;
 
                     const urlBaseSegura = formEditar.getAttribute('data-base-url');
                     formEditar.action = urlBaseSegura.replace('REGISTRO_ID', id);

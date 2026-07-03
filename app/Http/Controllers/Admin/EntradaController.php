@@ -76,10 +76,11 @@ class EntradaController extends Controller
         try {
             $request->validate([
                 'numero_documento' => 'required|string|max:50',
-                'fecha_ingreso'      => 'required|date',
+                'fecha_ingreso'      => 'required|date|before_or_equal:today',
                 'id_material'        => 'required|integer',
                 'cantidad_ingresada' => 'required|numeric|min:0.01',
                 'precio_unitario'    => 'required|numeric|min:0',
+                'subtotal'           => 'required|numeric|min:0.01',
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
@@ -88,7 +89,9 @@ class EntradaController extends Controller
 
         try {
             DB::transaction(function () use ($request) {
-                $subtotal = $request->cantidad_ingresada * $request->precio_unitario;
+                // 🌟 El subtotal ahora lo ingresa el usuario manualmente,
+                //    ya no se calcula automáticamente (cantidad * precio).
+                $subtotal = $request->subtotal;
 
                 // Si ya existe una factura con este código, reutilizamos su id_factura
                 // (así varios materiales del mismo proveedor quedan agrupados bajo
@@ -133,10 +136,11 @@ class EntradaController extends Controller
         try {
             $request->validate([
                 'numero_documento' => 'required|string|max:50',
-                'fecha_ingreso'      => 'required|date',
+                'fecha_ingreso'      => 'required|date|before_or_equal:today',
                 'id_material'        => 'required|integer',
                 'cantidad_ingresada' => 'required|numeric|min:0.01',
                 'precio_unitario'    => 'required|numeric|min:0',
+                'subtotal'           => 'required|numeric|min:0.01',
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
@@ -145,7 +149,9 @@ class EntradaController extends Controller
 
         try {
             DB::transaction(function () use ($request, $id) {
-                $subtotal = $request->cantidad_ingresada * $request->precio_unitario;
+                // 🌟 El subtotal ahora lo ingresa el usuario manualmente,
+                //    ya no se calcula automáticamente (cantidad * precio).
+                $subtotal = $request->subtotal;
 
                 // 1. Obtener la entrada de inventario antigua antes de alterarla
                 $detalleAntiguo = DB::table('detalle_factura_entrada')

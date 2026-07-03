@@ -213,6 +213,9 @@
                             @endforeach
                         @endif
                     </select>
+                    <small style="color:#6c757d; display:block; margin-top:4px;">
+                        No aparecen equipos "En Reparación" ni equipos que ya tengan un mantenimiento pendiente de finalizar.
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -294,7 +297,12 @@
                     <label for="edit_id_equipo">Equipo*</label>
                     <select name="id_equipo" id="edit_id_equipo" required>
                         <option value="" disabled>Seleccionar equipo</option>
-                        @foreach($equipos as $equipo)
+                        {{-- Se usa la lista completa de maquinaria (no la filtrada de "disponibles para
+                             programar") para que el equipo actualmente asignado a este mantenimiento
+                             siempre aparezca seleccionable, aunque esté "En Reparación" o tenga este
+                             mismo mantenimiento como pendiente. El servidor valida igualmente si el
+                             cambio de equipo es válido al guardar. --}}
+                        @foreach($equiposEdicion as $equipo)
                             <option value="{{ $equipo->id_equipo }}">
                                 {{ $equipo->codigo_interno }} - {{ $equipo->nombre }}
                             </option>

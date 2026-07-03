@@ -3,6 +3,14 @@
 @section('title', 'Materias Primas - Muebles Quinto')
 
 @section('content')
+
+    @php
+        // Muestra el valor real del stock sin redondear, quitando ceros decimales
+        // sobrantes. Ej: 1.5000 -> "1,5" | 0.2000 -> "0,2" | 39.0000 -> "39"
+        $formatoStock = function ($valor) {
+            return rtrim(rtrim(number_format((float) $valor, 4, ',', '.'), '0'), ',');
+        };
+    @endphp
     
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
@@ -180,8 +188,8 @@
                     <tr class="material-row">
                         <td class="search-nombre">{{ $material->nombre_material }}</td>
                         <td>{{ $material->unidad_medida }}</td>
-                        <td class="font-bold-stock">{{ number_format($material->stock_actual, 0, ',', '.') }}</td>
-                        <td>{{ number_format($material->stock_minimo, 0, ',', '.') }}</td>
+                        <td class="font-bold-stock">{{ $formatoStock($material->stock_actual) }}</td>
+                        <td>{{ $formatoStock($material->stock_minimo) }}</td>
                         <td class="search-proveedor">{{ $material->proveedor }}</td>
                         <td>
                             @if($material->stock_actual <= $material->stock_minimo)

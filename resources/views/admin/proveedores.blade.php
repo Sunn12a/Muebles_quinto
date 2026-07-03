@@ -125,7 +125,7 @@
             <form method="GET" action="{{ route('admin.proveedores') }}" style="display: flex; align-items: center; gap: 12px;">
                 <div style="position: relative; width: 360px;">
                     <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #9ca3af;"></i>
-                    <input type="text" name="search" placeholder="Buscar por nombre o NIT/RUT" 
+                    <input type="text" name="search" placeholder="Buscar por nombre, NIT/RUT o estado" 
                            style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; outline: none; box-sizing: border-box;"
                            value="{{ $buscar ?? request('search') ?? '' }}">
                 </div>

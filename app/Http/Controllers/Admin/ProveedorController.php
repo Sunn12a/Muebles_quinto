@@ -26,8 +26,23 @@ class ProveedorController extends Controller
             $query->where(function($q) use ($buscar) {
                 $q->where('nombre_proveedor', 'LIKE', "%{$buscar}%")
                   ->orWhere('nit_cc', 'LIKE', "%{$buscar}%");
+
+                // 🌟 Permite buscar por estado escribiendo "activo" o "inactivo"
+                //    directamente en la misma barra de búsqueda (coincidencia por
+                //    prefijo, para que "activo" no traiga también los "Inactivo").
+                $buscarLimpio = trim($buscar);
+                if (stripos('activo', $buscarLimpio) === 0) {
+                    $q->orWhere('estado', 'Activo');
+                }
+                if (stripos('inactivo', $buscarLimpio) === 0) {
+                    $q->orWhere('estado', 'Inactivo');
+                }
             });
         }
+
+        // 🌟 Ordenamos por los más recientes primero (id_proveedor descendente,
+        // ya que la tabla no cuenta con columna de fecha de creación)
+        $query->orderByDesc('id_proveedor');
 
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 registros
         $proveedores = $query->paginate(10)->withQueryString();

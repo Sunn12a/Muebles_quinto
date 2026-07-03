@@ -53,6 +53,10 @@ class InventarioController extends Controller
             $query->where('materias_primas.id_proveedor', $filtrarProveedor);
         }
 
+        // 🌟 Ordenamos por los más recientes primero (id_material descendente,
+        // ya que la tabla no cuenta con columna de fecha de creación)
+        $query->orderByDesc('materias_primas.id_material');
+
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 elementos por página
         $materiales = $query->paginate(10)->withQueryString();
 

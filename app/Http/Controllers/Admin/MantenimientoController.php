@@ -3,17 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Traits\SincronizaEstadosEquipo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
 class MantenimientoController extends Controller
 {
+    use SincronizaEstadosEquipo;
+
     /**
      * Muestra la vista con la lista de mantenimientos y los equipos disponibles para programar.
      */
     public function index(Request $request)
     {
+        // Sincroniza automáticamente "En Reparación" / "Disponible" antes de listar
+        $this->actualizarEstadosEquipos();
+
         $buscar = $request->input('search');
 
         // 1. Total real de mantenimientos en el sistema (independiente de la paginación)
@@ -38,11 +45,31 @@ class MantenimientoController extends Controller
         }
 
         $mantenimientos = $query->paginate(10)->withQueryString();
-        // 3. Obtener EXCLUSIVAMENTE maquinaria que NO esté en estado 'En Reparación'
+
+        // 3. Equipos disponibles para PROGRAMAR un mantenimiento nuevo. Se excluyen:
+        //    - Los que ya están 'En Reparación'
+        //    - Los que, sin importar su estado actual, ya tienen un mantenimiento
+        //      pendiente (fecha_finalizacion NULL) hasta que ese finalice.
+        $equiposConMantenimientoPendiente = DB::table('mantenimientos_preventivos')
+            ->whereNull('fecha_finalizacion')
+            ->pluck('id_equipo');
+
         $equipos = DB::table('herramientas_maquinaria')
             ->select('id_equipo', 'codigo_interno', 'nombre')
             ->where('categoria', '=', 'Maquinaria') // Columna e indicador correcto del ENUM
             ->where('estado_operativo', '!=', 'En Reparación') // Excluye solo si ya se está reparando
+            ->whereNotIn('id_equipo', $equiposConMantenimientoPendiente) // Excluye si ya tiene uno pendiente
+            ->get();
+
+        // 3b. Para el modal de EDICIÓN se necesita la lista completa de maquinaria,
+        //     porque el mantenimiento que se está editando pertenece a un equipo que
+        //     puede haber quedado excluido de $equipos (por estar ya "En Reparación"
+        //     o por ser dueño del propio mantenimiento pendiente que se está editando).
+        //     La regla de negocio real se sigue validando en el servidor (store/update).
+        $equiposEdicion = DB::table('herramientas_maquinaria')
+            ->select('id_equipo', 'codigo_interno', 'nombre')
+            ->where('categoria', '=', 'Maquinaria')
+            ->orderBy('nombre')
             ->get();
 
         // 4. Calcular mantenimientos en los próximos 7 días para la tarjeta informativa
@@ -51,7 +78,7 @@ class MantenimientoController extends Controller
             ->whereBetween('fecha_programada', [Carbon::today(), Carbon::today()->addDays(7)])
             ->count();
 
-         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'proximos7Dias', 'totalMantenimientos', 'buscar'));
+         return view('admin.mantenimientos', compact('mantenimientos', 'equipos', 'equiposEdicion', 'proximos7Dias', 'totalMantenimientos', 'buscar'));
     }
 
     /**
@@ -59,7 +86,7 @@ class MantenimientoController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'id_equipo' => 'required|exists:herramientas_maquinaria,id_equipo',
             'fecha_programada' => 'required|date|after_or_equal:today',
             'costo' => 'required|numeric|min:0',
@@ -74,6 +101,37 @@ class MantenimientoController extends Controller
             'costo.numeric'  => 'El costo debe ser un número.',
             'costo.min'      => 'El costo no puede ser negativo.',
         ]);
+
+        // Reglas de negocio adicionales (defensa en el servidor, más allá de lo que
+        // ya se filtra en el <select> del formulario):
+        //  - El equipo no puede estar actualmente "En Reparación".
+        //  - El equipo no puede tener ya otro mantenimiento pendiente de finalizar.
+        $validator->after(function ($validator) use ($request) {
+            if (!$request->filled('id_equipo')) {
+                return;
+            }
+
+            $equipo = DB::table('herramientas_maquinaria')->where('id_equipo', $request->id_equipo)->first();
+
+            if ($equipo && $equipo->estado_operativo === 'En Reparación') {
+                $validator->errors()->add('id_equipo', 'Este equipo está actualmente en reparación y no puede recibir un nuevo mantenimiento.');
+            }
+
+            $tieneMantenimientoPendiente = DB::table('mantenimientos_preventivos')
+                ->where('id_equipo', $request->id_equipo)
+                ->whereNull('fecha_finalizacion')
+                ->exists();
+
+            if ($tieneMantenimientoPendiente) {
+                $validator->errors()->add('id_equipo', 'Este equipo ya tiene un mantenimiento programado pendiente de finalización.');
+            }
+        });
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
 
         DB::table('mantenimientos_preventivos')->insert([
             'id_equipo' => $request->id_equipo,
@@ -126,7 +184,9 @@ class MantenimientoController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $mantenimientoActual = DB::table('mantenimientos_preventivos')->where('id_mantenimiento', $id)->first();
+
+        $validator = Validator::make($request->all(), [
             'id_equipo'          => 'required|exists:herramientas_maquinaria,id_equipo',
             'fecha_programada'   => 'required|date',
             'fecha_finalizacion' => 'nullable|date|after_or_equal:fecha_programada',
@@ -145,6 +205,41 @@ class MantenimientoController extends Controller
             'fecha_finalizacion' => 'fecha de finalización',
             'fecha_programada'   => 'fecha programada',
         ]);
+
+        // Mismas reglas de negocio que en store(), pero sin bloquear el propio
+        // mantenimiento que se está editando: si el equipo elegido es el mismo que
+        // ya tenía asignado este mantenimiento, se permite conservarlo aunque esté
+        // "En Reparación" o sea el dueño del registro pendiente que se edita.
+        $validator->after(function ($validator) use ($request, $id, $mantenimientoActual) {
+            if (!$request->filled('id_equipo')) {
+                return;
+            }
+
+            $esMismoEquipoOriginal = $mantenimientoActual
+                && (int) $mantenimientoActual->id_equipo === (int) $request->id_equipo;
+
+            $equipo = DB::table('herramientas_maquinaria')->where('id_equipo', $request->id_equipo)->first();
+
+            if (!$esMismoEquipoOriginal && $equipo && $equipo->estado_operativo === 'En Reparación') {
+                $validator->errors()->add('id_equipo', 'Este equipo está actualmente en reparación y no puede recibir un nuevo mantenimiento.');
+            }
+
+            $tieneOtroMantenimientoPendiente = DB::table('mantenimientos_preventivos')
+                ->where('id_equipo', $request->id_equipo)
+                ->whereNull('fecha_finalizacion')
+                ->where('id_mantenimiento', '!=', $id)
+                ->exists();
+
+            if ($tieneOtroMantenimientoPendiente) {
+                $validator->errors()->add('id_equipo', 'Este equipo ya tiene otro mantenimiento programado pendiente de finalización.');
+            }
+        });
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
 
         DB::table('mantenimientos_preventivos')
             ->where('id_mantenimiento', $id)
