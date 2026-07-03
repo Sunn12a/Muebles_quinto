@@ -114,7 +114,7 @@
                             <td class="search-cliente">{{ $comp->nombre_cliente }}</td>
                             <td style="padding: 14px 10px; text-align: center;">
                                 <span class="search-descripcion" style="display: none;">{{ $comp->especificaciones_mueble }}</span>
-                                <button type="button" class="btn-desc-viewer" title="Ver Descripción" onclick="abrirModalDescripcion('{{ addslashes($comp->especificaciones_mueble) }}')" style="background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">
+                                <button type="button" class="btn-desc-viewer" title="Ver Descripción" data-descripcion="{{ $comp->especificaciones_mueble }}" style="background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">
                                     <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
                                 </button>
                             </td>
@@ -246,10 +246,10 @@
             });
 
             // Función para abrir modal de descripción
-            window.abrirModalDescripcion = function(textoDescripcion) {
+            function abrirModalDescripcion(textoDescripcion) {
                 const contenedorDescripcion = document.getElementById('textDescripcion');
                 const modal = document.getElementById('modalDescripcion');
-                
+
                 if (textoDescripcion && textoDescripcion.trim() !== '') {
                     contenedorDescripcion.textContent = textoDescripcion;
                     contenedorDescripcion.style.fontStyle = 'normal';
@@ -259,9 +259,19 @@
                     contenedorDescripcion.style.fontStyle = 'italic';
                     contenedorDescripcion.style.color = '#9ca3af';
                 }
-                
+
                 modal.classList.add('show');
-            };
+            }
+
+            // Se enlaza el evento por JS (en vez de onclick inline) y se lee la
+            // descripción desde el atributo data-descripcion, que Blade ya
+            // escapa de forma segura para HTML (incluye saltos de línea sin
+            // romper el atributo ni el JS).
+            document.querySelectorAll('.btn-desc-viewer').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    abrirModalDescripcion(btn.dataset.descripcion || '');
+                });
+            });
 
             // Cerrar modal de descripción
             const modalDescripcion = document.getElementById('modalDescripcion');
