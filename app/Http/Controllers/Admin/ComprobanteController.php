@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ComprobanteEmitidoMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ComprobanteController extends Controller
 {
@@ -143,6 +146,10 @@ class ComprobanteController extends Controller
                 'fecha_emision'              => date('Y-m-d H:i:s'), // Fecha y hora actual del servidor
             ]);
 
+            // 🌟 Envío automático por correo del comprobante en PDF (solo si el
+            // cliente registró correo electrónico; ese campo es opcional).
+            $this->enviarComprobantePorCorreo($request->id_orden);
+
             return redirect()->route('admin.comprobantes')->with('exito', '¡Comprobante ' . $codigoComprobante . ' emitido con éxito!');
 
         } catch (\Exception $e) {
@@ -179,5 +186,43 @@ class ComprobanteController extends Controller
 
         // Retornar la plantilla limpia especial para impresión
         return view('admin.comprobantes_print', compact('comprobante'));
+    }
+
+    /**
+     * Genera el PDF del comprobante y lo envía por correo al cliente, si
+     * este registró una dirección de correo (el campo es opcional). Si el
+     * cliente no tiene correo, o si el envío falla por cualquier motivo,
+     * no se interrumpe el flujo de emisión del comprobante: solo se
+     * registra el error en el log.
+     */
+    private function enviarComprobantePorCorreo(int $idOrden): void
+    {
+        $comprobante = DB::table('comprobantes_salida')
+            ->join('ordenes_produccion', 'comprobantes_salida.id_orden', '=', 'ordenes_produccion.id_orden')
+            ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
+            ->select(
+                'comprobantes_salida.id_comprobante',
+                'comprobantes_salida.numero_comprobante_digital',
+                'comprobantes_salida.fecha_emision',
+                'ordenes_produccion.id_orden',
+                'ordenes_produccion.especificaciones_mueble',
+                'ordenes_produccion.valor_total_cotizado',
+                'clientes.nombre_completo as nombre_cliente',
+                'clientes.correo_electronico'
+            )
+            ->where('comprobantes_salida.id_orden', $idOrden)
+            ->orderBy('comprobantes_salida.id_comprobante', 'desc')
+            ->first();
+
+        if (!$comprobante || empty($comprobante->correo_electronico)) {
+            return; // Cliente sin correo registrado: no hay nada que enviar
+        }
+
+        try {
+            $pdfContent = Pdf::loadView('admin.comprobantes_pdf', compact('comprobante'))->output();
+            Mail::to($comprobante->correo_electronico)->send(new ComprobanteEmitidoMail($comprobante, $pdfContent));
+        } catch (\Exception $e) {
+            logger("Error al enviar el comprobante {$comprobante->numero_comprobante_digital} por correo: " . $e->getMessage());
+        }
     }
 }
