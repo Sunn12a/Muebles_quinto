@@ -215,7 +215,10 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Correo Electrónico</label>
-                            <input type="email" name="correo_electronico" placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
+                            <input type="email" name="correo_electronico"
+                                   pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                                   title="Ingrese un correo con dominio completo (Ej: contacto@empresa.com)"
+                                   placeholder="contacto@empresa.com" class="form-modal-control" value="{{ old('correo_electronico') }}">
                         </div>
                     </div>
                 </div>
@@ -258,7 +261,10 @@
                         </div>
                         <div style="flex: 1;">
                             <label class="form-modal-label">Correo Electrónico</label>
-                            <input type="email" name="correo_electronico" id="edit_correo_electronico" class="form-modal-control">
+                            <input type="email" name="correo_electronico" id="edit_correo_electronico"
+                                   pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                                   title="Ingrese un correo con dominio completo (Ej: contacto@empresa.com)"
+                                   class="form-modal-control">
                         </div>
                     </div>
                 </div>

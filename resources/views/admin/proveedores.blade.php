@@ -234,7 +234,10 @@
                     
                     <div class="form-group span-2">
                         <label for="correo">Correo Electrónico*</label>
-                        <input type="email" id="correo" name="correo" placeholder="proveedor@empresa.com" required>
+                        <input type="email" id="correo" name="correo"
+                               pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                               title="Ingrese un correo con dominio completo (Ej: proveedor@empresa.com)"
+                               placeholder="proveedor@empresa.com" required>
                     </div>
                     
                     <div class="form-group span-2">
@@ -286,7 +289,10 @@
                     
                     <div class="form-group span-2">
                         <label for="edit_correo">Correo Electrónico*</label>
-                        <input type="email" id="edit_correo" name="correo" required>
+                        <input type="email" id="edit_correo" name="correo"
+                               pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                               title="Ingrese un correo con dominio completo (Ej: proveedor@empresa.com)"
+                               required>
                     </div>
                     
                     <div class="form-group span-2">

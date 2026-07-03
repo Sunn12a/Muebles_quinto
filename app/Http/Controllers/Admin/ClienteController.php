@@ -58,7 +58,12 @@ public function index(Request $request)
                     'string',
                     'regex:/^\+?\d{7,14}$/'
                 ],
-                'correo_electronico' => 'nullable|email|max:100',
+                'correo_electronico' => [
+                    'nullable',
+                    'email',
+                    'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/' // Exige dominio completo con extensión (ej: .com, .co)
+                ],
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',
@@ -66,6 +71,8 @@ public function index(Request $request)
                 'cedula_nit.regex' => 'El formato del documento debe ser numérico o un NIT válido (ej: 900123456-1).',
                 'cedula_nit.unique' => 'La cédula o NIT ya se encuentra registrada en el sistema.',
                 'telefono.regex' => 'El teléfono debe contener únicamente números (entre 7 y 14 dígitos) y puede iniciar opcionalmente con +.',
+                'correo_electronico.email' => 'El correo electrónico no tiene un formato válido.',
+                'correo_electronico.regex' => 'El correo electrónico debe incluir un dominio completo (ej: contacto@empresa.com).',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Enrutamos el primer mensaje de validación (incluye el de duplicado) por el mismo
@@ -105,13 +112,20 @@ public function index(Request $request)
                     'string',
                     'regex:/^\+?\d{7,14}$/'
                 ],
-                'correo_electronico' => 'nullable|email|max:100',
+                'correo_electronico' => [
+                    'nullable',
+                    'email',
+                    'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/' // Exige dominio completo con extensión (ej: .com, .co)
+                ],
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',
                 'cedula_nit.regex' => 'El formato del documento debe ser numérico o un NIT válido (ej: 900123456-1).',
                 'cedula_nit.unique' => 'La cédula o NIT ya pertenece a otro cliente registrado.',
                 'telefono.regex' => 'El teléfono debe contener únicamente números (entre 7 y 14 dígitos) y puede iniciar opcionalmente con +.',
+                'correo_electronico.email' => 'El correo electrónico no tiene un formato válido.',
+                'correo_electronico.regex' => 'El correo electrónico debe incluir un dominio completo (ej: contacto@empresa.com).',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.clientes')

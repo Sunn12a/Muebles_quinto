@@ -63,6 +63,7 @@ class ProveedorController extends Controller
                 // 🌟 Validación de duplicado en correo (los NULL se ignoran automáticamente)
                 'correo'           => [
                     'nullable', 'email', 'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', // Exige dominio completo con extensión (ej: .com, .co)
                     Rule::unique('proveedores', 'correo'),
                 ],
                 'direccion'        => 'nullable|string|max:255',
@@ -70,6 +71,8 @@ class ProveedorController extends Controller
                 // Mensajes personalizados opcionales para que el usuario entienda el error
                 'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
                 'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo + (Ej: +573124567890 o 3124567).',
+                'correo.email'     => 'El correo electrónico no tiene un formato válido.',
+                'correo.regex'     => 'El correo electrónico debe incluir un dominio completo (ej: proveedor@empresa.com).',
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
@@ -81,7 +84,7 @@ class ProveedorController extends Controller
                 return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese correo.');
             }
             // Cualquier otra falla de validación (formato, campos vacíos, etc.)
-            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT y el teléfono.');
+            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT, el teléfono y el correo.');
         }
 
         DB::table('proveedores')->insert([
@@ -113,12 +116,15 @@ class ProveedorController extends Controller
                 // 🌟 Validación de duplicado en correo (ignorando el propio registro)
                 'correo'           => [
                     'nullable', 'email', 'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', // Exige dominio completo con extensión (ej: .com, .co)
                     Rule::unique('proveedores', 'correo')->ignore($id, 'id_proveedor'),
                 ],
                 'direccion'        => 'nullable|string|max:255',
             ], [
                 'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
                 'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo +.',
+                'correo.email'     => 'El correo electrónico no tiene un formato válido.',
+                'correo.regex'     => 'El correo electrónico debe incluir un dominio completo (ej: proveedor@empresa.com).',
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
@@ -128,7 +134,7 @@ class ProveedorController extends Controller
             if (isset($errores['correo']) && str_contains($errores['correo'][0], 'taken')) {
                 return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese correo.');
             }
-            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT y el teléfono.');
+            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT, el teléfono y el correo.');
         }
 
         DB::table('proveedores')

@@ -49,13 +49,20 @@ class UsuarioController extends Controller
         try {
             $request->validate([
                 'nombre_usuario' => 'required|string|max:50',
-                'correo_electronico' => 'required|email|max:100|unique:usuarios,correo_electronico',
+                'correo_electronico' => [
+                    'required',
+                    'email',
+                    'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', // Exige dominio completo con extensión (ej: .com, .co)
+                    'unique:usuarios,correo_electronico',
+                ],
                 'contrasena' => 'required|string|min:8|confirmed',
                 'rol' => 'required|in:Administrador,Operario',
             ], [
                 'nombre_usuario.required' => 'El nombre de usuario es obligatorio.',
                 'correo_electronico.required' => 'El correo electrónico es obligatorio.',
                 'correo_electronico.email' => 'Ingrese un formato de correo válido.',
+                'correo_electronico.regex' => 'El correo electrónico debe incluir un dominio completo (ej: usuario@correo.com).',
                 'correo_electronico.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
                 'contrasena.required'     => 'La contraseña es obligatoria.',
                 'contrasena.min'          => 'La contraseña debe tener al menos 6 caracteres.',
@@ -94,11 +101,19 @@ class UsuarioController extends Controller
         try {
             $request->validate([
                 'nombre_usuario' => 'required|string|max:50',
-                'correo_electronico' => 'required|email|max:100|unique:usuarios,correo_electronico,' . $id . ',id_usuario',
+                'correo_electronico' => [
+                    'required',
+                    'email',
+                    'max:100',
+                    'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', // Exige dominio completo con extensión (ej: .com, .co)
+                    'unique:usuarios,correo_electronico,' . $id . ',id_usuario',
+                ],
                 'estado' => 'required|in:Activo,Inactivo',
             ], [
                 'nombre_usuario.required' => 'El nombre de usuario no puede quedar vacío.',
                 'correo_electronico.required' => 'El correo electrónico es requerido.',
+                'correo_electronico.email' => 'Ingrese un formato de correo válido.',
+                'correo_electronico.regex' => 'El correo electrónico debe incluir un dominio completo (ej: usuario@correo.com).',
                 'correo_electronico.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
                 'nombre_usuario.max'      => 'El nombre de usuario no puede superar los 50 caracteres.',
                 'correo_electronico.max' => 'El correo no puede superar los 100 caracteres.',

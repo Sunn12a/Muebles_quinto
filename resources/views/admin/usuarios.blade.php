@@ -245,7 +245,10 @@
                 </div>
                 <div class="form-group">
                     <label for="correo_electronico">Correo Electrónico*</label>
-                    <input type="email" name="correo_electronico" id="correo_electronico" placeholder="usuario@correo.com" value="{{ old('correo_electronico') }}" required>
+                    <input type="email" name="correo_electronico" id="correo_electronico"
+                           pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                           title="Ingrese un correo con dominio completo (Ej: usuario@correo.com)"
+                           placeholder="usuario@correo.com" value="{{ old('correo_electronico') }}" required>
                 </div>
                 <div class="form-row-inputs">
                     <div class="form-group">
@@ -293,7 +296,10 @@
 
                 <div class="form-group">
                     <label for="edit_correo_electronico">Correo Electrónico*</label>
-                    <input type="email" name="correo_electronico" id="edit_correo_electronico" required>
+                    <input type="email" name="correo_electronico" id="edit_correo_electronico"
+                           pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                           title="Ingrese un correo con dominio completo (Ej: usuario@correo.com)"
+                           required>
                 </div>
 
                 <div class="form-group">
