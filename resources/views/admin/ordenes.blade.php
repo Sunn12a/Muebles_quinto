@@ -158,7 +158,7 @@
                         </td>
                         <td style="padding: 14px 10px; text-align: center;">
                             <span class="search-especs" style="display: none;">{{ $orden->especificaciones_mueble }}</span>
-                            <button type="button" class="btn-specs-viewer" title="Ver Especificaciones" onclick="abrirModalEspecificaciones('{{ addslashes($orden->especificaciones_mueble) }}')" style="background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">
+                            <button type="button" class="btn-specs-viewer" title="Ver Especificaciones" data-especs-view="{{ $orden->especificaciones_mueble }}" style="background: none; border: none; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">
                                 <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
                             </button>
                         </td>
@@ -354,6 +354,16 @@
                     
                     formEditar.action = urlBaseSegura.replace('REGISTRO_ID', id);
                     modalEditar.classList.add('show');
+                });
+            });
+
+            // Abrir modal de especificaciones desde el botón "Ver Especificaciones"
+            // (se usa data-especs-view + getAttribute en vez de inyectar el texto
+            // directo en el onclick, porque los saltos de línea reales rompían el
+            // string de JavaScript y el recuadro nunca llegaba a abrirse)
+            document.querySelectorAll('.btn-specs-viewer').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    window.abrirModalEspecificaciones(this.getAttribute('data-especs-view'));
                 });
             });
 
