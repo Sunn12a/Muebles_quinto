@@ -64,7 +64,10 @@ class EquipoController extends Controller
         $marcasDisponibles = DB::table('herramientas_maquinaria')->distinct()->whereNotNull('marca')->pluck('marca');
         $categoriasDisponibles = DB::table('herramientas_maquinaria')->distinct()->pluck('categoria');
         $estadosDisponibles = DB::table('herramientas_maquinaria')->distinct()->pluck('estado_operativo');
-        $proveedores = DB::table('proveedores')->select('id_proveedor', 'nombre_proveedor')->get();
+        $proveedores = DB::table('proveedores')
+            ->select('id_proveedor', 'nombre_proveedor')
+            ->where('estado', 'Activo')
+            ->get();
 
         return view('admin.equipos', compact(
             'equipos', 'proveedores', 'totalEquipos', 'equiposDisponible', 'equiposReparacion', 'equiposDanada',

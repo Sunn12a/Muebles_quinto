@@ -102,6 +102,7 @@
                         <th>Nombre Completo</th>
                         <th>Teléfono</th>
                         <th>Correo Electrónico</th>
+                        <th style="text-align: center;">Estado</th>
                         <th style="text-align: center;">Acciones</th>
                     </tr>
                 </thead>
@@ -121,6 +122,13 @@
                                 </span>
                             </td>
                             <td style="text-align:center;">
+                                @if($cliente->estado === 'Inactivo')
+                                    <span class="badge-estado bloqueado">Inactivo</span>
+                                @else
+                                    <span class="badge-estado normal">Activo</span>
+                                @endif
+                            </td>
+                            <td style="text-align:center;">
                                 <div class="actions-container" style="justify-content:center;">
                                     <button type="button" class="btn-edit-cliente action-square-btn"
                                             data-id="{{ $cliente->id_cliente }}"
@@ -128,6 +136,7 @@
                                             data-nombre="{{ $cliente->nombre_completo }}"
                                             data-telefono="{{ $cliente->telefono }}"
                                             data-correo="{{ $cliente->correo_electronico }}"
+                                            data-estado="{{ $cliente->estado }}"
                                             title="Editar Cliente">
                                         <i data-lucide="pencil"></i>
                                     </button>
@@ -136,7 +145,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
                                 <i data-lucide="users-2" style="width: 40px; height: 40px; margin-bottom: 8px; stroke-width: 1.5;"></i>
                                 <p style="margin: 0; font-size: 14px;">No hay clientes registrados en el sistema.</p>
                             </td>
@@ -267,6 +276,14 @@
                                    class="form-modal-control">
                         </div>
                     </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-modal-label">Estado*</label>
+                        <select name="estado" id="edit_estado" required class="form-modal-control">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btnCancelModalGeneric">Cancelar</button>
@@ -293,6 +310,7 @@
                     document.getElementById('edit_nombre_completo').value = this.getAttribute('data-nombre');
                     document.getElementById('edit_telefono').value = this.getAttribute('data-telefono');
                     document.getElementById('edit_correo_electronico').value = this.getAttribute('data-correo');
+                    document.getElementById('edit_estado').value = this.getAttribute('data-estado');
                     
                     // Seteamos la ruta dinámicamente de forma limpia apuntando a la URL del backend de Laravel
                     formEditar.action = `/admin/clientes/${id}`;
@@ -312,6 +330,23 @@
     </script>
 
     <style>
+        /* Badges de Estado (idénticos a los de Gestión de Usuarios) */
+        .badge-estado {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-estado.normal {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+        }
+        .badge-estado.bloqueado {
+            background-color: #fff5f5;
+            color: #c53030;
+        }
+
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .modal-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
         .modal-container { background: white; border-radius: 12px; width: 100%; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }

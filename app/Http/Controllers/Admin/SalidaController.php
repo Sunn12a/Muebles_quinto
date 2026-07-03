@@ -115,6 +115,26 @@ class SalidaController extends Controller
         DB::beginTransaction();
 
         try {
+            $orden = DB::table('ordenes_produccion')
+                ->where('id_orden', $request->id_orden)
+                ->first();
+
+            if (!$orden) {
+                DB::rollBack();
+                return redirect()->back()
+                    ->withErrors(['orden' => 'La orden seleccionada no existe.'])
+                    ->withInput();
+            }
+
+            // 🌟 No se pueden registrar salidas/consumos contra una orden Cancelada
+            // (ni contra una ya Terminada, que tampoco debería seguir consumiendo insumos)
+            if (!in_array($orden->estado_pedido, ['En Espera', 'En Fabricación'])) {
+                DB::rollBack();
+                return redirect()->back()
+                    ->withErrors(['orden' => 'No es posible registrar salidas: la orden #' . $orden->id_orden . ' está en estado "' . $orden->estado_pedido . '".'])
+                    ->withInput();
+            }
+
             $material = DB::table('materias_primas')
                 ->where('id_material', $request->id_material)
                 ->first();

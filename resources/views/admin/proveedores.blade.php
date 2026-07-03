@@ -3,6 +3,25 @@
 @section('title', 'Gestión de Proveedores - Muebles Quinto')
 
 @section('content')
+
+    <style>
+        .badge-estado {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-estado.normal {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #1e8449;
+        }
+        .badge-estado.bloqueado {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+    </style>
     
     @if(session('exito'))
         <div class="custom-alert-success" id="successAlert">
@@ -127,6 +146,7 @@
                     <th>Teléfono</th>
                     <th>Correo Electrónico</th>
                     <th>Dirección</th>
+                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -139,6 +159,13 @@
                         <td class="search-correo">{{ $prov->correo ?? 'N/A' }}</td>
                         <td>{{ $prov->direccion ?? 'N/A' }}</td>
                         <td>
+                            @if($prov->estado === 'Inactivo')
+                                <span class="badge-estado bloqueado">Inactivo</span>
+                            @else
+                                <span class="badge-estado normal">Activo</span>
+                            @endif
+                        </td>
+                        <td>
                             <div class="actions-container">
                                 <button type="button" 
                                         class="action-square-btn" 
@@ -149,6 +176,7 @@
                                         data-telefono="{{ $prov->telefono ?? '' }}"
                                         data-correo="{{ $prov->correo ?? '' }}"
                                         data-direccion="{{ $prov->direccion ?? '' }}"
+                                        data-estado="{{ $prov->estado ?? 'Activo' }}"
                                         onclick="abrirModalEditar(this)">
                                     <i data-lucide="pencil"></i>
                                 </button>
@@ -157,7 +185,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-gray);">
+                        <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-gray);">
                             No se encontraron registros de proveedores en el sistema.
                         </td>
                     </tr>
@@ -299,6 +327,14 @@
                         <label for="edit_direccion">Dirección Física*</label>
                         <input type="text" id="edit_direccion" name="direccion" required>
                     </div>
+
+                    <div class="form-group span-2">
+                        <label for="edit_estado_proveedor">Estado*</label>
+                        <select name="estado" id="edit_estado_proveedor" required>
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
                 </div>
                 
                 <div class="modal-footer">
@@ -355,6 +391,7 @@
                 const telefono = btn.getAttribute('data-telefono');
                 const correo = btn.getAttribute('data-correo');
                 const direccion = btn.getAttribute('data-direccion');
+                const estado = btn.getAttribute('data-estado');
 
                 const form = document.getElementById('formEditarProveedor');
                 if (form) {
@@ -366,6 +403,7 @@
                 document.getElementById('edit_telefono').value = telefono || '';
                 document.getElementById('edit_correo').value = correo || '';
                 document.getElementById('edit_direccion').value = direccion || '';
+                document.getElementById('edit_estado_proveedor').value = estado || 'Activo';
 
                 const modal = document.getElementById('modalEditarProveedor');
                 if (modal) {

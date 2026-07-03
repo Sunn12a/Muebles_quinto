@@ -23,6 +23,14 @@ class AbonoController extends Controller
                 'ordenes_produccion.valor_total_cotizado',
                 DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')
             )
+            // 🌟 Ocultar las órdenes que ya tienen comprobante de salida emitido
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('comprobantes_salida')
+                    ->whereColumn('comprobantes_salida.id_orden', 'ordenes_produccion.id_orden');
+            })
+            // 🌟 Las órdenes Canceladas no deben mostrarse en Pagos y Abonos
+            ->where('ordenes_produccion.estado_pedido', '!=', 'Cancelado')
             ->orderBy('ordenes_produccion.id_orden', 'desc');
 
         // Filtros: búsqueda (por cliente o id_orden) y estado de pago (Pagado, Parcial, Pendiente)
@@ -70,6 +78,14 @@ class AbonoController extends Controller
             ->join('ordenes_produccion', 'transacciones_abonos.id_orden', '=', 'ordenes_produccion.id_orden')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('transacciones_abonos.*', 'clientes.nombre_completo as nombre_cliente')
+            // 🌟 Ocultar del historial los abonos de órdenes que ya tienen comprobante de salida emitido
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('comprobantes_salida')
+                    ->whereColumn('comprobantes_salida.id_orden', 'transacciones_abonos.id_orden');
+            })
+            // 🌟 Las órdenes Canceladas tampoco deben aparecer en el historial de abonos
+            ->where('ordenes_produccion.estado_pedido', '!=', 'Cancelado')
             ->orderBy('transacciones_abonos.id_transaccion', 'desc');
 
         if ($request->filled('buscar_historial')) {
@@ -106,6 +122,8 @@ class AbonoController extends Controller
                 'ordenes_produccion.valor_total_cotizado',
                 DB::raw('(SELECT COALESCE(SUM(monto_abonado), 0) FROM transacciones_abonos WHERE transacciones_abonos.id_orden = ordenes_produccion.id_orden) as total_abonado')
             )
+            // 🌟 Una orden Cancelada no debe poder recibir más abonos
+            ->where('ordenes_produccion.estado_pedido', '!=', 'Cancelado')
             ->orderBy('ordenes_produccion.id_orden', 'desc')
             ->get()
             ->map(function ($orden) {
@@ -158,8 +176,25 @@ class AbonoController extends Controller
                 return redirect()->back()->with('error', 'La orden seleccionada no existe.')->withInput();
             }
 
+            // 🌟 Una orden Cancelada no puede recibir más abonos
+            if ($orden->estado_pedido === 'Cancelado') {
+                return redirect()->back()->with('error', 'No es posible registrar abonos: la orden se encuentra Cancelada.')->withInput();
+            }
+
             $yaAbonado = (float) (DB::table('transacciones_abonos')->where('id_orden', $request->id_orden)->sum('monto_abonado') ?? 0);
             $saldoActual = (float) $orden->valor_total_cotizado - $yaAbonado;
+
+            // 🌟 El abono inicial (cuando la orden aún no tiene ningún abono registrado)
+            // debe ser al menos el 50% del valor total cotizado. Los abonos posteriores
+            // no tienen ese piso, solo deben respetar el saldo pendiente (validado más abajo).
+            if ($yaAbonado == 0) {
+                $minimoInicial = $orden->valor_total_cotizado * 0.5;
+                if (($minimoInicial - $montoLimpio) > 0.01) {
+                    return redirect()->back()
+                        ->with('error', 'El abono inicial debe ser al menos el 50% del valor total cotizado ($' . number_format($minimoInicial, 0, ',', '.') . ').')
+                        ->withInput();
+                }
+            }
 
             // Validación de límites con una tolerancia para evitar errores por flotantes mínimos
             if (($montoLimpio - $saldoActual) > 0.01) {

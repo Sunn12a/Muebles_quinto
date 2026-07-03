@@ -67,6 +67,7 @@ class ProveedorController extends Controller
                     Rule::unique('proveedores', 'correo'),
                 ],
                 'direccion'        => 'nullable|string|max:255',
+                // 🌟 No se pide "estado" al registrar: todo proveedor nuevo entra como Activo por defecto
             ], [
                 // Mensajes personalizados opcionales para que el usuario entienda el error
                 'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
@@ -93,6 +94,7 @@ class ProveedorController extends Controller
             'telefono'         => $request->input('telefono'),
             'correo'           => $request->input('correo'),
             'direccion'        => $request->input('direccion'),
+            'estado'           => 'Activo', // 🌟 Estado por defecto al crear
         ]);
 
         return redirect()->route('admin.proveedores')->with('exito', 'Proveedor registrado correctamente.');
@@ -120,11 +122,14 @@ class ProveedorController extends Controller
                     Rule::unique('proveedores', 'correo')->ignore($id, 'id_proveedor'),
                 ],
                 'direccion'        => 'nullable|string|max:255',
+                'estado'           => 'required|in:Activo,Inactivo',
             ], [
                 'nit_cc.regex'     => 'El formato del NIT debe ser válido (Ej: 1234-5 o 1234567890-1).',
                 'telefono.regex'   => 'El teléfono solo debe contener números y opcionalmente el símbolo +.',
                 'correo.email'     => 'El correo electrónico no tiene un formato válido.',
                 'correo.regex'     => 'El correo electrónico debe incluir un dominio completo (ej: proveedor@empresa.com).',
+                'estado.required'  => 'Debe seleccionar un estado para el proveedor.',
+                'estado.in'        => 'El estado seleccionado no es válido.',
             ]);
         } catch (ValidationException $e) {
             $errores = $e->errors();
@@ -134,7 +139,7 @@ class ProveedorController extends Controller
             if (isset($errores['correo']) && str_contains($errores['correo'][0], 'taken')) {
                 return redirect()->route('admin.proveedores')->with('error', 'Ya existe un proveedor registrado con ese correo.');
             }
-            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT, el teléfono y el correo.');
+            return redirect()->route('admin.proveedores')->with('error', 'Revisa los datos del formulario: verifica el formato del NIT, el teléfono, el correo y el estado.');
         }
 
         DB::table('proveedores')
@@ -145,6 +150,7 @@ class ProveedorController extends Controller
                 'telefono'         => $request->input('telefono'),
                 'correo'           => $request->input('correo'),
                 'direccion'        => $request->input('direccion'),
+                'estado'           => $request->input('estado'),
             ]);
 
         return redirect()->route('admin.proveedores')->with('exito', 'Información del proveedor actualizada con éxito.');

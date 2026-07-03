@@ -3,20 +3,46 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Admin\Concerns\GestionaEstadoClientes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class OrdenController extends Controller
 {
+    use GestionaEstadoClientes;
+
     /**
      * Muestra el listado de órdenes de producción con KPIs
      */
     public function index(Request $request)
     {
+        // 🌟 Igual que en ClienteController: mantenemos el estado de los
+        // clientes al día antes de armar el combo de "Nueva Orden"
+        // (ver reglas en el trait GestionaEstadoClientes).
+        $this->desactivarClientesPorInactividad();
+
         $ordenesQuery = DB::table('ordenes_produccion')
             ->join('clientes', 'ordenes_produccion.id_cliente', '=', 'clientes.id_cliente')
             ->select('ordenes_produccion.*', 'clientes.nombre_completo as nombre_cliente')
+            // 🌟 Ocultar del listado las órdenes que ya tienen comprobante de salida emitido
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('comprobantes_salida')
+                    ->whereColumn('comprobantes_salida.id_orden', 'ordenes_produccion.id_orden');
+            })
+            // 🌟 Las órdenes "Cancelado" se mantienen visibles/editables 5 días desde su cancelación;
+            // pasado ese plazo, dejan de aparecer en el listado.
+            ->where(function ($q) {
+                $q->where('ordenes_produccion.estado_pedido', '!=', 'Cancelado')
+                  ->orWhere(function ($q2) {
+                      $q2->where('ordenes_produccion.estado_pedido', 'Cancelado')
+                         ->where(function ($q3) {
+                             $q3->whereNull('ordenes_produccion.fecha_cancelacion')
+                                ->orWhere('ordenes_produccion.fecha_cancelacion', '>=', now()->subDays(5));
+                         });
+                  });
+            })
             ->orderBy('ordenes_produccion.id_orden', 'desc');
 
         if ($request->filled('estado')) {
@@ -34,7 +60,12 @@ class OrdenController extends Controller
 
         $ordenes = $ordenesQuery->paginate(10)->withQueryString();
 
-        $clientes = DB::table('clientes')->select('id_cliente', 'nombre_completo', 'cedula_nit')->get();
+        // 🌟 Solo clientes Activos pueden elegirse en "Nueva Orden"
+        $clientes = DB::table('clientes')
+            ->select('id_cliente', 'nombre_completo', 'cedula_nit')
+            ->where('estado', 'Activo')
+            ->orderBy('nombre_completo')
+            ->get();
 
         $kpi = [
             'total'       => DB::table('ordenes_produccion')->count(),
@@ -147,12 +178,25 @@ class OrdenController extends Controller
                     ->with('error', 'El valor cotizado debe ser un número mayor a cero.');
             }
 
-            DB::table('ordenes_produccion')->where('id_orden', $id)->update([
+            // 🌟 Detectamos el estado actual para saber si la orden recién pasa a "Cancelado"
+            $estadoActual = DB::table('ordenes_produccion')->where('id_orden', $id)->value('estado_pedido');
+
+            $datosActualizar = [
                 'estado_pedido'           => $request->estado_pedido,
                 'especificaciones_mueble' => $request->especificaciones_mueble,
                 'fecha_entrega'           => $request->fecha_entrega, // Adaptado a fecha_entrega
                 'valor_total_cotizado'    => $valorLimpio,
-            ]);
+            ];
+
+            if ($request->estado_pedido === 'Cancelado' && $estadoActual !== 'Cancelado') {
+                // Primera vez que se cancela: arranca el conteo de los 5 días de gracia
+                $datosActualizar['fecha_cancelacion'] = now();
+            } elseif ($request->estado_pedido !== 'Cancelado') {
+                // Si se reactiva o cambia a otro estado, se limpia la marca de cancelación
+                $datosActualizar['fecha_cancelacion'] = null;
+            }
+
+            DB::table('ordenes_produccion')->where('id_orden', $id)->update($datosActualizar);
 
             return redirect()->route('admin.ordenes')->with('exito', '¡La orden de producción ha sido actualizada!');
 

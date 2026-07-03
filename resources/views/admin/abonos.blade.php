@@ -222,7 +222,7 @@
         <table class="custom-table" style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <th>ID Transacción</th>
+                    
                     <th>Orden</th>
                     <th>Cliente</th>
                     <th>Monto Abonado</th>
@@ -232,7 +232,7 @@
             <tbody id="historialBody">
                 @forelse($historialAbonos as $abono)
                     <tr class="abono-row" style="border-bottom: 1px solid #f9fafb;">
-                        <td>#{{ $abono->id_transaccion }}</td>
+                       
                         <td>#{{ $abono->id_orden }}</td>
                         <td class="search-cliente">{{ $abono->nombre_cliente }}</td>
                         <td>${{ number_format($abono->monto_abonado, 0, ',', '.') }}</td>

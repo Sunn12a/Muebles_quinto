@@ -3,16 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Admin\Concerns\GestionaEstadoClientes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ClienteController extends Controller
 {
+    use GestionaEstadoClientes;
+
     /**
      * Muestra el directorio de clientes
      */
 public function index(Request $request)
 {
+    // 🌟 Antes de listar, sincronizamos los estados (ver reglas en el trait
+    // GestionaEstadoClientes).
+    $this->desactivarClientesPorInactividad();
+
     $totalClientes = DB::table('clientes')->count();
 
     $clientesMes = DB::table('bitacora_auditoria')
@@ -38,6 +46,7 @@ public function index(Request $request)
 
     return view('admin.clientes', compact('clientes', 'clientesMes', 'totalClientes'));
 }
+
     /**
      * Registra un nuevo cliente
      */
@@ -87,6 +96,7 @@ public function index(Request $request)
             'nombre_completo' => $request->nombre_completo,
             'telefono'        => $request->telefono,
             'correo_electronico'  => $request->correo_electronico,
+            'estado'          => 'Activo', // 🌟 Todo cliente nuevo nace Activo
         ]);
 
         return redirect()->route('admin.clientes')->with('exito', '¡Cliente registrado correctamente!');
@@ -118,6 +128,7 @@ public function index(Request $request)
                     'max:100',
                     'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/' // Exige dominio completo con extensión (ej: .com, .co)
                 ],
+                'estado' => ['required', Rule::in(['Activo', 'Inactivo'])], // 🌟 nuevo
             ], [
                 // Mensajes de error personalizados en español
                 'cedula_nit.required' => 'La cédula o NIT es obligatoria.',
@@ -126,6 +137,8 @@ public function index(Request $request)
                 'telefono.regex' => 'El teléfono debe contener únicamente números (entre 7 y 14 dígitos) y puede iniciar opcionalmente con +.',
                 'correo_electronico.email' => 'El correo electrónico no tiene un formato válido.',
                 'correo_electronico.regex' => 'El correo electrónico debe incluir un dominio completo (ej: contacto@empresa.com).',
+                'estado.required' => 'Debe seleccionar un estado.',
+                'estado.in' => 'El estado seleccionado no es válido.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->route('admin.clientes')
@@ -133,12 +146,26 @@ public function index(Request $request)
                              ->with('error', collect($e->errors())->flatten()->first());
         }
 
-        DB::table('clientes')->where('id_cliente', $id)->update([
+        // 🌟 Detectamos el estado actual para saber si esto es una reactivación real
+        $estadoActual = DB::table('clientes')->where('id_cliente', $id)->value('estado');
+
+        $datosActualizar = [
             'cedula_nit'      => $request->cedula_nit,
             'nombre_completo' => $request->nombre_completo,
             'telefono'        => $request->telefono,
             'correo_electronico'  => $request->correo_electronico,
-        ]);
+            'estado'          => $request->estado,
+        ];
+
+        if ($request->estado === 'Activo' && $estadoActual !== 'Activo') {
+            // Reactivación: arranca el periodo de gracia de 24h para crearle una nueva orden
+            $datosActualizar['fecha_activacion'] = now();
+        } elseif ($request->estado !== 'Activo') {
+            // Se desactiva: limpiamos la marca de activación
+            $datosActualizar['fecha_activacion'] = null;
+        }
+
+        DB::table('clientes')->where('id_cliente', $id)->update($datosActualizar);
 
         return redirect()->route('admin.clientes')->with('exito', '¡Datos del cliente actualizados con éxito!');
     }
