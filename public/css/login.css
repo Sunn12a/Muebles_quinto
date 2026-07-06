@@ -214,6 +214,15 @@ body {
     box-shadow: 0 0 0 4px rgba(139, 94, 60, 0.08);
 }
 
+/* Oculta el icono nativo de "revelar contraseña" que agregan algunos
+   navegadores (Edge/IE) dentro de los inputs type="password", ya que
+   este proyecto usa su propio icono de ojo personalizado (#togglePassword).
+   Sin esto, se ven 2 iconos de ojo superpuestos: el nativo y el propio. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
 /* Caja de Alertas en Rojo */
 .alert-danger {
     background-color: #FFF5F5;
