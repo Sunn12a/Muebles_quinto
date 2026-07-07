@@ -14,9 +14,17 @@ class OperarioEquiposController extends Controller
      */
     public function index(Request $request)
     {
+        // JOIN a través de la tabla puente proveedor_herramienta
+        // (id_proveedor y fecha_adquisicion ya no viven en herramientas_maquinaria)
         $query = DB::table('herramientas_maquinaria')
-            ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
-            ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor');
+            ->leftJoin('proveedor_herramienta', 'herramientas_maquinaria.id_equipo', '=', 'proveedor_herramienta.id_equipo')
+            ->leftJoin('proveedores', 'proveedor_herramienta.id_proveedor', '=', 'proveedores.id_proveedor')
+            ->select(
+                'herramientas_maquinaria.*',
+                'proveedor_herramienta.id_proveedor',
+                'proveedor_herramienta.fecha_adquisicion',
+                'proveedores.nombre_proveedor'
+            );
 
         // Búsqueda libre por los campos relevantes del operario
         if ($request->filled('search')) {

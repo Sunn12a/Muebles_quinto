@@ -17,15 +17,21 @@ class HerramientaMaquinaria extends Model
         'nombre',
         'marca',
         'categoria',
-        'fecha_adquisicion',
         'estado_operativo',
-        'id_proveedor'
+        'estado_previo',
     ];
 
-    // Relación: El equipo pertenece a un proveedor
-    public function proveedor()
+    // Relación: El equipo puede tener uno o varios proveedores
+    // (fecha_adquisicion ya no vive en esta tabla, ahora se guarda en la
+    // tabla puente proveedor_herramienta)
+    public function proveedores()
     {
-        return $this->belongsTo(Proveedor::class, 'id_proveedor', 'id_proveedor');
+        return $this->belongsToMany(
+            Proveedor::class,
+            'proveedor_herramienta',
+            'id_equipo',
+            'id_proveedor'
+        )->withPivot('fecha_adquisicion');
     }
 
     // Relación: Un equipo tiene muchos mantenimientos preventivos

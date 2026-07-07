@@ -47,10 +47,12 @@ class ProveedorController extends Controller
         // 🌟 CAMBIO: Reemplazamos ->get() por paginación de 10 registros
         $proveedores = $query->paginate(10)->withQueryString();
 
-        // ESTADÍSTICAS EN BASE A TUS LLAVES FORÁNEAS (Se mantienen intactas)
+        // ESTADÍSTICAS EN BASE A TUS LLAVES FORÁNEAS
+        // (id_proveedor ya no vive en materias_primas/herramientas_maquinaria,
+        // ahora se consulta a través de las tablas puente)
         $totalProveedores = DB::table('proveedores')->count();
-        $proveedoresMateriales = DB::table('materias_primas')->distinct()->count('id_proveedor');
-        $proveedoresMaquinaria = DB::table('herramientas_maquinaria')->distinct()->count('id_proveedor');
+        $proveedoresMateriales = DB::table('proveedor_materia_prima')->distinct()->count('id_proveedor');
+        $proveedoresMaquinaria = DB::table('proveedor_herramienta')->distinct()->count('id_proveedor');
 
         return view('admin.proveedores', compact(
             'proveedores', 'buscar', 'totalProveedores', 'proveedoresMateriales', 'proveedoresMaquinaria'

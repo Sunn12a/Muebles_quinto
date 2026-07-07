@@ -40,8 +40,22 @@ class OperarioSalidaController extends Controller
             ->withQueryString();
 
         // Cargar materias primas para el formulario del operario
+        // (unidad_medida ya no vive en materias_primas, ahora vive en la tabla puente
+        // proveedor_materia_prima, así que se necesita el JOIN)
         $materiasPrimas = DB::table('materias_primas')
-            ->select('id_material', 'nombre_material', 'stock_actual', 'unidad_medida')
+            ->leftJoin('proveedor_materia_prima', 'materias_primas.id_material', '=', 'proveedor_materia_prima.id_material')
+            ->select(
+                'materias_primas.id_material',
+                'materias_primas.nombre_material',
+                'materias_primas.stock_actual',
+                'proveedor_materia_prima.unidad_medida'
+            )
+            ->groupBy(
+                'materias_primas.id_material',
+                'materias_primas.nombre_material',
+                'materias_primas.stock_actual',
+                'proveedor_materia_prima.unidad_medida'
+            )
             ->get();
 
         // Cargar órdenes activas
@@ -129,7 +143,7 @@ class OperarioSalidaController extends Controller
                 'hora'             => Carbon::now()->toTimeString(),
                 'id_usuario'       => auth()->id(),
                 'tipo_accion'      => 'INSERT',
-                'tabla_afectada'   => 'consumo_insumos_produccion',
+                'tabla_afectada'   => 'materias_primas',
                 'accion_realizada' => 'Se registró salida de ' . $request->cantidad_descontada . ' unidades de ' . $material->nombre_material . ' para la Orden #' . $request->id_orden,
             ]);
 

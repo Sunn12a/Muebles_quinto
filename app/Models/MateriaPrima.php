@@ -14,15 +14,20 @@ class MateriaPrima extends Model
 
     protected $fillable = [
         'nombre_material',
-        'unidad_medida',
         'stock_actual',
         'stock_minimo',
-        'id_proveedor'
     ];
 
-    // Relación: La materia prima pertenece a un proveedor
-    public function proveedor()
+    // Relación: La materia prima puede tener uno o varios proveedores
+    // (unidad_medida y fecha_adquisicion ya no viven en esta tabla, ahora
+    // se guardan en la tabla puente proveedor_materia_prima)
+    public function proveedores()
     {
-        return $this->belongsTo(Proveedor::class, 'id_proveedor', 'id_proveedor');
+        return $this->belongsToMany(
+            Proveedor::class,
+            'proveedor_materia_prima',
+            'id_material',
+            'id_proveedor'
+        )->withPivot('unidad_medida');
     }
 }

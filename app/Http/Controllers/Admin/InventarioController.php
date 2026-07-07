@@ -21,10 +21,17 @@ class InventarioController extends Controller
         $filtrarEstado = $request->input('estado');
         $filtrarProveedor = $request->input('id_proveedor');
 
-        // Consulta base con JOIN a la tabla de proveedores
+        // Consulta base con JOIN a través de la tabla puente proveedor_materia_prima
+        // (id_proveedor y unidad_medida ya no viven en materias_primas)
         $query = DB::table('materias_primas')
-            ->join('proveedores', 'materias_primas.id_proveedor', '=', 'proveedores.id_proveedor')
-            ->select('materias_primas.*', 'proveedores.nombre_proveedor as proveedor');
+            ->join('proveedor_materia_prima', 'materias_primas.id_material', '=', 'proveedor_materia_prima.id_material')
+            ->join('proveedores', 'proveedor_materia_prima.id_proveedor', '=', 'proveedores.id_proveedor')
+            ->select(
+                'materias_primas.*',
+                'proveedor_materia_prima.id_proveedor',
+                'proveedor_materia_prima.unidad_medida',
+                'proveedores.nombre_proveedor as proveedor'
+            );
 
         // Filtro de búsqueda general por nombre o proveedor
         if (!empty($buscar)) {
@@ -36,7 +43,7 @@ class InventarioController extends Controller
 
         // 🌟 NUEVO: Condicional para filtro por Unidad de Medida
         if (!empty($filtrarUnidad)) {
-            $query->where('materias_primas.unidad_medida', $filtrarUnidad);
+            $query->where('proveedor_materia_prima.unidad_medida', $filtrarUnidad);
         }
 
         // 🌟 NUEVO: Filtrar por estado de stock calculado
@@ -50,7 +57,7 @@ class InventarioController extends Controller
 
         // 🌟 NUEVO: Condicional para filtro por Proveedor
         if (!empty($filtrarProveedor)) {
-            $query->where('materias_primas.id_proveedor', $filtrarProveedor);
+            $query->where('proveedor_materia_prima.id_proveedor', $filtrarProveedor);
         }
 
         // 🌟 Ordenamos por los más recientes primero (id_material descendente,
@@ -67,7 +74,8 @@ class InventarioController extends Controller
             ->get();
 
         // 🌟 NUEVO: Obtener la lista única de unidades registradas para llenar el filtro de la columna
-        $unidadesDisponibles = DB::table('materias_primas')->distinct()->pluck('unidad_medida');
+        // (unidad_medida ahora vive en la tabla puente proveedor_materia_prima)
+        $unidadesDisponibles = DB::table('proveedor_materia_prima')->distinct()->pluck('unidad_medida');
 
         // Variables dinámicas requeridas por las tarjetas superiores
         $totalMateriales = DB::table('materias_primas')->count();
@@ -108,12 +116,20 @@ class InventarioController extends Controller
             return redirect()->route('admin.inventario.index')->with('error', 'Revisa los datos del formulario.');
         }
 
-        DB::table('materias_primas')->insert([
-            'nombre_material' => $request->input('nombre_material'),
-            'unidad_medida'   => $request->input('unidad_medida'),
-            'id_proveedor'    => $request->input('id_proveedor'),
-            'stock_minimo'    => $request->input('stock_minimo'),
-        ]);
+        DB::transaction(function () use ($request) {
+            $idMaterial = DB::table('materias_primas')->insertGetId([
+                'nombre_material' => $request->input('nombre_material'),
+                'stock_minimo'    => $request->input('stock_minimo'),
+            ]);
+
+            // La relación con el proveedor (y su unidad_medida) ahora se
+            // guarda en la tabla puente proveedor_materia_prima
+            DB::table('proveedor_materia_prima')->insert([
+                'id_proveedor'  => $request->input('id_proveedor'),
+                'id_material'   => $idMaterial,
+                'unidad_medida' => $request->input('unidad_medida'),
+            ]);
+        });
 
         // 🌟 MENSAJE DE ÉXITO PERSONALIZADO
         return redirect()->route('admin.inventario.index')->with('exito', 'Materia prima registrada correctamente.');
@@ -148,14 +164,23 @@ class InventarioController extends Controller
         }
 
         // 🌟 Se actualizan todos los campos a excepción del stock_actual
-        DB::table('materias_primas')
-            ->where('id_material', $id)
-            ->update([
-                'nombre_material' => $request->input('nombre_material'),
-                'unidad_medida'   => $request->input('unidad_medida'),
-                'id_proveedor'    => $request->input('id_proveedor'),
-                'stock_minimo'    => $request->input('stock_minimo'),
+        DB::transaction(function () use ($request, $id) {
+            DB::table('materias_primas')
+                ->where('id_material', $id)
+                ->update([
+                    'nombre_material' => $request->input('nombre_material'),
+                    'stock_minimo'    => $request->input('stock_minimo'),
+                ]);
+
+            // Reemplazamos la relación con el proveedor en la tabla puente
+            // (cubre tanto el cambio de proveedor como de unidad_medida)
+            DB::table('proveedor_materia_prima')->where('id_material', $id)->delete();
+            DB::table('proveedor_materia_prima')->insert([
+                'id_proveedor'  => $request->input('id_proveedor'),
+                'id_material'   => $id,
+                'unidad_medida' => $request->input('unidad_medida'),
             ]);
+        });
 
         return redirect()->route('admin.inventario.index')->with('exito', 'Materia prima editada con éxito.');
     }

@@ -21,14 +21,28 @@ class Proveedor extends Model
     ];
 
     // Relación: Un proveedor puede surtir muchas materias primas
+    // (ahora a través de la tabla puente proveedor_materia_prima, que
+    // además guarda la unidad_medida propia de esa relación)
     public function materiasPrimas()
     {
-        return $this->hasMany(MateriaPrima::class, 'id_proveedor', 'id_proveedor');
+        return $this->belongsToMany(
+            MateriaPrima::class,
+            'proveedor_materia_prima',
+            'id_proveedor',
+            'id_material'
+        )->withPivot('unidad_medida');
     }
 
     // Relación: Un proveedor puede vender múltiples herramientas/maquinarias
+    // (ahora a través de la tabla puente proveedor_herramienta, que además
+    // guarda la fecha_adquisicion propia de esa relación)
     public function herramientasMaquinaria()
     {
-        return $this->hasMany(HerramientaMaquinaria::class, 'id_proveedor', 'id_proveedor');
+        return $this->belongsToMany(
+            HerramientaMaquinaria::class,
+            'proveedor_herramienta',
+            'id_proveedor',
+            'id_equipo'
+        )->withPivot('fecha_adquisicion');
     }
 }

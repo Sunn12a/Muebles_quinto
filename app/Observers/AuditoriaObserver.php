@@ -3,24 +3,13 @@
 namespace App\Observers;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use App\Support\Bitacora;
 
 class AuditoriaObserver
 {
     private function registrar(Model $model, string $tipoAccion, string $descripcion)
     {
-        // Captura el ID del usuario actual. Si es null, le asigna el ID 1 por defecto para no romper el flujo
-        $idUsuario = \Illuminate\Support\Facades\Auth::id() ?? 1; 
-
-        \Illuminate\Support\Facades\DB::table('bitacora_auditoria')->insert([
-            'fecha' => now()->toDateString(),
-            'hora' => now()->toTimeString(),
-            'id_usuario' => $idUsuario,
-            'tipo_accion' => $tipoAccion,
-            'tabla_afectada' => $model->getTable(),
-            'accion_realizada' => $descripcion
-        ]);
+        Bitacora::registrar($model->getTable(), $tipoAccion, $descripcion);
     }
 
     public function created(Model $model)

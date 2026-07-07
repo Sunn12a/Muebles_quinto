@@ -56,7 +56,13 @@ class AppServiceProvider extends ServiceProvider
                     str_contains($sql, 'null') || 
                     str_contains($sql, 'deleted_at') || 
                     str_contains($sql, 'intentos_fallidos') ||
-                    str_contains($sql, 'increment')
+                    str_contains($sql, 'increment') ||
+                    // 🌟 Detecta patrones de auto-referencia tipo `columna` = `columna` +/- ?
+                    // (esto cubre tanto increment() como decrement() de Laravel, p. ej. el
+                    // descuento de stock_actual al registrar una salida). Estas operaciones
+                    // ya quedan registradas manualmente con un mensaje más descriptivo en el
+                    // controlador correspondiente, así que aquí se ignoran para no duplicar.
+                    preg_match('/`(\w+)`\s*=\s*`\1`\s*[+\-]/', $sql)
                 )) {
                     return;
                 }
@@ -89,21 +95,31 @@ class AppServiceProvider extends ServiceProvider
                     $accionTexto = "Se modificaron datos en la tabla: " . strtoupper($tablaAfectada);
                 }
 
-                try {
-                    $idUsuario = Auth::id() ?? 1;
+                // 🌟 CORRECCIÓN CRÍTICA:
+                // Antes este insert se ejecutaba INMEDIATAMENTE dentro del listener,
+                // lo que interfiere con lastInsertId() de cualquier insertGetId()
+                // que se esté ejecutando justo en ese momento (por eso fallaba la FK
+                // al crear materias primas / equipos: el ID que se leía terminaba
+                // siendo el de esta fila de bitácora, no el de la tabla real).
+                // Con DB::afterCommit() este insert se pospone hasta que la
+                // transacción actual termine de comitear (o se ejecuta de una vez
+                // si no hay transacción abierta), sin interferir con nada más.
+                DB::afterCommit(function () use ($tipoAccion, $tablaAfectada, $accionTexto) {
+                    try {
+                        $idUsuario = Auth::id() ?? 1;
 
-                    // Insertar la bitácora final unificada
-                    DB::connection()->table('bitacora_auditoria')->insert([
-                        'fecha' => now()->toDateString(),
-                        'hora' => now()->toTimeString(),
-                        'id_usuario' => $idUsuario,
-                        'tipo_accion' => $tipoAccion,
-                        'tabla_afectada' => $tablaAfectada,
-                        'accion_realizada' => $accionTexto
-                    ]);
-                } catch (\Exception $e) {
-                    logger("Error escribiendo bitácora: " . $e->getMessage());
-                }
+                        DB::connection()->table('bitacora_auditoria')->insert([
+                            'fecha' => now()->toDateString(),
+                            'hora' => now()->toTimeString(),
+                            'id_usuario' => $idUsuario,
+                            'tipo_accion' => $tipoAccion,
+                            'tabla_afectada' => $tablaAfectada,
+                            'accion_realizada' => $accionTexto
+                        ]);
+                    } catch (\Exception $e) {
+                        logger("Error escribiendo bitácora: " . $e->getMessage());
+                    }
+                });
             }
         });
 
@@ -118,9 +134,22 @@ class AppServiceProvider extends ServiceProvider
                 // --- 1. NOTIFICACIONES DE INVENTARIO (Solo para Administradores) ---
                 if ($user && $user->rol === 'Administrador') {
                     if (DB::getSchemaBuilder()->hasTable('materias_primas')) {
+                        // unidad_medida ya no vive en materias_primas, ahora vive en la
+                        // tabla puente proveedor_materia_prima, así que se necesita el JOIN
                         $notifInventario = DB::table('materias_primas')
-                            ->whereRaw('stock_actual <= stock_minimo')
-                            ->select('nombre_material', 'stock_actual', 'unidad_medida')
+                            ->leftJoin('proveedor_materia_prima', 'materias_primas.id_material', '=', 'proveedor_materia_prima.id_material')
+                            ->whereRaw('materias_primas.stock_actual <= materias_primas.stock_minimo')
+                            ->select(
+                                'materias_primas.nombre_material',
+                                'materias_primas.stock_actual',
+                                'proveedor_materia_prima.unidad_medida'
+                            )
+                            ->groupBy(
+                                'materias_primas.id_material',
+                                'materias_primas.nombre_material',
+                                'materias_primas.stock_actual',
+                                'proveedor_materia_prima.unidad_medida'
+                            )
                             ->get()
                             ->map(function ($item) {
                                 $esAgotado = $item->stock_actual <= 0;

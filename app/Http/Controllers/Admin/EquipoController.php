@@ -24,10 +24,17 @@ class EquipoController extends Controller
         $filtrarEstado = $request->input('estado_operativo');
         $filtrarProveedor = $request->input('id_proveedor');
 
-        // Consulta base con JOIN a la tabla de proveedores
+        // Consulta base con JOIN a través de la tabla puente proveedor_herramienta
+        // (id_proveedor y fecha_adquisicion ya no viven en herramientas_maquinaria)
         $query = DB::table('herramientas_maquinaria')
-            ->leftJoin('proveedores', 'herramientas_maquinaria.id_proveedor', '=', 'proveedores.id_proveedor')
-            ->select('herramientas_maquinaria.*', 'proveedores.nombre_proveedor');
+            ->leftJoin('proveedor_herramienta', 'herramientas_maquinaria.id_equipo', '=', 'proveedor_herramienta.id_equipo')
+            ->leftJoin('proveedores', 'proveedor_herramienta.id_proveedor', '=', 'proveedores.id_proveedor')
+            ->select(
+                'herramientas_maquinaria.*',
+                'proveedor_herramienta.id_proveedor',
+                'proveedor_herramienta.fecha_adquisicion',
+                'proveedores.nombre_proveedor'
+            );
 
         // Filtro de búsqueda general por nombre, código, estado operativo o proveedor
         if (!empty($buscar)) {
@@ -55,7 +62,7 @@ class EquipoController extends Controller
 
         // Filtro por proveedor
         if (!empty($filtrarProveedor)) {
-            $query->where('herramientas_maquinaria.id_proveedor', $filtrarProveedor);
+            $query->where('proveedor_herramienta.id_proveedor', $filtrarProveedor);
         }
 
         // 🌟 Listado paginado de 10 en 10
@@ -123,15 +130,23 @@ class EquipoController extends Controller
         }
 
         try {
-            DB::table('herramientas_maquinaria')->insert([
-                'codigo_interno'    => $request->input('codigo_interno'),
-                'nombre'            => $request->input('nombre'),
-                'marca'             => $request->input('marca'),
-                'categoria'         => $request->input('categoria'),
-                'fecha_adquisicion' => $request->input('fecha_adquisicion'),
-                'estado_operativo'  => $request->input('estado_operativo'),
-                'id_proveedor'      => $request->input('id_proveedor'),
-            ]);
+            DB::transaction(function () use ($request) {
+                $idEquipo = DB::table('herramientas_maquinaria')->insertGetId([
+                    'codigo_interno'    => $request->input('codigo_interno'),
+                    'nombre'            => $request->input('nombre'),
+                    'marca'             => $request->input('marca'),
+                    'categoria'         => $request->input('categoria'),
+                    'estado_operativo'  => $request->input('estado_operativo'),
+                ]);
+
+                // La relación con el proveedor (y su fecha_adquisicion) ahora
+                // se guarda en la tabla puente proveedor_herramienta
+                DB::table('proveedor_herramienta')->insert([
+                    'id_proveedor'      => $request->input('id_proveedor'),
+                    'id_equipo'         => $idEquipo,
+                    'fecha_adquisicion' => $request->input('fecha_adquisicion'),
+                ]);
+            });
 
             return redirect()->route('admin.equipos.index')
                              ->with('exito', '¡Equipo registrado exitosamente!');
@@ -194,17 +209,26 @@ class EquipoController extends Controller
         }
 
         try {
-            DB::table('herramientas_maquinaria')
-                ->where('id_equipo', $id)
-                ->update([
-                    'codigo_interno'    => $request->input('codigo_interno'),
-                    'nombre'            => $request->input('nombre'),
-                    'marca'             => $request->input('marca'),
-                    'categoria'         => $request->input('categoria'),
-                    'fecha_adquisicion' => $request->input('fecha_adquisicion'),
-                    'estado_operativo'  => $request->input('estado_operativo'),
+            DB::transaction(function () use ($request, $id) {
+                DB::table('herramientas_maquinaria')
+                    ->where('id_equipo', $id)
+                    ->update([
+                        'codigo_interno'    => $request->input('codigo_interno'),
+                        'nombre'            => $request->input('nombre'),
+                        'marca'             => $request->input('marca'),
+                        'categoria'         => $request->input('categoria'),
+                        'estado_operativo'  => $request->input('estado_operativo'),
+                    ]);
+
+                // Reemplazamos la relación con el proveedor en la tabla puente
+                // (cubre tanto el cambio de proveedor como de fecha_adquisicion)
+                DB::table('proveedor_herramienta')->where('id_equipo', $id)->delete();
+                DB::table('proveedor_herramienta')->insert([
                     'id_proveedor'      => $request->input('id_proveedor'),
+                    'id_equipo'         => $id,
+                    'fecha_adquisicion' => $request->input('fecha_adquisicion'),
                 ]);
+            });
 
             return redirect()->route('admin.equipos.index')
                              ->with('exito', '¡Equipo actualizado correctamente!');
