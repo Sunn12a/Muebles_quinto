@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\Bitacora;
 
 class ComprobanteController extends Controller
 {
@@ -140,11 +141,20 @@ class ComprobanteController extends Controller
             $codigoComprobante = 'CS-' . $anioActual . '-' . str_pad($nuevoConsecutivo, 3, '0', STR_PAD_LEFT);
 
             // Insertar de forma segura
-            DB::table('comprobantes_salida')->insert([
+            $idComprobante = DB::table('comprobantes_salida')->insertGetId([
                 'id_orden'                   => $request->id_orden,
                 'numero_comprobante_digital' => $codigoComprobante,
                 'fecha_emision'              => date('Y-m-d H:i:s'), // Fecha y hora actual del servidor
             ]);
+
+            // Registro manual en la bitácora de auditoría: esta tabla se
+            // maneja con DB::table() (no es un modelo Eloquent), por lo
+            // que el AuditoriaObserver nunca se dispara aquí.
+            Bitacora::registrar(
+                'comprobantes_salida',
+                'INSERT',
+                "Se emitió el comprobante {$codigoComprobante} (ID {$idComprobante}) para la orden #{$request->id_orden}"
+            );
 
             // 🌟 Envío automático por correo del comprobante en PDF (solo si el
             // cliente registró correo electrónico; ese campo es opcional).

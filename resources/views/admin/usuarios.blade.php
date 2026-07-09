@@ -304,10 +304,11 @@
 
                 <div class="form-group">
                     <label for="edit_estado">Estado de Acceso*</label>
-                    <select name="estado" id="edit_estado" required>
+                    <select id="edit_estado" required>
                         <option value="Activo">Activo</option>
                         <option value="Inactivo">Inactivo</option>
                     </select>
+                    <input type="hidden" name="estado" id="edit_estado_hidden">
                     <small id="edit_estado_aviso" style="display:none; color:#e67e22; font-size:12px; margin-top:4px;">
                         No puedes desactivar tu propia cuenta.
                     </small>
@@ -387,12 +388,14 @@ function toggleFilterMenu(id, event) {
 function abrirModalEditar(id, nombre, correo, estado) {
     const modalEditar   = document.getElementById('modalEditarUsuario');
     const selectEstado  = document.getElementById('edit_estado');
+    const hiddenEstado  = document.getElementById('edit_estado_hidden');
     const avisoEstado   = document.getElementById('edit_estado_aviso');
     const adminLogueado = {{ auth()->id() }};
 
     document.getElementById('edit_nombre_usuario').value = nombre;
     document.getElementById('edit_correo_electronico').value = correo;
-    document.getElementById('edit_estado').value = estado;
+    selectEstado.value = estado;
+    hiddenEstado.value = estado;
     document.getElementById('formEditarUsuario').action = `/admin/usuarios/${id}`;
 
     if (parseInt(id) === adminLogueado) {
@@ -405,6 +408,19 @@ function abrirModalEditar(id, nombre, correo, estado) {
 
     modalEditar.classList.add('show');
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Mantiene el campo oculto "estado" sincronizado con el select visible
+    // (el select puede quedar disabled cuando editas tu propio usuario, y un
+    // campo disabled no se envía con el formulario; el hidden sí viaja siempre).
+    const selectEstado = document.getElementById('edit_estado');
+    const hiddenEstado  = document.getElementById('edit_estado_hidden');
+    if (selectEstado && hiddenEstado) {
+        selectEstado.addEventListener('change', () => {
+            hiddenEstado.value = selectEstado.value;
+        });
+    }
+});
 
 function cerrarModalEditarFunc() {
     document.getElementById('modalEditarUsuario').classList.remove('show');

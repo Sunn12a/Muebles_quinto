@@ -13,6 +13,19 @@
         $formatoDinamico = function ($valor) {
             return rtrim(rtrim(number_format((float) $valor, 2, '.', ','), '0'), '.');
         };
+
+        // Escapa un texto para insertarlo de forma segura dentro de un string de
+        // JavaScript dentro de un onclick (p. ej. onclick="fn('...')"). addslashes()
+        // por sí solo NO escapa los saltos de línea reales, y un salto de línea sin
+        // escapar dentro de comillas de JS rompe el script (Uncaught SyntaxError:
+        // Invalid or unexpected token), lo que impedía abrir los modales de "Ver
+        // Notas" y "Editar" cuando el texto tenía varias líneas.
+        $escapeJs = function ($valor) {
+            $valor = (string) $valor;
+            $valor = addslashes($valor); // escapa comillas y backslashes existentes primero
+            $valor = str_replace(["\r\n", "\r", "\n"], '\n', $valor); // luego, saltos de línea reales -> \n literal
+            return $valor;
+        };
     @endphp
 
 <div class="mantenimientos-container">
@@ -125,7 +138,7 @@
                                     <span class="search-notas" style="display:none;">{{ $mant->notas_tecnicas }}</span>
                                     <button class="btn-table-icon btn-note" 
                                             title="Ver Notas Técnicas"
-                                            onclick="abrirModalNotas('{{ addslashes($mant->notas_tecnicas) }}')">
+                                            onclick="abrirModalNotas('{{ $escapeJs($mant->notas_tecnicas) }}')">
                                         <i data-lucide="file-text"></i>
                                     </button>
                                 </td>
@@ -133,7 +146,7 @@
                                     <div class="actions-wrapper">
                                         <button class="btn-table-icon btn-edit-row" 
                                                 title="Editar Mantenimiento"
-                                                onclick="abrirModalEditar('{{ $mant->id_mantenimiento }}', '{{ $mant->id_equipo }}', '{{ $mant->codigo_interno }} - {{ $mant->equipo_nombre }}', '{{ $mant->fecha_programada }}', '{{ $mant->fecha_finalizacion }}', '{{ $mant->costo }}', '{{ addslashes($mant->notas_tecnicas) }}')">
+                                                onclick="abrirModalEditar('{{ $mant->id_mantenimiento }}', '{{ $mant->id_equipo }}', '{{ $mant->codigo_interno }} - {{ $mant->equipo_nombre }}', '{{ $mant->fecha_programada }}', '{{ $mant->fecha_finalizacion }}', '{{ $mant->costo }}', '{{ $escapeJs($mant->notas_tecnicas) }}')">
                                             <i data-lucide="edit-2"></i>
                                         </button>
                                         <button class="btn-table-icon btn-delete" 

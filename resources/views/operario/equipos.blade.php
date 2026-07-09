@@ -192,7 +192,6 @@
                     <label for="op_estado_operativo" style="font-weight: bold; color: #5d4037;">Estado Operativo*</label>
                     <select name="estado_operativo" id="op_estado_operativo" required style="width: 100%; padding: 8px; border-radius: 4px;">
                         <option value="Disponible">Disponible</option>
-                        <option value="En Reparación">En Reparación</option>
                         <option value="Dañada">Dañada</option>
                     </select>
                 </div>
