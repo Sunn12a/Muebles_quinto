@@ -15,6 +15,7 @@ return new class extends Migration
         $table->date('fecha_entrega');
         $table->decimal('valor_total_cotizado', 15, 4);
         $table->enum('estado_pedido', ['En Espera', 'En Fabricación', 'Terminado', 'Cancelado'])->default('En Espera');
+        $table->dateTime('fecha_cancelacion')->nullable();
     });
 }
 

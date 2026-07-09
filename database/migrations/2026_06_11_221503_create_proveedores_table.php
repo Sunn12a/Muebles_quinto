@@ -15,6 +15,7 @@ return new class extends Migration
         $table->string('telefono', 15);
         $table->string('correo', 100)->nullable();
         $table->string('direccion', 255)->nullable();
+        $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
     });
 }
 

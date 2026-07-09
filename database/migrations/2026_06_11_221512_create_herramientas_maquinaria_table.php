@@ -14,9 +14,8 @@ return new class extends Migration
         $table->string('nombre', 100);
         $table->string('marca', 50)->nullable();
         $table->enum('categoria', ['Herramienta', 'Maquinaria']);
-        $table->date('fecha_adquisicion')->nullable();
         $table->enum('estado_operativo', ['Disponible', 'En Reparación', 'Dañada'])->default('Disponible');
-        $table->foreignId('id_proveedor')->constrained('proveedores', 'id_proveedor')->onUpdate('cascade');
+        $table->enum('estado_previo', ['Disponible', 'Dañada'])->nullable();
     });
 }
 

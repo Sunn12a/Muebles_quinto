@@ -14,6 +14,8 @@ return new class extends Migration
         $table->string('nombre_completo', 100);
         $table->string('telefono', 15);
         $table->string('correo_electronico', 100)->nullable();
+        $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+        $table->dateTime('fecha_activacion')->nullable();
     });
 }
 

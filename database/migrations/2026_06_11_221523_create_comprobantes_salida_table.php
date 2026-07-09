@@ -10,7 +10,7 @@ return new class extends Migration
 {
     Schema::create('comprobantes_salida', function (Blueprint $table) {
         $table->id('id_comprobante');
-        $table->foreignId('id_orden')->unique()->constrained('ordenes_produccion', 'id_orden')->onUpdate('cascade');
+        $table->foreignId('id_orden')->constrained('ordenes_produccion', 'id_orden')->onUpdate('cascade');
         $table->string('numero_comprobante_digital', 50)->unique();
         $table->dateTime('fecha_emision');
     });
